@@ -157,9 +157,37 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         "CREATE INDEX IF NOT EXISTS idx_orders_table_paid ON orders(table_id, paid)",
         "CREATE INDEX IF NOT EXISTS idx_orders_status_paid ON orders(status, paid)",
         "CREATE INDEX IF NOT EXISTS idx_orders_timestamp ON orders(timestamp)",
+        """
+        CREATE TABLE IF NOT EXISTS order_contacts (
+            order_id TEXT PRIMARY KEY,
+            name TEXT NOT NULL DEFAULT '',
+            phone TEXT DEFAULT '',
+            address TEXT DEFAULT '',
+            reference TEXT DEFAULT '',
+            doc TEXT DEFAULT '',
+            track_token TEXT UNIQUE NOT NULL,
+            created_at REAL DEFAULT 0
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS customers (
+            doc TEXT PRIMARY KEY,
+            doc_type TEXT NOT NULL DEFAULT 'DNI',
+            name TEXT NOT NULL,
+            phone TEXT DEFAULT '',
+            visits INTEGER NOT NULL DEFAULT 0,
+            total_spent REAL NOT NULL DEFAULT 0,
+            last_visit TEXT DEFAULT '',
+            created_at TEXT DEFAULT ''
+        )
+        """,
     ]
     for stmt in statements:
         conn.execute(stmt)
+    # Migracion: etapa de seguimiento (delivery / para llevar)
+    order_cols = {r[1] for r in conn.execute("PRAGMA table_info(orders)").fetchall()}
+    if "stage" not in order_cols:
+        conn.execute("ALTER TABLE orders ADD COLUMN stage TEXT NOT NULL DEFAULT ''")
 
 
 def _extract_numeric_suffix(value: str, default: int = 0) -> int:
@@ -400,6 +428,7 @@ def row_to_table(row: sqlite3.Row) -> dict:
 
 
 def row_to_order(row: sqlite3.Row) -> dict:
+    keys = row.keys()
     return {
         "id": row["id"],
         "table_id": row["table_id"],
@@ -413,6 +442,7 @@ def row_to_order(row: sqlite3.Row) -> dict:
         "status": row["status"],
         "paid": bool(row["paid"]),
         "paid_at": row["paid_at"] or "",
+        "stage": (row["stage"] if "stage" in keys else "") or "",
     }
 
 
@@ -457,3 +487,77 @@ def backup_database(max_backups: int = 7) -> str:
         except OSError:
             pass
     return dst_path
+
+
+# ---------------------------------------------------------------------------
+# CLIENTES (DNI / RUC vinculados a nombre) y CONTACTOS DE PEDIDO
+# ---------------------------------------------------------------------------
+def row_to_customer(row: sqlite3.Row) -> dict:
+    return {
+        "doc": row["doc"],
+        "doc_type": row["doc_type"],
+        "name": row["name"],
+        "phone": row["phone"] or "",
+        "visits": int(row["visits"] or 0),
+        "total_spent": round(float(row["total_spent"] or 0), 2),
+        "last_visit": row["last_visit"] or "",
+    }
+
+
+def get_customer(conn: sqlite3.Connection, doc: str):
+    row = conn.execute("SELECT * FROM customers WHERE doc = ?", (str(doc),)).fetchone()
+    return row_to_customer(row) if row else None
+
+
+def upsert_customer(
+    conn: sqlite3.Connection,
+    doc: str,
+    doc_type: str,
+    name: str,
+    phone: str = "",
+    add_visits: int = 0,
+    add_amount: float = 0.0,
+) -> dict:
+    """Crea o actualiza un cliente. Si el documento ya existe se CONSERVA el nombre registrado."""
+    now_txt = time.strftime("%d/%m/%Y %H:%M:%S")
+    current = conn.execute("SELECT * FROM customers WHERE doc = ?", (doc,)).fetchone()
+    if current:
+        visits = max(0, int(current["visits"] or 0) + int(add_visits))
+        spent = max(0.0, float(current["total_spent"] or 0) + float(add_amount))
+        new_phone = phone or (current["phone"] or "")
+        last_visit = now_txt if add_visits > 0 else (current["last_visit"] or "")
+        conn.execute(
+            "UPDATE customers SET phone = ?, visits = ?, total_spent = ?, last_visit = ? WHERE doc = ?",
+            (new_phone, visits, spent, last_visit, doc),
+        )
+    else:
+        conn.execute(
+            """
+            INSERT INTO customers (doc, doc_type, name, phone, visits, total_spent, last_visit, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                doc,
+                doc_type or ("RUC" if len(doc) == 11 else "DNI"),
+                name,
+                phone or "",
+                max(0, int(add_visits)),
+                max(0.0, float(add_amount)),
+                now_txt if add_visits > 0 else "",
+                now_txt,
+            ),
+        )
+    return row_to_customer(conn.execute("SELECT * FROM customers WHERE doc = ?", (doc,)).fetchone())
+
+
+def row_to_contact(row: sqlite3.Row) -> dict:
+    return {
+        "order_id": row["order_id"],
+        "name": row["name"] or "",
+        "phone": row["phone"] or "",
+        "address": row["address"] or "",
+        "reference": row["reference"] or "",
+        "doc": row["doc"] or "",
+        "track_token": row["track_token"],
+        "created_at": float(row["created_at"] or 0),
+    }

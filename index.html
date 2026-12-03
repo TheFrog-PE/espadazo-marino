@@ -918,6 +918,101 @@
       outline: none;
     }
     .context-input:focus { border-color: var(--primary); }
+    .context-fields-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .context-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .context-req { color: var(--primary); font-weight: 800; }
+    .context-hint {
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(201, 83, 50, 0.08);
+      color: var(--primary);
+      border: 1px dashed rgba(201, 83, 50, 0.35);
+    }
+    .context-hint.ready {
+      background: rgba(16, 185, 129, 0.1);
+      color: #059669;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .btn-confirm-wa:disabled {
+      background: #94A3B8;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+      opacity: 0.78;
+    }
+    .btn-confirm-wa:disabled:hover {
+      background: #94A3B8;
+      transform: none;
+    }
+    .track-live-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(2, 132, 199, 0.1));
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .track-live-banner.open { display: flex; }
+    .track-live-info strong {
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+      color: var(--text-main);
+      display: block;
+    }
+    .track-live-info span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .track-live-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-track-open {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-track-wa {
+      background: var(--green-wa);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .btn-track-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
 
     .cart-items-list {
       display: flex;
@@ -1386,7 +1481,7 @@
           </span>
           <span class="theme-text">Modo Noche</span>
         </button>
-        <button class="btn-qr-view" onclick="openQrModal()">
+        <button class="btn-qr-view" id="btnQrMesa" style="display:none;" onclick="openQrModal()">
           <span class="icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#1A1F26"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-3 0h2v3h-2v-3zm2 3h2v2h-2v-2zm-2 2h3v3h-3v-3zm3 0h3v3h-3v-3z"/></svg>
           </span>
@@ -1417,6 +1512,19 @@
     
     <!-- LEFT COLUMN -->
     <div class="left-content">
+
+      <!-- BANNER DE SEGUIMIENTO EN VIVO TRAS ENVIAR PEDIDO DELIVERY / PARA LLEVAR -->
+      <div class="track-live-banner" id="activeTrackBanner">
+        <div class="track-live-info">
+          <strong id="trackBannerTitle">Pedido enviado</strong>
+          <span id="trackBannerSub">Sigue el estado de tu comida en tiempo real.</span>
+        </div>
+        <div class="track-live-actions">
+          <a id="trackBannerLink" href="#" target="_blank" rel="noopener" class="btn-track-open">Ver estado en vivo</a>
+          <a id="trackBannerWa" href="#" target="_blank" rel="noopener" class="btn-track-wa" style="display:none;">Abrir WhatsApp</a>
+          <button type="button" class="btn-track-close" onclick="dismissTrackBanner()" title="Ocultar">&times;</button>
+        </div>
+      </div>
       
       <!-- HERO COMPACT PROMO (ALTURA REDUCIDA) -->
       <section class="hero-compact-card">
@@ -1554,8 +1662,33 @@
 
       <!-- Contexto Carta Pública (Delivery / Para Llevar) -->
       <div class="order-context-box" id="publicContextBox">
-        <label class="context-label" id="contextInputLabel">Datos para Delivery (Nombre, Teléfono y Dirección):</label>
-        <input type="text" class="context-input" id="customerContextInput" placeholder="Ej: María Gómez - 987654321 - Av. Larco 420">
+        <div class="context-fields-grid">
+          <div class="context-two-col">
+            <div>
+              <label class="context-label" for="custNameInput">Nombre <span class="context-req">*</span></label>
+              <input type="text" class="context-input" id="custNameInput" placeholder="Tu nombre" maxlength="80" oninput="onCustomerFieldChange()">
+            </div>
+            <div>
+              <label class="context-label" for="custPhoneInput">WhatsApp <span class="context-req">*</span></label>
+              <input type="tel" class="context-input" id="custPhoneInput" placeholder="987654321" maxlength="15" oninput="onCustomerFieldChange()">
+            </div>
+          </div>
+          <div id="custAddressWrap">
+            <label class="context-label" for="custAddressInput">Dirección de entrega <span class="context-req">*</span></label>
+            <input type="text" class="context-input" id="custAddressInput" placeholder="Av. / Calle, N°, Urb. o Distrito" maxlength="180" oninput="onCustomerFieldChange()">
+          </div>
+          <div class="context-two-col">
+            <div>
+              <label class="context-label" id="custRefLabel" for="custRefInput">Referencia (opcional)</label>
+              <input type="text" class="context-input" id="custRefInput" placeholder="Frente al parque, piso..." maxlength="140" oninput="onCustomerFieldChange()">
+            </div>
+            <div>
+              <label class="context-label" for="custDocInput">DNI / RUC (opcional)</label>
+              <input type="text" inputmode="numeric" class="context-input" id="custDocInput" placeholder="8 u 11 dígitos" maxlength="11" oninput="onCustomerFieldChange()">
+            </div>
+          </div>
+        </div>
+        <div class="context-hint" id="contextValidationHint">Ingresa tus datos y dirección para activar el pedido.</div>
       </div>
 
       <div class="cart-items-list" id="cartItemsList">
@@ -1580,7 +1713,7 @@
         <span class="total-val" id="cartTotalVal">S/ 0.00</span>
       </div>
 
-      <button class="btn-confirm-wa" onclick="sendOrderWhatsApp()">
+      <button class="btn-confirm-wa" id="btnConfirmWaDesktop" onclick="sendOrderWhatsApp()">
         <span class="icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.06c-1.52 0-3-.41-4.3-1.19l-.31-.18-3.19.84.85-3.11-.2-.32a8.16 8.16 0 0 1-1.25-4.36c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.2-8.2 8.2zm4.49-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.09-.39-.12-.56.12-.17.25-.64.8-.79.97-.14.17-.29.19-.54.07-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.03 2.6c.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.31z"/></svg>
         </span>
@@ -1602,7 +1735,7 @@
       <div style="font-size:0.75rem; color:var(--text-muted);">Ver Bandeja (<span id="mobileCount">0</span> platos):</div>
       <div style="font-size:1.25rem; font-weight:800; color:var(--primary);" id="mobileTotalVal">S/ 0.00</div>
     </div>
-    <button class="btn-confirm-wa" style="width:auto; padding:10px 18px;" onclick="sendOrderWhatsApp()">
+    <button class="btn-confirm-wa" id="btnConfirmWaMobile" style="width:auto; padding:10px 18px;" onclick="sendOrderWhatsApp()">
       <span class="icon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.06c-1.52 0-3-.41-4.3-1.19l-.31-.18-3.19.84.85-3.11-.2-.32a8.16 8.16 0 0 1-1.25-4.36c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.2-8.2 8.2zm4.49-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.09-.39-.12-.56.12-.17.25-.64.8-.79.97-.14.17-.29.19-.54.07-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.03 2.6c.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.31z"/></svg>
       </span>
@@ -1718,14 +1851,7 @@
     </div>
     <div class="footer-bottom">
       <div>© 2026 Espadazo Marino — Cocina del Mar. Todos los derechos reservados. • Sistema creado por <strong>The Frog S.A.C</strong></div>
-      <div>
-        <button class="btn-cfg" onclick="configureWhatsApp()">
-          <span class="icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="#CBD5E1"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-          </span>
-          Configurar WhatsApp
-        </button>
-      </div>
+      <div></div>
     </div>
   </footer>
 
@@ -1922,17 +2048,115 @@
     let modalGalleryIdx = 0;
     let qrLockedTableName = '';
 
-    // WhatsApp Phone
-    let waPhone = localStorage.getItem('espadazo_wa_phone') || "51987654321";
+    // WhatsApp Phone (sincronizado desde el servidor)
+    let waPhone = "51987654321";
     document.getElementById('footerPhoneDisplay').innerText = `+${waPhone}`;
 
-    function configureWhatsApp() {
-      const newPhone = prompt('Ingresa el número de WhatsApp con código de país (ejemplo: 51987654321):', waPhone);
-      if (newPhone && newPhone.trim().length >= 8) {
-        waPhone = newPhone.replace(/\D/g, '');
-        localStorage.setItem('espadazo_wa_phone', waPhone);
-        document.getElementById('footerPhoneDisplay').innerText = `+${waPhone}`;
-        alert('Teléfono de WhatsApp actualizado correctamente.');
+    async function loadPublicConfig() {
+      try {
+        const res = await fetch('/api/public/config?_=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg.phone) {
+            waPhone = String(cfg.phone).replace(/\D/g, '') || waPhone;
+            const fp = document.getElementById('footerPhoneDisplay');
+            if (fp) fp.innerText = `+${waPhone}`;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function getCustomerFormValues() {
+      const name = (document.getElementById('custNameInput')?.value || '').trim();
+      const phoneRaw = (document.getElementById('custPhoneInput')?.value || '').replace(/\D/g, '');
+      const address = (document.getElementById('custAddressInput')?.value || '').trim();
+      const reference = (document.getElementById('custRefInput')?.value || '').trim();
+      const doc = (document.getElementById('custDocInput')?.value || '').replace(/\D/g, '').slice(0, 11);
+      return { name, phone: phoneRaw, address, reference, doc };
+    }
+
+    function onCustomerFieldChange() {
+      const docEl = document.getElementById('custDocInput');
+      if (docEl) {
+        const cleanDoc = docEl.value.replace(/\D/g, '').slice(0, 11);
+        if (docEl.value !== cleanDoc) docEl.value = cleanDoc;
+      }
+      const vals = getCustomerFormValues();
+      try {
+        localStorage.setItem('espadazo_customer_profile', JSON.stringify(vals));
+      } catch (e) {}
+      updateOrderButtonState();
+    }
+
+    function restoreCustomerProfile() {
+      try {
+        const raw = localStorage.getItem('espadazo_customer_profile');
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.name && document.getElementById('custNameInput')) document.getElementById('custNameInput').value = p.name;
+        if (p.phone && document.getElementById('custPhoneInput')) document.getElementById('custPhoneInput').value = p.phone;
+        if (p.address && document.getElementById('custAddressInput')) document.getElementById('custAddressInput').value = p.address;
+        if (p.reference && document.getElementById('custRefInput')) document.getElementById('custRefInput').value = p.reference;
+        if (p.doc && document.getElementById('custDocInput')) document.getElementById('custDocInput').value = p.doc;
+      } catch (e) {}
+    }
+
+    function updateOrderButtonState() {
+      const desktopBtn = document.getElementById('btnConfirmWaDesktop');
+      const mobileBtn = document.getElementById('btnConfirmWaMobile');
+      const hintEl = document.getElementById('contextValidationHint');
+      const hasItems = cart.length > 0;
+
+      if (urlTableId) {
+        if (desktopBtn) desktopBtn.disabled = !hasItems;
+        if (mobileBtn) mobileBtn.disabled = !hasItems;
+        return;
+      }
+
+      const v = getCustomerFormValues();
+      let ready = hasItems && v.name.length >= 2 && v.phone.length >= 9;
+      let msg = '';
+
+      if (currentService === 'Delivery') {
+        if (v.address.length < 5) {
+          ready = false;
+          msg = 'Ingresa tu dirección de entrega (obligatorio) para activar el botón.';
+        } else if (v.name.length < 2) {
+          ready = false;
+          msg = 'Ingresa tu nombre completo para activar el pedido.';
+        } else if (v.phone.length < 9) {
+          ready = false;
+          msg = 'Ingresa tu WhatsApp (9 dígitos) para activar el pedido.';
+        } else if (v.doc && v.doc.length !== 8 && v.doc.length !== 11) {
+          ready = false;
+          msg = 'El DNI debe tener 8 dígitos o el RUC 11 dígitos.';
+        } else if (!hasItems) {
+          msg = 'Dirección lista. Agrega al menos 1 platillo a tu bandeja.';
+        } else {
+          msg = '✓ Listo para enviar a cocina y por WhatsApp.';
+        }
+      } else {
+        if (v.name.length < 2) {
+          ready = false;
+          msg = 'Ingresa tu nombre para recojo en local.';
+        } else if (v.phone.length < 9) {
+          ready = false;
+          msg = 'Ingresa tu WhatsApp (9 dígitos) para avisarte cuando esté listo.';
+        } else if (v.doc && v.doc.length !== 8 && v.doc.length !== 11) {
+          ready = false;
+          msg = 'El DNI debe tener 8 dígitos o el RUC 11 dígitos.';
+        } else if (!hasItems) {
+          msg = 'Datos listos. Agrega al menos 1 platillo a tu bandeja.';
+        } else {
+          msg = '✓ Listo para enviar a cocina y por WhatsApp.';
+        }
+      }
+
+      if (desktopBtn) desktopBtn.disabled = !ready;
+      if (mobileBtn) mobileBtn.disabled = !ready;
+      if (hintEl) {
+        hintEl.textContent = msg;
+        hintEl.classList.toggle('ready', ready);
       }
     }
 
@@ -1945,16 +2169,13 @@
       if (btnLlev) btnLlev.classList.toggle('active', mode === 'Para Llevar');
       document.getElementById('cartServiceLabel').innerText = mode;
 
-      const lbl = document.getElementById('contextInputLabel');
-      const inp = document.getElementById('customerContextInput');
-      if (!lbl || !inp) return;
-      if (mode === 'Delivery') {
-        lbl.innerText = 'Datos para Delivery (Nombre, Teléfono y Dirección):';
-        inp.placeholder = 'Ej: María Gómez - 987654321 - Av. Larco 420';
-      } else {
-        lbl.innerText = 'Recojo en Local (Nombre, Teléfono y Hora aprox.):';
-        inp.placeholder = 'Ej: Juan Pérez - 987654321 - Paso en 20 min';
-      }
+      const addrWrap = document.getElementById('custAddressWrap');
+      const refLbl = document.getElementById('custRefLabel');
+      const refInp = document.getElementById('custRefInput');
+      if (addrWrap) addrWrap.style.display = (mode === 'Delivery') ? 'block' : 'none';
+      if (refLbl) refLbl.textContent = (mode === 'Delivery') ? 'Referencia (opcional)' : 'Hora aprox. recojo';
+      if (refInp) refInp.placeholder = (mode === 'Delivery') ? 'Frente al parque, piso...' : 'Ej: Paso en 20 min';
+      updateOrderButtonState();
     }
 
     function setViewMode(mode) {
@@ -2024,6 +2245,7 @@
             <small>Elige tus platos favoritos para armar tu pedido.</small>
           </div>
         `;
+        updateOrderButtonState();
         return;
       }
 
@@ -2041,6 +2263,7 @@
           </div>
         </div>
       `).join('');
+      updateOrderButtonState();
     }
 
     function scrollTabs(amount) {
@@ -2298,6 +2521,9 @@
     }
 
     async function openQrModal() {
+      // En la página pública de Delivery / Para Llevar no hay QR disponible
+      if (!urlTableId) return;
+
       const titleEl = document.getElementById('qrModalTitleCarta');
       const subEl = document.getElementById('qrModalSubtitleCarta');
       const imgEl = document.getElementById('qrModalImgCarta');
@@ -2305,41 +2531,16 @@
       const switchWrap = document.getElementById('qrTablesSwitchWrap');
       const switchGrid = document.getElementById('qrTablesSwitchGrid');
 
-      if (urlTableId) {
-        if (titleEl) titleEl.innerText = `QR y Carta Vinculada — ${qrLockedTableName}`;
-        if (subEl) subEl.innerText = `Este código QR está vinculado de forma fija a ${qrLockedTableName}. Los pedidos llegan directo a esta mesa.`;
-        const qrSrc = `/qr_table/${encodeURIComponent(urlTableId)}?t=${Date.now()}`;
-        if (imgEl) imgEl.src = qrSrc;
-        if (dlEl) {
-          dlEl.href = qrSrc;
-          dlEl.download = `QR_${qrLockedTableName.replace(/\s+/g, '_')}.png`;
-        }
-      } else {
-        if (titleEl) titleEl.innerText = 'Carta Pública (Delivery) y Mesas QR';
-        if (subEl) subEl.innerText = 'Enlace actual: Carta Pública para Delivery / Para Llevar. Selecciona una mesa abajo para ver su carta vinculada por QR.';
-        if (imgEl) imgEl.src = 'QR_MESA_ESPADAZO_MARINO.png?v=4';
-        if (dlEl) {
-          dlEl.href = 'QR_MESA_ESPADAZO_MARINO.png';
-          dlEl.download = 'QR_MESA_ESPADAZO_MARINO.png';
-        }
+      if (titleEl) titleEl.innerText = `QR y Carta Vinculada — ${qrLockedTableName}`;
+      if (subEl) subEl.innerText = `Este código QR está vinculado de forma fija a ${qrLockedTableName}. Los pedidos llegan directo a esta mesa.`;
+      const qrSrc = `/qr_table/${encodeURIComponent(urlTableId)}?t=${Date.now()}`;
+      if (imgEl) imgEl.src = qrSrc;
+      if (dlEl) {
+        dlEl.href = qrSrc;
+        dlEl.download = `QR_${qrLockedTableName.replace(/\s+/g, '_')}.png`;
       }
-
-      if (switchWrap && switchGrid) {
-        try {
-          const res = await fetch('/api/tables?_=' + Date.now(), { cache: 'no-store' });
-          if (res.ok) {
-            const tbls = await res.json();
-            if (Array.isArray(tbls) && tbls.length > 0) {
-              switchWrap.style.display = 'block';
-              const publicChip = `<a href="/" class="qr-table-chip-link ${!urlTableId ? 'active' : ''}">Delivery Público</a>`;
-              switchGrid.innerHTML = publicChip + tbls.map(t => {
-                const isAct = urlTableId && String(urlTableId).toLowerCase() === String(t.id).toLowerCase();
-                return `<a href="/?mesa=${encodeURIComponent(t.id)}" class="qr-table-chip-link ${isAct ? 'active' : ''}">${t.name}</a>`;
-              }).join('');
-            }
-          }
-        } catch (e) {}
-      }
+      if (switchWrap) switchWrap.style.display = 'none';
+      if (switchGrid) switchGrid.innerHTML = '';
 
       document.getElementById('qrModal').classList.add('open');
     }
@@ -2351,71 +2552,166 @@
       document.getElementById('cartSidebar').classList.toggle('mobile-open');
     }
 
+    function showTrackBanner(orderId, trackUrl, waUrl) {
+      const banner = document.getElementById('activeTrackBanner');
+      if (!banner || !trackUrl) return;
+      document.getElementById('trackBannerTitle').textContent = `Pedido ${orderId} enviado a cocina`;
+      document.getElementById('trackBannerSub').textContent = 'Usa el enlace para ver tu pedido en espera, preparando, en camino o entregado.';
+      document.getElementById('trackBannerLink').href = trackUrl;
+      const waBtn = document.getElementById('trackBannerWa');
+      if (waBtn) {
+        if (waUrl) {
+          waBtn.href = waUrl;
+          waBtn.style.display = 'inline-block';
+        } else {
+          waBtn.style.display = 'none';
+        }
+      }
+      banner.classList.add('open');
+      try {
+        localStorage.setItem('espadazo_last_track', JSON.stringify({ order_id: orderId, track_url: trackUrl }));
+      } catch (e) {}
+    }
+
+    function dismissTrackBanner() {
+      const banner = document.getElementById('activeTrackBanner');
+      if (banner) banner.classList.remove('open');
+      try { localStorage.removeItem('espadazo_last_track'); } catch (e) {}
+    }
+
+    function restoreLastTrackBanner() {
+      if (urlTableId) return;
+      try {
+        const raw = localStorage.getItem('espadazo_last_track');
+        if (!raw) return;
+        const info = JSON.parse(raw);
+        if (info && info.track_url && info.order_id) {
+          showTrackBanner(info.order_id, info.track_url, '');
+        }
+      } catch (e) {}
+    }
+
     async function sendOrderWhatsApp() {
       if (cart.length === 0) {
         alert('Por favor selecciona al menos un platillo en tu bandeja.');
         return;
       }
 
-      const inpEl = document.getElementById('customerContextInput');
-      const publicDetail = inpEl ? inpEl.value.trim() : '';
-      if (!urlTableId && !publicDetail) {
-        alert(currentService === 'Delivery'
-          ? 'Por favor ingresa tu nombre, teléfono y dirección de delivery.'
-          : 'Por favor ingresa tu nombre y teléfono para recoger tu pedido.');
-        if (inpEl) inpEl.focus();
-        return;
+      const cust = getCustomerFormValues();
+      if (!urlTableId) {
+        if (currentService === 'Delivery' && cust.address.length < 5) {
+          alert('Por favor ingresa tu dirección exacta de entrega para activar y enviar el pedido.');
+          document.getElementById('custAddressInput')?.focus();
+          return;
+        }
+        if (cust.name.length < 2) {
+          alert('Por favor ingresa tu nombre completo.');
+          document.getElementById('custNameInput')?.focus();
+          return;
+        }
+        if (cust.phone.length < 9) {
+          alert('Por favor ingresa tu número de WhatsApp (9 dígitos).');
+          document.getElementById('custPhoneInput')?.focus();
+          return;
+        }
+        if (cust.doc && cust.doc.length !== 8 && cust.doc.length !== 11) {
+          alert('El DNI debe tener 8 dígitos o el RUC 11 dígitos.');
+          document.getElementById('custDocInput')?.focus();
+          return;
+        }
       }
 
-      const contextDetail = urlTableId ? qrLockedTableName : publicDetail;
+      const desktopBtn = document.getElementById('btnConfirmWaDesktop');
+      const mobileBtn = document.getElementById('btnConfirmWaMobile');
+      if (desktopBtn) desktopBtn.disabled = true;
+      if (mobileBtn) mobileBtn.disabled = true;
+
       const targetTableId = urlTableId || (currentService === 'Delivery' ? 'delivery' : 'llevar');
       const targetTableName = urlTableId
         ? qrLockedTableName
-        : `${currentService}: ${publicDetail}`;
+        : `${currentService} — ${cust.name}`;
       const total = cart.reduce((acc, it) => acc + (it.price * it.qty), 0);
 
-      // Enviar comanda en vivo a la cocina
+      let orderData = null;
       try {
-        await fetch('/api/orders', {
+        const payload = {
+          table_id: targetTableId,
+          table_name: targetTableName,
+          service_mode: urlTableId ? 'En Mesa (QR)' : currentService,
+          items: cart.map(it => ({
+            id: it.id,
+            name: it.name,
+            price: it.price,
+            qty: it.qty,
+            option: it.option || ''
+          })),
+          total: total,
+          notes: ''
+        };
+        if (!urlTableId) {
+          payload.customer = cust;
+        }
+
+        const res = await fetch('/api/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            table_id: targetTableId,
-            table_name: targetTableName,
-            service_mode: urlTableId ? 'En Mesa (QR)' : currentService,
-            items: cart.map(it => ({
-              id: it.id,
-              name: it.name,
-              price: it.price,
-              qty: it.qty,
-              option: it.option || ''
-            })),
-            total: total,
-            notes: ''
-          })
+          body: JSON.stringify(payload)
         });
+        orderData = await res.json();
+        if (!res.ok || !orderData.success) {
+          alert(orderData.error || 'No se pudo registrar tu pedido. Verifica tus datos e intenta nuevamente.');
+          updateOrderButtonState();
+          return;
+        }
       } catch (err) {
-        console.warn("No se pudo enviar comanda al servidor:", err);
+        alert('Error de conexión al enviar tu pedido a cocina. Intenta nuevamente.');
+        updateOrderButtonState();
+        return;
       }
 
-      let text = `🌊 *PEDIDO — ESPADAZO MARINO*\n`;
+      const orderId = orderData?.order?.id || '';
+      const trackUrl = orderData?.track_url || '';
+
+      let text = `🌊 *PEDIDO ${orderId ? orderId + ' ' : ''}— ESPADAZO MARINO*\n`;
       text += `📍 *Modalidad:* ${urlTableId ? 'Consumo en Local (QR)' : currentService}\n`;
-      if (contextDetail) {
-        text += `🏷️ *${urlTableId ? 'Mesa' : 'Detalle'}:* ${contextDetail}\n`;
+      if (urlTableId) {
+        text += `🏷️ *Mesa:* ${qrLockedTableName}\n`;
+      } else {
+        text += `👤 *Cliente:* ${cust.name}\n`;
+        text += `📱 *WhatsApp:* ${cust.phone}\n`;
+        if (currentService === 'Delivery') {
+          text += `🏠 *Dirección:* ${cust.address}\n`;
+        }
+        if (cust.reference) {
+          text += `📌 *${currentService === 'Delivery' ? 'Referencia' : 'Recojo'}:* ${cust.reference}\n`;
+        }
+        if (cust.doc) {
+          text += `🪪 *DNI/RUC:* ${cust.doc}\n`;
+        }
       }
       text += `⏱️ *Hora:* ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}\n`;
       text += `---------------------------------------\n`;
-      
+
       cart.forEach(it => {
         text += `▪️ *${it.qty}x* ${it.name}\n   ↳ _${it.option}_ -> *S/ ${(it.price * it.qty).toFixed(2)}*\n`;
       });
 
       text += `---------------------------------------\n`;
-      text += `💰 *TOTAL A PAGAR:* S/ ${total.toFixed(2)}\n\n`;
-      text += `👋 ¡Hola! Envío mi pedido desde la Carta Virtual. ¡Muchas gracias!`;
+      text += `💰 *TOTAL A PAGAR:* S/ ${total.toFixed(2)}\n`;
+      if (trackUrl) {
+        text += `\n📡 *Sigue tu pedido en vivo aquí:*\n${trackUrl}\n`;
+      }
+      text += `\n👋 ¡Hola! Envío mi pedido desde la Carta Virtual. ¡Muchas gracias!`;
 
-      const encoded = encodeURIComponent(text);
-      window.open(`https://wa.me/${waPhone}?text=${encoded}`, '_blank');
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+      cart = [];
+      renderCart();
+
+      if (trackUrl) {
+        showTrackBanner(orderId, trackUrl, waUrl);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.open(waUrl, '_blank');
     }
 
     // Detección de parámetro ?mesa= en URL (QR de mesa = solo lectura; sin ?mesa= = Carta Pública Delivery)
@@ -2424,6 +2720,7 @@
       const params = new URLSearchParams(window.location.search);
       const m = params.get('mesa') || params.get('table');
       const publicSwitch = document.getElementById('publicServiceSwitch');
+      const btnQrMesa = document.getElementById('btnQrMesa');
       const qrHeaderBadge = document.getElementById('qrHeaderBadge');
       const qrHeaderTableLabel = document.getElementById('qrHeaderTableLabel');
       const qrBox = document.getElementById('qrTableLockedBox');
@@ -2437,12 +2734,14 @@
         qrLockedTableName = /^\d+$/.test(urlTableId) ? `Mesa ${urlTableId}` : urlTableId;
 
         if (publicSwitch) publicSwitch.style.display = 'none';
+        if (btnQrMesa) btnQrMesa.style.display = 'inline-flex';
         if (qrHeaderBadge) qrHeaderBadge.style.display = 'inline-flex';
         if (qrHeaderTableLabel) qrHeaderTableLabel.innerText = qrLockedTableName;
         if (qrBox) qrBox.style.display = 'block';
         if (qrNameEl) qrNameEl.innerText = qrLockedTableName;
         if (publicBox) publicBox.style.display = 'none';
         if (serviceLbl) serviceLbl.innerText = 'En Local • QR';
+        updateOrderButtonState();
 
         // Resolver nombre oficial de la mesa desde /api/tables
         try {
@@ -2458,12 +2757,15 @@
           }
         } catch (e) {}
       } else {
-        // Enlace público: inicia en Delivery sin permitir editar mesas del local
+        // Enlace público de Delivery: SIN botón ni modal de QR
         if (publicSwitch) publicSwitch.style.display = 'flex';
+        if (btnQrMesa) btnQrMesa.style.display = 'none';
         if (qrHeaderBadge) qrHeaderBadge.style.display = 'none';
         if (qrBox) qrBox.style.display = 'none';
         if (publicBox) publicBox.style.display = 'block';
+        restoreCustomerProfile();
         setServiceMode('Delivery');
+        restoreLastTrackBanner();
       }
     }
 
@@ -2525,6 +2827,7 @@
       viewMode = _initParams.get('view');
     }
     initAccessContext();
+    loadPublicConfig();
     setViewMode(viewMode);
     renderCart();
     syncDishesFromApi().then(() => {

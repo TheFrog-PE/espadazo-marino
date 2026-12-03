@@ -2,11 +2,13 @@ import base64
 import io
 import json
 import os
+import re
 import secrets
 import socket
 import threading
 import time
 import uuid
+from functools import wraps
 from urllib.parse import urlparse
 
 import qrcode
@@ -21,21 +23,39 @@ from db import (
     IS_SERVERLESS,
     backup_database,
     get_all_settings,
+    get_customer,
     get_db,
     hash_pin,
     init_db,
     next_sequence,
+    row_to_contact,
+    row_to_customer,
     row_to_dish,
     row_to_order,
     row_to_receipt,
     row_to_table,
     set_setting,
+    upsert_customer,
     verify_pin,
+)
+from security import (
+    GENERIC_DOC,
+    GENERIC_NAME,
+    issue_token,
+    normalize_name,
+    normalize_phone,
+    normalize_text,
+    sign_receipt,
+    validate_doc,
+    verify_receipt,
+    verify_token,
 )
 from pdf_ticket import get_or_create_receipt_pdf, get_receipt_pdf_bytes, invalidate_receipt_pdf_cache
 from box_manager import export_box_package, import_box_package, reset_or_create_new_box
 from cloud_sync import (
     SENSITIVE_SETTING_KEYS,
+    _contact_to_cloud,
+    _customer_to_cloud,
     _dish_to_cloud,
     _order_to_cloud,
     _receipt_to_cloud,
@@ -48,6 +68,7 @@ from cloud_sync import (
     maybe_pull_cloud,
     pull_cloud_updates,
     push_entity_to_cloud,
+    supabase_request,
     upload_image_to_supabase,
 )
 
@@ -66,6 +87,61 @@ app = Flask(__name__, static_folder=None)
 _rate_lock = threading.Lock()
 LOGIN_ATTEMPTS = {}
 ORDER_RATE_LIMITS = {}
+DELIVERY_RATE_LIMITS = {}
+TRACK_RATE_LIMITS = {}
+
+STAGES = ("espera", "preparando", "camino", "entregado")
+TRACKED_MODES = ("Delivery", "Para Llevar")
+
+
+def _extract_token() -> str:
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        return auth[7:].strip()
+    tok = request.headers.get("X-Admin-Token", "")
+    if tok:
+        return tok.strip()
+    if request.method == "GET":
+        return str(request.args.get("t", "")).strip()
+    return ""
+
+
+def is_admin() -> bool:
+    return verify_token(_extract_token())
+
+
+def admin_required(fn):
+    """Protege rutas del panel: exige sesion de administrador valida (PIN)."""
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if request.method == "OPTIONS":
+            return ("", 204)
+        if not is_admin():
+            return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada. Ingresa tu PIN de administrador."}), 401
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+def _hit_rate_limit(bucket: dict, key: str, limit: int, window: float) -> bool:
+    """True si se supero el limite (no registra el golpe cuando ya esta bloqueado)."""
+    now = time.time()
+    with _rate_lock:
+        stamps = [t for t in bucket.get(key, []) if now - t < window]
+        if len(stamps) >= limit:
+            bucket[key] = stamps
+            return True
+        stamps.append(now)
+        bucket[key] = stamps
+        return False
+
+
+def _client_ip() -> str:
+    fwd = request.headers.get("X-Forwarded-For", "")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.remote_addr or "unknown"
 
 
 def get_local_ip() -> str:
@@ -116,7 +192,7 @@ def _allowed_origin(origin: str) -> bool:
 
 @app.after_request
 def add_security_and_cache_headers(response):
-    if request.path.startswith("/api/") or request.path == "/admin":
+    if request.path.startswith("/api/") or request.path in ("/admin",) or request.path.startswith("/seguimiento"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
@@ -126,9 +202,11 @@ def add_security_and_cache_headers(response):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Vary"] = "Origin"
         response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Admin-Token"
 
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
     return response
 
 
@@ -232,6 +310,12 @@ def admin_panel():
     return send_from_directory(BASE_DIR, "admin.html")
 
 
+@app.route("/seguimiento")
+@app.route("/seguimiento/<token>")
+def order_tracking_page(token=None):
+    return send_from_directory(BASE_DIR, "seguimiento.html")
+
+
 @app.route("/assets/<path:filename>")
 def serve_assets(filename):
     if filename.startswith("uploads/") and IS_SERVERLESS:
@@ -316,22 +400,27 @@ def generate_table_qr(table_id):
 @app.route("/api/health", methods=["GET"])
 def api_health():
     with get_db() as conn:
-        orders_cnt = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
         cloud_on = is_cloud_enabled(conn)
-    return jsonify(
-        {
-            "ok": True,
-            "engine": "sqlite-wal+supabase" if cloud_on else "sqlite-wal",
-            "cloud_enabled": cloud_on,
-            "environment": "vercel-cloud" if IS_SERVERLESS else "local-pc",
-            "orders": orders_cnt,
-        }
-    )
+        orders_cnt = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] if is_admin() else None
+    out = {
+        "ok": True,
+        "engine": "sqlite-wal+supabase" if cloud_on else "sqlite-wal",
+        "cloud_enabled": cloud_on,
+        "environment": "vercel-cloud" if IS_SERVERLESS else "local-pc",
+    }
+    if orders_cnt is not None:
+        out["orders"] = orders_cnt
+    return jsonify(out)
+
+
+@app.route("/api/auth/check", methods=["GET"])
+def api_auth_check():
+    return jsonify({"ok": is_admin()})
 
 
 @app.route("/api/login", methods=["POST"])
 def api_login():
-    client_ip = request.remote_addr or "unknown"
+    client_ip = _client_ip()
     now = time.time()
     with _rate_lock:
         attempt = dict(LOGIN_ATTEMPTS.get(client_ip, {"count": 0, "locked_until": 0}))
@@ -361,7 +450,7 @@ def api_login():
                     {"key": "admin_pin_hash", "value": json.dumps(new_hash, ensure_ascii=False)},
                     on_conflict="key",
                 )
-        return jsonify({"success": True, "token": "adm_session_ok"})
+        return jsonify({"success": True, "token": issue_token()})
 
     with _rate_lock:
         attempt["count"] += 1
@@ -375,7 +464,24 @@ def api_login():
     return jsonify({"success": False, "error": f"PIN incorrecto ({rem_attempts} intentos restantes)"}), 401
 
 
+@app.route("/api/public/config", methods=["GET"])
+def api_public_config():
+    """Configuracion publica no sensible para la carta (WhatsApp, nombre, aviso)."""
+    maybe_pull_cloud(min_interval=5.0)
+    with get_db() as conn:
+        s = get_all_settings(conn)
+    return jsonify(
+        {
+            "restaurant_name": s.get("restaurant_name", "Espadazo Marino"),
+            "phone": s.get("phone", "51987654321"),
+            "broadcast_msg": s.get("broadcast_msg", ""),
+            "public_url": _resolve_base_url(s),
+        }
+    )
+
+
 @app.route("/api/stats", methods=["GET"])
+@admin_required
 def api_stats():
     maybe_pull_cloud(min_interval=3.0)
     with get_db() as conn:
@@ -429,6 +535,7 @@ def api_stats():
 
 
 @app.route("/api/upload-image", methods=["POST"])
+@admin_required
 def api_upload_image():
     files = request.files.getlist("images") or request.files.getlist("file")
     if not files:
@@ -500,7 +607,7 @@ def api_upload_image():
 def api_dishes():
     if request.method == "GET":
         maybe_pull_cloud(min_interval=3.0)
-        client_mode = request.args.get("client") == "1"
+        client_mode = (request.args.get("client") == "1") or (not is_admin())
         with get_db() as conn:
             if client_mode:
                 rows = conn.execute("SELECT * FROM dishes WHERE published = 1 ORDER BY sort_order ASC, rowid ASC").fetchall()
@@ -508,6 +615,9 @@ def api_dishes():
                 rows = conn.execute("SELECT * FROM dishes ORDER BY sort_order ASC, rowid ASC").fetchall()
         dishes = [_normalize_dish_images(row_to_dish(r)) for r in rows]
         return jsonify(dishes)
+
+    if not is_admin():
+        return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada."}), 401
 
     data = request.get_json(silent=True) or {}
     dish_id = str(data.get("id") or f"dish_{int(time.time())}_{uuid.uuid4().hex[:4]}")
@@ -574,6 +684,7 @@ def api_dishes():
 
 
 @app.route("/api/dishes/<dish_id>", methods=["DELETE", "PATCH"])
+@admin_required
 def api_dish_detail(dish_id):
     updated_dish = None
     with get_db(write=True) as conn:
@@ -604,10 +715,13 @@ def api_dish_detail(dish_id):
 def api_tables():
     if request.method == "GET":
         maybe_pull_cloud(min_interval=3.0)
+        admin_ok = is_admin()
         with get_db() as conn:
             t_rows = conn.execute("SELECT * FROM tables ORDER BY sort_order ASC, rowid ASC").fetchall()
-            o_rows = conn.execute("SELECT * FROM orders WHERE paid = 0").fetchall()
+            o_rows = conn.execute("SELECT * FROM orders WHERE paid = 0").fetchall() if admin_ok else []
         tables = [row_to_table(r) for r in t_rows]
+        if not admin_ok:
+            return jsonify([{"id": t["id"], "name": t["name"], "capacity": t["capacity"]} for t in tables])
         unpaid_orders = [row_to_order(r) for r in o_rows]
         res = []
         for t in tables:
@@ -618,6 +732,9 @@ def api_tables():
             t_copy["qr_url"] = f"/qr_table/{t['id']}"
             res.append(t_copy)
         return jsonify(res)
+
+    if not is_admin():
+        return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada."}), 401
 
     data = request.get_json(silent=True) or {}
     t_id = str(data.get("id") or f"{int(time.time())}{uuid.uuid4().hex[:2]}")
@@ -639,6 +756,7 @@ def api_tables():
 
 
 @app.route("/api/tables/<table_id>/settle", methods=["POST"])
+@admin_required
 def api_table_settle(table_id):
     """Cobra toda la cuenta acumulada de la mesa y la libera atomica y transaccionalmente."""
     paid_time = time.strftime("%I:%M %p")
@@ -687,6 +805,7 @@ def api_table_settle(table_id):
 
 
 @app.route("/api/tables/<table_id>", methods=["DELETE"])
+@admin_required
 def api_table_delete(table_id):
     with get_db(write=True) as conn:
         conn.execute("DELETE FROM tables WHERE id = ?", (str(table_id),))
@@ -715,6 +834,8 @@ def _check_order_rate_limit(client_ip: str) -> bool:
 @app.route("/api/orders", methods=["GET", "POST"])
 def api_orders():
     if request.method == "GET":
+        if not is_admin():
+            return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada."}), 401
         maybe_pull_cloud(min_interval=3.0)
         status_filter = request.args.get("status")
         with get_db() as conn:
@@ -730,40 +851,128 @@ def api_orders():
                 rows = conn.execute("SELECT * FROM orders WHERE paid = 1 ORDER BY rowid DESC").fetchall()
             else:
                 rows = conn.execute("SELECT * FROM orders ORDER BY rowid DESC").fetchall()
-        return jsonify([row_to_order(r) for r in rows])
+            contacts_map = {
+                str(r["order_id"]): row_to_contact(r)
+                for r in conn.execute("SELECT * FROM order_contacts").fetchall()
+            }
+            settings = get_all_settings(conn)
+        base_url = _resolve_base_url(settings)
+        out = []
+        for r in rows:
+            o = row_to_order(r)
+            c = contacts_map.get(o["id"])
+            if c:
+                o["contact"] = c
+                o["track_url"] = f"{base_url}/seguimiento/{c['track_token']}"
+            out.append(o)
+        return jsonify(out)
 
-    client_ip = request.remote_addr or "unknown"
+    client_ip = _client_ip()
     if not _check_order_rate_limit(client_ip):
         return jsonify({"success": False, "error": "Demasiados pedidos desde esta IP. Intenta en unos segundos."}), 429
 
     data = request.get_json(silent=True) or {}
+    items = data.get("items") or []
+    if not isinstance(items, list) or len(items) == 0:
+        return jsonify({"success": False, "error": "Debes agregar al menos un platillo a tu pedido."}), 400
+
     now_ts = time.time()
     now_str = time.strftime("%I:%M %p")
     req_tid = str(data.get("table_id") or "").strip()
     req_tname = str(data.get("table_name") or "").strip()
+    service_mode = str(data.get("service_mode") or "En Barra").strip()
+    is_delivery = service_mode.lower() == "delivery" or req_tid.lower() == "delivery"
+    is_takeaway_public = (service_mode.lower() == "para llevar") and bool(data.get("customer"))
+
+    customer_in = data.get("customer") if isinstance(data.get("customer"), dict) else {}
+    contact_record = None
+    saved_customer = None
+    order_stage = ""
+
+    if is_delivery:
+        if _hit_rate_limit(DELIVERY_RATE_LIMITS, client_ip, limit=20, window=600.0):
+            return jsonify({"success": False, "error": "Demasiados pedidos delivery desde esta IP. Intenta en unos minutos."}), 429
+        cust_name = normalize_name(customer_in.get("name") or "")
+        cust_phone = normalize_phone(customer_in.get("phone") or "")
+        cust_addr = normalize_text(customer_in.get("address") or "", 180)
+        cust_ref = normalize_text(customer_in.get("reference") or "", 140)
+        raw_doc = str(customer_in.get("doc") or "").strip()
+
+        if len(cust_name) < 2:
+            return jsonify({"success": False, "error": "Ingresa tu nombre completo para el Delivery."}), 400
+        if not cust_phone:
+            return jsonify({"success": False, "error": "Ingresa un número de teléfono o WhatsApp válido (mín. 9 dígitos)."}), 400
+        if len(cust_addr) < 5:
+            return jsonify({"success": False, "error": "La dirección de entrega es obligatoria para pedidos Delivery."}), 400
+
+        ok_doc, doc_type, clean_doc, doc_err = validate_doc(raw_doc)
+        if not ok_doc:
+            return jsonify({"success": False, "error": doc_err}), 400
+
+        service_mode = "Delivery"
+        order_stage = "espera"
+        contact_record = {
+            "name": cust_name,
+            "phone": cust_phone,
+            "address": cust_addr,
+            "reference": cust_ref,
+            "doc": clean_doc if doc_type else "",
+            "doc_type": doc_type,
+            "track_token": secrets.token_urlsafe(16),
+            "created_at": now_ts,
+        }
+    elif is_takeaway_public:
+        cust_name = normalize_name(customer_in.get("name") or "")
+        cust_phone = normalize_phone(customer_in.get("phone") or "") or ""
+        cust_ref = normalize_text(customer_in.get("reference") or "", 140)
+        raw_doc = str(customer_in.get("doc") or "").strip()
+        if len(cust_name) < 2:
+            return jsonify({"success": False, "error": "Ingresa tu nombre para recoger el pedido."}), 400
+        ok_doc, doc_type, clean_doc, doc_err = validate_doc(raw_doc)
+        if not ok_doc:
+            return jsonify({"success": False, "error": doc_err}), 400
+        order_stage = "espera"
+        contact_record = {
+            "name": cust_name,
+            "phone": cust_phone,
+            "address": "Recojo en Local",
+            "reference": cust_ref,
+            "doc": clean_doc if doc_type else "",
+            "doc_type": doc_type,
+            "track_token": secrets.token_urlsafe(16),
+            "created_at": now_ts,
+        }
 
     updated_table_row = None
     with get_db(write=True) as conn:
         if is_cloud_enabled(conn):
             pull_cloud_updates(conn, min_interval=1.0)
-        tables_list = [row_to_table(r) for r in conn.execute("SELECT * FROM tables ORDER BY sort_order ASC, rowid ASC").fetchall()]
-        resolved_table = None
-        if req_tid:
-            resolved_table = next((t for t in tables_list if str(t["id"]) == req_tid), None)
-        if not resolved_table and req_tname:
-            norm_name = req_tname.lower()
-            resolved_table = next(
-                (t for t in tables_list if t["name"].lower() == norm_name or str(t["id"]).lower() == norm_name),
-                None,
-            )
-        if not resolved_table and not req_tid:
-            if "llevar" in str(data.get("service_mode", "")).lower():
-                resolved_table = next((t for t in tables_list if str(t["id"]) == "llevar"), None)
-            elif tables_list:
-                resolved_table = tables_list[0]
 
-        final_tid = str(resolved_table["id"]) if resolved_table else (req_tid or "1")
-        final_tname = resolved_table["name"] if resolved_table else (req_tname or f"Mesa {final_tid}")
+        if is_delivery:
+            final_tid = "delivery"
+            final_tname = f"Delivery — {contact_record['name']}"
+        elif is_takeaway_public:
+            final_tid = "llevar"
+            final_tname = f"Para Llevar — {contact_record['name']}"
+        else:
+            tables_list = [row_to_table(r) for r in conn.execute("SELECT * FROM tables ORDER BY sort_order ASC, rowid ASC").fetchall()]
+            resolved_table = None
+            if req_tid:
+                resolved_table = next((t for t in tables_list if str(t["id"]) == req_tid), None)
+            if not resolved_table and req_tname:
+                norm_name = req_tname.lower()
+                resolved_table = next(
+                    (t for t in tables_list if t["name"].lower() == norm_name or str(t["id"]).lower() == norm_name),
+                    None,
+                )
+            if not resolved_table and not req_tid:
+                if "llevar" in service_mode.lower():
+                    resolved_table = next((t for t in tables_list if str(t["id"]) == "llevar"), None)
+                elif tables_list:
+                    resolved_table = tables_list[0]
+
+            final_tid = str(resolved_table["id"]) if resolved_table else (req_tid or "1")
+            final_tname = resolved_table["name"] if resolved_table else (req_tname or f"Mesa {final_tid}")
 
         seq = next_sequence(conn, "order", initial=100)
         order_id = f"ORD-{seq:04d}"
@@ -772,21 +981,22 @@ def api_orders():
             "id": order_id,
             "table_id": final_tid,
             "table_name": final_tname,
-            "service_mode": data.get("service_mode", "En Barra"),
+            "service_mode": service_mode,
             "time": now_str,
             "timestamp": now_ts,
-            "items": data.get("items", []),
+            "items": items,
             "total": float(data.get("total", 0.0)),
-            "notes": data.get("notes", ""),
+            "notes": normalize_text(data.get("notes", ""), 240),
             "status": "pedido",
             "paid": False,
+            "stage": order_stage,
         }
 
         conn.execute(
             """
             INSERT INTO orders
-            (id, seq, table_id, table_name, service_mode, time, timestamp, items, total, notes, status, paid, paid_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pedido', 0, '')
+            (id, seq, table_id, table_name, service_mode, time, timestamp, items, total, notes, status, paid, paid_at, stage)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pedido', 0, '', ?)
             """,
             (
                 new_order["id"],
@@ -799,29 +1009,75 @@ def api_orders():
                 json.dumps(new_order["items"], ensure_ascii=False),
                 new_order["total"],
                 new_order["notes"],
+                order_stage,
             ),
         )
-        conn.execute("UPDATE tables SET status = 'ocupada' WHERE id = ?", (final_tid,))
-        t_row = conn.execute("SELECT * FROM tables WHERE id = ?", (final_tid,)).fetchone()
-        if t_row:
-            updated_table_row = dict(t_row)
+
+        if contact_record:
+            contact_record["order_id"] = order_id
+            conn.execute(
+                """
+                INSERT INTO order_contacts
+                (order_id, name, phone, address, reference, doc, track_token, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    order_id,
+                    contact_record["name"],
+                    contact_record["phone"],
+                    contact_record["address"],
+                    contact_record["reference"],
+                    contact_record["doc"],
+                    contact_record["track_token"],
+                    contact_record["created_at"],
+                ),
+            )
+            if contact_record.get("doc") and contact_record.get("doc_type"):
+                saved_customer = upsert_customer(
+                    conn,
+                    contact_record["doc"],
+                    contact_record["doc_type"],
+                    contact_record["name"],
+                    phone=contact_record["phone"],
+                    add_visits=0,
+                    add_amount=0.0,
+                )
+
+        if not is_delivery:
+            conn.execute("UPDATE tables SET status = 'ocupada' WHERE id = ?", (final_tid,))
+            t_row = conn.execute("SELECT * FROM tables WHERE id = ?", (final_tid,)).fetchone()
+            if t_row:
+                updated_table_row = dict(t_row)
+
+        settings = get_all_settings(conn)
 
     if is_cloud_enabled():
         push_entity_to_cloud("orders", _order_to_cloud({**new_order, "seq": seq}))
         push_entity_to_cloud("sequences", {"name": "order", "val": seq}, on_conflict="name")
         if updated_table_row:
             push_entity_to_cloud("tables", _table_to_cloud(updated_table_row))
+        if contact_record:
+            push_entity_to_cloud("order_contacts", _contact_to_cloud(contact_record), on_conflict="order_id")
+        if saved_customer:
+            push_entity_to_cloud("customers", _customer_to_cloud(saved_customer), on_conflict="doc")
 
-    return jsonify({"success": True, "order": new_order})
+    resp = {"success": True, "order": new_order}
+    if contact_record:
+        base_url = _resolve_base_url(settings)
+        resp["track_token"] = contact_record["track_token"]
+        resp["track_url"] = f"{base_url}/seguimiento/{contact_record['track_token']}"
+    return jsonify(resp)
 
 
 @app.route("/api/orders/<order_id>", methods=["PATCH", "DELETE"])
+@admin_required
 def api_order_detail(order_id):
     target = None
     target_row = None
     with get_db(write=True) as conn:
         if request.method == "DELETE":
             conn.execute("DELETE FROM orders WHERE id = ?", (order_id,))
+            conn.execute("DELETE FROM order_contacts WHERE order_id = ?", (order_id,))
         else:
             row = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
             if not row:
@@ -832,14 +1088,44 @@ def api_order_detail(order_id):
             if target.get("paid", False) and not data.get("force"):
                 return jsonify({"success": False, "error": "La comanda ya fue cobrada y finalizada."}), 409
 
-            new_status = data["status"] if "status" in data else ("entregado" if target["status"] == "pedido" else "pedido")
-            conn.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, order_id))
+            new_stage = target.get("stage") or ""
+            new_status = target["status"]
+            new_paid = 1 if target.get("paid") else 0
+            new_paid_at = target.get("paid_at") or ""
+
+            if "stage" in data and data["stage"] in STAGES:
+                new_stage = data["stage"]
+                new_status = "entregado" if new_stage == "entregado" else "pedido"
+            elif "status" in data:
+                new_status = data["status"]
+                if new_stage:
+                    new_stage = "entregado" if new_status == "entregado" else ("preparando" if new_stage == "entregado" else new_stage)
+            elif "paid" not in data:
+                new_status = "entregado" if target["status"] == "pedido" else "pedido"
+                if new_stage:
+                    new_stage = "entregado" if new_status == "entregado" else "preparando"
+
+            if data.get("paid") is True:
+                new_paid = 1
+                new_status = "entregado"
+                if new_stage or target.get("service_mode") in TRACKED_MODES:
+                    new_stage = "entregado"
+                new_paid_at = time.strftime("%I:%M %p")
+
+            conn.execute(
+                "UPDATE orders SET status = ?, stage = ?, paid = ?, paid_at = ? WHERE id = ?",
+                (new_status, new_stage, new_paid, new_paid_at, order_id),
+            )
             target["status"] = new_status
+            target["stage"] = new_stage
+            target["paid"] = bool(new_paid)
+            target["paid_at"] = new_paid_at
             target_row = dict(conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone())
 
     if is_cloud_enabled():
         if request.method == "DELETE":
             delete_entity_from_cloud("orders", "id", order_id)
+            delete_entity_from_cloud("order_contacts", "order_id", order_id)
         elif target_row:
             push_entity_to_cloud("orders", _order_to_cloud(target_row))
 
@@ -848,15 +1134,77 @@ def api_order_detail(order_id):
     return jsonify({"success": True, "order": target})
 
 
+# --- SEGUIMIENTO EN VIVO PARA EL COMENSAL (DELIVERY / PARA LLEVAR) ---
+
+
+@app.route("/api/track/<token>", methods=["GET"])
+def api_track_order(token):
+    if _hit_rate_limit(TRACK_RATE_LIMITS, _client_ip(), limit=60, window=60.0):
+        return jsonify({"success": False, "error": "Demasiadas consultas. Espera unos segundos."}), 429
+    clean_tok = str(token or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_\-]{12,64}", clean_tok):
+        return jsonify({"success": False, "error": "Enlace de seguimiento no válido."}), 404
+
+    maybe_pull_cloud(min_interval=2.0)
+    with get_db() as conn:
+        c_row = conn.execute("SELECT * FROM order_contacts WHERE track_token = ?", (clean_tok,)).fetchone()
+        if not c_row:
+            return jsonify({"success": False, "error": "Pedido no encontrado o expirado."}), 404
+        o_row = conn.execute("SELECT * FROM orders WHERE id = ?", (c_row["order_id"],)).fetchone()
+        if not o_row:
+            return jsonify({"success": False, "error": "Pedido no encontrado."}), 404
+        settings = get_all_settings(conn)
+
+    order = row_to_order(o_row)
+    stage = order.get("stage") or ("entregado" if order["status"] == "entregado" else "espera")
+    full_name = str(c_row["name"] or "").strip()
+    parts = [p for p in full_name.split() if p]
+    short_name = f"{parts[0]} {parts[1][0]}." if len(parts) >= 2 else (parts[0] if parts else "Cliente")
+
+    return jsonify(
+        {
+            "success": True,
+            "order_id": order["id"],
+            "service_mode": order["service_mode"],
+            "stage": stage,
+            "status": order["status"],
+            "paid": order["paid"],
+            "time": order["time"],
+            "customer_name": short_name,
+            "items": order["items"],
+            "total": order["total"],
+            "restaurant_name": settings.get("restaurant_name", "Espadazo Marino"),
+            "restaurant_phone": settings.get("phone", "51987654321"),
+        }
+    )
+
+
 # --- TICKETS DE CONTROL INTERNO / PRE-CUENTA ---
 
 
 @app.route("/api/receipts", methods=["POST"])
+@admin_required
 def api_receipts():
     payload = request.get_json(silent=True) or {}
+    ok_doc, doc_type, clean_doc, doc_err = validate_doc(payload.get("customer_doc") or "")
+    if not ok_doc:
+        return jsonify({"success": False, "error": doc_err}), 400
+
+    raw_name = normalize_name(payload.get("customer_name") or "")
+    raw_phone = normalize_phone(payload.get("customer_phone") or "") or str(payload.get("customer_phone") or "").strip()
+    saved_customer = None
+
     with get_db(write=True) as conn:
         if is_cloud_enabled(conn):
             pull_cloud_updates(conn, min_interval=1.0)
+        existing_cust = get_customer(conn, clean_doc) if doc_type else None
+        if existing_cust and (not raw_name or raw_name == GENERIC_NAME):
+            cust_name = existing_cust["name"]
+            if not raw_phone:
+                raw_phone = existing_cust.get("phone") or ""
+        else:
+            cust_name = raw_name or GENERIC_NAME
+
         seq = next_sequence(conn, "receipt", initial=4812)
         series_num = f"T001 - {seq:08d}"
         rec_id = f"TCK-{seq}"
@@ -873,9 +1221,9 @@ def api_receipts():
             "table_id": str(payload.get("table_id", "")),
             "table_name": payload.get("table_name", "En Barra"),
             "mode": payload.get("mode", f"CONSUMO ({str(payload.get('table_name', 'SALON')).upper()})"),
-            "customer_name": (payload.get("customer_name") or "CLIENTES VARIOS").strip().upper(),
-            "customer_doc": (payload.get("customer_doc") or "00000000").strip(),
-            "customer_phone": (payload.get("customer_phone") or "").strip(),
+            "customer_name": cust_name,
+            "customer_doc": clean_doc,
+            "customer_phone": raw_phone,
             "payment_method": (payload.get("payment_method") or "YAPE / PLIN").strip().upper(),
             "op_number": op_num,
             "hash": hash_code,
@@ -912,61 +1260,110 @@ def api_receipts():
                 rec["total"],
             ),
         )
+        if doc_type and cust_name and cust_name != GENERIC_NAME:
+            saved_customer = upsert_customer(
+                conn,
+                clean_doc,
+                doc_type,
+                cust_name,
+                phone=raw_phone,
+                add_visits=1,
+                add_amount=total,
+            )
+            rec["customer_name"] = saved_customer["name"]
+            conn.execute("UPDATE receipts SET customer_name = ? WHERE id = ?", (rec["customer_name"], rec["id"]))
         settings = get_all_settings(conn)
 
     if is_cloud_enabled():
         push_entity_to_cloud("receipts", _receipt_to_cloud({**rec, "seq": seq}))
         push_entity_to_cloud("sequences", {"name": "receipt", "val": seq}, on_conflict="name")
+        if saved_customer:
+            push_entity_to_cloud("customers", _customer_to_cloud(saved_customer), on_conflict="doc")
 
     base_url = _resolve_base_url(settings)
+    sig = sign_receipt(rec["id"])
     return jsonify(
         {
             "success": True,
             "receipt": rec,
-            "pdf_url": f"/api/receipts/{rec['id']}/pdf",
-            "external_pdf_url": f"{base_url}/api/receipts/{rec['id']}/pdf",
+            "customer": saved_customer,
+            "pdf_url": f"/api/receipts/{rec['id']}/pdf?sig={sig}",
+            "external_pdf_url": f"{base_url}/api/receipts/{rec['id']}/pdf?sig={sig}",
         }
     )
 
 
 @app.route("/api/receipts/<receipt_id>", methods=["PATCH"])
+@admin_required
 def api_receipt_update(receipt_id):
     data = request.get_json(silent=True) or {}
     rec_row = None
+    saved_customer = None
     with get_db(write=True) as conn:
         row = conn.execute("SELECT * FROM receipts WHERE id = ?", (receipt_id,)).fetchone()
         if not row:
             return jsonify({"success": False, "error": "Ticket no encontrado"}), 404
         rec = row_to_receipt(row)
-        cust_name = (data.get("customer_name") or rec["customer_name"]).strip().upper()
-        cust_doc = (data.get("customer_doc") or rec["customer_doc"]).strip()
-        cust_phone = str(data.get("customer_phone") if "customer_phone" in data else rec["customer_phone"]).strip()
+        prev_doc = str(rec.get("customer_doc") or GENERIC_DOC).strip()
+
+        raw_doc = data.get("customer_doc") if "customer_doc" in data else prev_doc
+        ok_doc, doc_type, clean_doc, doc_err = validate_doc(raw_doc)
+        if not ok_doc:
+            return jsonify({"success": False, "error": doc_err}), 400
+
+        cust_name = normalize_name(data.get("customer_name") or rec["customer_name"]) or GENERIC_NAME
+        cust_phone = normalize_phone(data.get("customer_phone")) if data.get("customer_phone") else str(
+            data.get("customer_phone") if "customer_phone" in data else rec["customer_phone"]
+        ).strip()
+        cust_phone = cust_phone or ""
         pay_method = (data.get("payment_method") or rec["payment_method"]).strip().upper()
+
+        if doc_type and cust_name and cust_name != GENERIC_NAME:
+            is_first_link = prev_doc != clean_doc
+            saved_customer = upsert_customer(
+                conn,
+                clean_doc,
+                doc_type,
+                cust_name,
+                phone=cust_phone,
+                add_visits=1 if is_first_link else 0,
+                add_amount=float(rec.get("total") or 0.0) if is_first_link else 0.0,
+            )
+            cust_name = saved_customer["name"]
+
         conn.execute(
             """
             UPDATE receipts
             SET customer_name = ?, customer_doc = ?, customer_phone = ?, payment_method = ?
             WHERE id = ?
             """,
-            (cust_name, cust_doc, cust_phone, pay_method, receipt_id),
+            (cust_name, clean_doc, cust_phone, pay_method, receipt_id),
         )
         rec.update(
             {
                 "customer_name": cust_name,
-                "customer_doc": cust_doc,
+                "customer_doc": clean_doc,
                 "customer_phone": cust_phone,
                 "payment_method": pay_method,
             }
         )
         rec_row = dict(conn.execute("SELECT * FROM receipts WHERE id = ?", (receipt_id,)).fetchone())
     invalidate_receipt_pdf_cache(receipt_id)
-    if is_cloud_enabled() and rec_row:
-        push_entity_to_cloud("receipts", _receipt_to_cloud(rec_row))
-    return jsonify({"success": True, "receipt": rec})
+    if is_cloud_enabled():
+        if rec_row:
+            push_entity_to_cloud("receipts", _receipt_to_cloud(rec_row))
+        if saved_customer:
+            push_entity_to_cloud("customers", _customer_to_cloud(saved_customer), on_conflict="doc")
+    return jsonify({"success": True, "receipt": rec, "customer": saved_customer})
 
 
 @app.route("/api/receipts/<receipt_id>/pdf", methods=["GET"])
 def api_receipt_pdf(receipt_id):
+    sig = str(request.args.get("sig") or "").strip()
+    if not is_admin() and not verify_receipt(receipt_id, sig):
+        return jsonify({"error": "Enlace de comprobante no autorizado o inválido."}), 403
+
+    maybe_pull_cloud(min_interval=2.0)
     with get_db() as conn:
         row = conn.execute("SELECT * FROM receipts WHERE id = ?", (receipt_id,)).fetchone()
         if not row:
@@ -986,10 +1383,108 @@ def api_receipt_pdf(receipt_id):
     )
 
 
+# --- CLIENTES MEMORIZADOS (DNI / RUC BLINDADO, SOLO ADMINISTRADOR) ---
+
+
+@app.route("/api/customers", methods=["GET", "POST"])
+@admin_required
+def api_customers():
+    if request.method == "GET":
+        maybe_pull_cloud(min_interval=3.0)
+        q = str(request.args.get("q") or "").strip().lower()
+        with get_db() as conn:
+            rows = conn.execute(
+                "SELECT * FROM customers ORDER BY visits DESC, total_spent DESC, name ASC LIMIT 300"
+            ).fetchall()
+        customers = [row_to_customer(r) for r in rows]
+        if q:
+            customers = [
+                c
+                for c in customers
+                if q in c["doc"].lower() or q in c["name"].lower() or q in c["phone"].lower()
+            ]
+        return jsonify(customers)
+
+    data = request.get_json(silent=True) or {}
+    ok_doc, doc_type, clean_doc, doc_err = validate_doc(data.get("doc") or "")
+    if not ok_doc or not doc_type:
+        return jsonify({"success": False, "error": doc_err or "Ingresa un DNI (8 dígitos) o RUC (11 dígitos) válido."}), 400
+    name = normalize_name(data.get("name") or "")
+    if len(name) < 2 or name == GENERIC_NAME:
+        return jsonify({"success": False, "error": "Ingresa el nombre completo o razón social."}), 400
+    phone = normalize_phone(data.get("phone") or "") or ""
+    force_rename = bool(data.get("force_rename"))
+
+    with get_db(write=True) as conn:
+        existing = get_customer(conn, clean_doc)
+        if existing and not force_rename and existing["name"] != name:
+            return jsonify(
+                {
+                    "success": False,
+                    "conflict": True,
+                    "existing": existing,
+                    "error": f"El {doc_type} {clean_doc} ya está vinculado a {existing['name']}. Usa 'Editar' si deseas corregir el nombre.",
+                }
+            ), 409
+        saved = upsert_customer(conn, clean_doc, doc_type, name, phone=phone, add_visits=0, add_amount=0.0)
+        if existing and force_rename:
+            conn.execute("UPDATE customers SET name = ?, phone = ? WHERE doc = ?", (name, phone or existing["phone"], clean_doc))
+            saved = get_customer(conn, clean_doc)
+
+    if is_cloud_enabled() and saved:
+        push_entity_to_cloud("customers", _customer_to_cloud(saved), on_conflict="doc")
+    return jsonify({"success": True, "customer": saved})
+
+
+@app.route("/api/customers/<doc>", methods=["GET", "PATCH", "DELETE"])
+@admin_required
+def api_customer_detail(doc):
+    ok_doc, doc_type, clean_doc, doc_err = validate_doc(doc)
+    if not ok_doc or not doc_type:
+        return jsonify({"success": False, "found": False, "error": doc_err or "Documento inválido."}), 400
+
+    if request.method == "GET":
+        maybe_pull_cloud(min_interval=3.0)
+        with get_db() as conn:
+            cust = get_customer(conn, clean_doc)
+        if not cust:
+            return jsonify({"success": True, "found": False, "doc": clean_doc, "doc_type": doc_type})
+        return jsonify({"success": True, "found": True, "customer": cust})
+
+    if request.method == "DELETE":
+        with get_db(write=True) as conn:
+            conn.execute("DELETE FROM customers WHERE doc = ?", (clean_doc,))
+        if is_cloud_enabled():
+            delete_entity_from_cloud("customers", "doc", clean_doc)
+        return jsonify({"success": True})
+
+    data = request.get_json(silent=True) or {}
+    name = normalize_name(data.get("name") or "")
+    phone = normalize_phone(data.get("phone") or "") if data.get("phone") else ""
+    if len(name) < 2 or name == GENERIC_NAME:
+        return jsonify({"success": False, "error": "Nombre o razón social inválido."}), 400
+
+    with get_db(write=True) as conn:
+        existing = get_customer(conn, clean_doc)
+        if not existing:
+            saved = upsert_customer(conn, clean_doc, doc_type, name, phone=phone or "")
+        else:
+            conn.execute(
+                "UPDATE customers SET name = ?, phone = ? WHERE doc = ?",
+                (name, phone if "phone" in data else existing["phone"], clean_doc),
+            )
+            saved = get_customer(conn, clean_doc)
+
+    if is_cloud_enabled() and saved:
+        push_entity_to_cloud("customers", _customer_to_cloud(saved), on_conflict="doc")
+    return jsonify({"success": True, "customer": saved})
+
+
 # --- SETTINGS, CLOUD SYNC & BACKUPS ---
 
 
 @app.route("/api/settings", methods=["GET", "POST"])
+@admin_required
 def api_settings():
     if request.method == "GET":
         maybe_pull_cloud(min_interval=3.0)
@@ -1002,6 +1497,7 @@ def api_settings():
         s.pop("supabase_key", None)
         s.pop("supabase_service_key", None)
         s.pop("postgres_url", None)
+        s.pop("session_secret", None)
         s["admin_pin_configured"] = True
         s["detected_local_ip"] = get_local_ip()
         s["cloud_enabled"] = cloud_on
@@ -1041,6 +1537,7 @@ def api_settings():
     updated.pop("supabase_key", None)
     updated.pop("supabase_service_key", None)
     updated.pop("postgres_url", None)
+    updated.pop("session_secret", None)
     updated["admin_pin_configured"] = True
     updated["cloud_enabled"] = cloud_on
     updated["supabase_url"] = cfg.get("supabase_url", "")
@@ -1050,6 +1547,7 @@ def api_settings():
 
 
 @app.route("/api/cloud/status", methods=["GET"])
+@admin_required
 def api_cloud_status():
     with get_db() as conn:
         cfg = get_cloud_config(conn)
@@ -1067,6 +1565,7 @@ def api_cloud_status():
 
 
 @app.route("/api/cloud/sync", methods=["POST"])
+@admin_required
 def api_cloud_sync():
     data = request.get_json(silent=True) or {}
     with get_db(write=True) as conn:
@@ -1088,12 +1587,14 @@ def api_cloud_sync():
 
 
 @app.route("/api/backup", methods=["POST"])
+@admin_required
 def api_backup():
     path = backup_database()
     return jsonify({"success": True, "backup_file": os.path.basename(path)})
 
 
 @app.route("/api/box/export", methods=["GET"])
+@admin_required
 def api_box_export():
     try:
         pkg_path = export_box_package()
@@ -1108,6 +1609,7 @@ def api_box_export():
 
 
 @app.route("/api/box/import", methods=["POST"])
+@admin_required
 def api_box_import():
     pkg = request.files.get("package") or request.files.get("file")
     if not pkg:
@@ -1123,6 +1625,7 @@ def api_box_import():
 
 
 @app.route("/api/box/new", methods=["POST"])
+@admin_required
 def api_box_new():
     data = request.get_json(silent=True) or {}
     mode = data.get("mode", "new_shift")

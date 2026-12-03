@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento de Pedido — Espadazo Marino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8F6F2;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2EFE9;
+      --border: #E8E3DA;
+      --text-main: #1A1F26;
+      --text-muted: #64707D;
+      --primary: #C95332;
+      --primary-light: #FBEFEA;
+      --green: #10B981;
+      --green-light: rgba(16, 185, 129, 0.14);
+      --blue: #0284C7;
+      --wa: #25D366;
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0B111A;
+      --surface: #151D2A;
+      --surface-subtle: #1C2638;
+      --border: #29384D;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --primary: #E05D38;
+      --primary-light: rgba(224, 93, 56, 0.18);
+      --green: #34D399;
+      --green-light: rgba(52, 211, 153, 0.16);
+      --blue: #38BDF8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+    .brand img { height: 36px; width: auto; }
+    .brand-tag {
+      font-family: var(--font-heading);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-ghost {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+      margin-bottom: 16px;
+    }
+    .order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .order-id {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .order-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--green-light);
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .stage-hero {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .stage-hero-emoji { font-size: 2rem; margin-bottom: 4px; }
+    .stage-hero-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stage-hero-desc { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+
+    .stepper {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      margin-top: 8px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.2s ease;
+      opacity: 0.55;
+    }
+    .step-item.done {
+      opacity: 1;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: var(--green-light);
+    }
+    .step-item.active {
+      opacity: 1;
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 14px rgba(201, 83, 50, 0.14);
+    }
+    .step-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .step-item.done .step-circle {
+      background: var(--green);
+      color: #FFFFFF;
+      border-color: var(--green);
+    }
+    .step-item.active .step-circle {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .step-label { font-weight: 800; font-size: 0.92rem; }
+    .step-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    .items-title {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.86rem;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-opt { font-size: 0.74rem; color: var(--text-muted); }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .total-row strong { color: var(--primary); }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .btn-wa {
+      flex: 1;
+      min-width: 180px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--wa);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+    .error-box {
+      text-align: center;
+      padding: 36px 20px;
+    }
+    .error-box h2 { font-family: var(--font-heading); margin-bottom: 8px; }
+    .error-box p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px; }
+    .footer-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">
+      <img id="trackLogo" src="/assets/logo.svg" alt="Espadazo Marino">
+      <span class="brand-tag">Seguimiento</span>
+    </a>
+    <div class="top-actions">
+      <button class="btn-ghost" id="btnTheme" onclick="toggleTheme()">Modo Noche</button>
+      <a href="/" class="btn-ghost">Ver Carta</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="loadingCard" class="card" style="text-align:center; padding:40px 20px;">
+      <div style="font-size:1.6rem; margin-bottom:8px;">⏳</div>
+      <div style="font-weight:700;">Consultando estado de tu pedido...</div>
+    </div>
+
+    <div id="errorCard" class="card error-box" style="display:none;">
+      <div style="font-size:2rem; margin-bottom:8px;">🔎</div>
+      <h2>No encontramos este pedido</h2>
+      <p id="errorText">Verifica que el enlace esté completo o contáctanos por WhatsApp.</p>
+      <a href="/" class="btn-back">Volver a la Carta</a>
+    </div>
+
+    <div id="trackContent" style="display:none;">
+      <div class="card">
+        <div class="order-head">
+          <div>
+            <div class="order-id" id="trOrderId">ORD-0000</div>
+            <div class="order-meta" id="trMeta">Delivery • Cliente • Hora</div>
+          </div>
+          <span class="live-pill" id="trLivePill">
+            <span class="live-dot"></span>
+            En vivo
+          </span>
+        </div>
+
+        <div class="stage-hero">
+          <div class="stage-hero-emoji" id="trHeroEmoji">⏳</div>
+          <div class="stage-hero-title" id="trHeroTitle">En espera</div>
+          <div class="stage-hero-desc" id="trHeroDesc">Recibimos tu pedido y pronto pasará a cocina.</div>
+        </div>
+
+        <div class="stepper" id="trStepper"></div>
+      </div>
+
+      <div class="card">
+        <div class="items-title">Detalle de tu pedido</div>
+        <div id="trItemsList"></div>
+        <div class="total-row">
+          <span>Total</span>
+          <strong id="trTotal">S/ 0.00</strong>
+        </div>
+        <div class="actions-row">
+          <a id="trWaLink" href="#" target="_blank" rel="noopener" class="btn-wa">Consultar por WhatsApp</a>
+          <a href="/" class="btn-back">Volver a la Carta</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="footer-note">Actualización automática cada 5 segundos • Espadazo Marino</div>
+
+  <script>
+    const STAGES_META = [
+      { key: 'espera',     emoji: '⏳', label: 'En espera',   desc: 'Recibimos tu pedido y pronto pasará a cocina.' },
+      { key: 'preparando', emoji: '👨‍🍳', label: 'Preparando',  desc: 'Cocina está preparando tus platillos al instante.' },
+      { key: 'camino',     emoji: '🛵', label: 'En camino',   desc: 'Tu pedido salió del local y va hacia tu dirección.' },
+      { key: 'entregado',  emoji: '✅', label: 'Entregado',   desc: '¡Pedido entregado! Gracias por elegir Espadazo Marino.' }
+    ];
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem('espadazo_theme', theme); } catch (e) {}
+      const isDark = theme === 'dark';
+      const btn = document.getElementById('btnTheme');
+      if (btn) btn.textContent = isDark ? 'Modo Día' : 'Modo Noche';
+      const logo = document.getElementById('trackLogo');
+      if (logo) logo.src = isDark ? '/assets/logo_dark.svg' : '/assets/logo.svg';
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem('espadazo_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        applyTheme(saved);
+      } catch (e) { applyTheme('light'); }
+    })();
+
+    function getTokenFromUrl() {
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      if (parts.length >= 2 && parts[0] === 'seguimiento') {
+        return decodeURIComponent(parts[1]);
+      }
+      const q = new URLSearchParams(window.location.search);
+      return (q.get('token') || q.get('t') || '').trim();
+    }
+
+    const token = getTokenFromUrl();
+    let pollTimer = null;
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function renderTrack(data) {
+      document.getElementById('loadingCard').style.display = 'none';
+      document.getElementById('errorCard').style.display = 'none';
+      document.getElementById('trackContent').style.display = 'block';
+
+      document.getElementById('trOrderId').textContent = data.order_id;
+      document.getElementById('trMeta').textContent = `${data.service_mode || 'Delivery'} • ${data.customer_name || 'Cliente'} • ${data.time || ''}`;
+
+      const curIdx = Math.max(0, STAGES_META.findIndex(s => s.key === data.stage));
+      const cur = STAGES_META[curIdx] || STAGES_META[0];
+
+      document.getElementById('trHeroEmoji').textContent = cur.emoji;
+      document.getElementById('trHeroTitle').textContent = cur.label;
+      document.getElementById('trHeroDesc').textContent = cur.desc;
+
+      const pill = document.getElementById('trLivePill');
+      if (cur.key === 'entregado') {
+        pill.innerHTML = '✓ Completado';
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }
+
+      document.getElementById('trStepper').innerHTML = STAGES_META.map((s, idx) => {
+        const cls = idx < curIdx ? 'done' : (idx === curIdx ? 'active' : '');
+        const icon = idx < curIdx ? '✓' : s.emoji;
+        return `
+          <div class="step-item ${cls}">
+            <div class="step-circle">${icon}</div>
+            <div>
+              <div class="step-label">${s.label}</div>
+              <div class="step-sub">${s.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('trItemsList').innerHTML = (data.items || []).map(it => `
+        <div class="item-row">
+          <div>
+            <strong>${it.qty || 1}x ${esc(it.name)}</strong>
+            ${it.option ? `<div class="item-opt">${esc(it.option)}</div>` : ''}
+          </div>
+          <div style="font-weight:700; white-space:nowrap;">S/ ${((Number(it.price) || 0) * (Number(it.qty) || 1)).toFixed(2)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('trTotal').textContent = `S/ ${Number(data.total || 0).toFixed(2)}`;
+
+      const waPhone = String(data.restaurant_phone || '51987654321').replace(/\D/g, '');
+      const waMsg = encodeURIComponent(`Hola Espadazo Marino, consulto por mi pedido ${data.order_id} (${cur.label}).`);
+      document.getElementById('trWaLink').href = `https://wa.me/${waPhone}?text=${waMsg}`;
+    }
+
+    async function fetchTrack() {
+      if (!token) {
+        document.getElementById('loadingCard').style.display = 'none';
+        document.getElementById('errorCard').style.display = 'block';
+        return;
+      }
+      try {
+        const res = await fetch(`/api/track/${encodeURIComponent(token)}?_=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          document.getElementById('loadingCard').style.display = 'none';
+          document.getElementById('trackContent').style.display = 'none';
+          document.getElementById('errorText').textContent = data.error || 'No se pudo cargar este pedido.';
+          document.getElementById('errorCard').style.display = 'block';
+          return;
+        }
+        renderTrack(data);
+      } catch (e) {
+        console.warn('Error consultando seguimiento:', e);
+      }
+    }
+
+    fetchTrack();
+    pollTimer = setInterval(() => {
+      if (!document.hidden) fetchTrack();
+    }, 5000);
+  </script>
+</body>
+</html>

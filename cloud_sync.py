@@ -21,6 +21,7 @@ SENSITIVE_SETTING_KEYS = {
     "supabase_service_key",
     "postgres_url",
     "host_ip",
+    "session_secret",
 }
 
 
@@ -471,6 +472,33 @@ def _order_to_cloud(row_dict: dict) -> dict:
         "status": str(row_dict.get("status") or "pedido"),
         "paid": bool(row_dict.get("paid", False)),
         "paid_at": str(row_dict.get("paid_at") or ""),
+        "stage": str(row_dict.get("stage") or ""),
+    }
+
+
+def _contact_to_cloud(c: dict) -> dict:
+    return {
+        "order_id": str(c["order_id"]),
+        "name": str(c.get("name") or ""),
+        "phone": str(c.get("phone") or ""),
+        "address": str(c.get("address") or ""),
+        "reference": str(c.get("reference") or ""),
+        "doc": str(c.get("doc") or ""),
+        "track_token": str(c["track_token"]),
+        "created_at": float(c.get("created_at") or 0),
+    }
+
+
+def _customer_to_cloud(c: dict) -> dict:
+    return {
+        "doc": str(c["doc"]),
+        "doc_type": str(c.get("doc_type") or "DNI"),
+        "name": str(c.get("name") or ""),
+        "phone": str(c.get("phone") or ""),
+        "visits": int(c.get("visits") or 0),
+        "total_spent": float(c.get("total_spent") or 0),
+        "last_visit": str(c.get("last_visit") or ""),
+        "created_at": str(c.get("created_at") or ""),
     }
 
 
@@ -590,8 +618,8 @@ def _upsert_local_order(conn, o: dict) -> None:
     conn.execute(
         """
         INSERT OR REPLACE INTO orders
-        (id, seq, table_id, table_name, service_mode, time, timestamp, items, total, notes, status, paid, paid_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (id, seq, table_id, table_name, service_mode, time, timestamp, items, total, notes, status, paid, paid_at, stage)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             str(o["id"]),
@@ -607,6 +635,47 @@ def _upsert_local_order(conn, o: dict) -> None:
             str(o.get("status") or "pedido"),
             1 if o.get("paid", False) else 0,
             str(o.get("paid_at") or ""),
+            str(o.get("stage") or ""),
+        ),
+    )
+
+
+def _upsert_local_contact(conn, c: dict) -> None:
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO order_contacts
+        (order_id, name, phone, address, reference, doc, track_token, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            str(c["order_id"]),
+            str(c.get("name") or ""),
+            str(c.get("phone") or ""),
+            str(c.get("address") or ""),
+            str(c.get("reference") or ""),
+            str(c.get("doc") or ""),
+            str(c["track_token"]),
+            float(c.get("created_at") or 0),
+        ),
+    )
+
+
+def _upsert_local_customer(conn, c: dict) -> None:
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO customers
+        (doc, doc_type, name, phone, visits, total_spent, last_visit, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            str(c["doc"]),
+            str(c.get("doc_type") or "DNI"),
+            str(c.get("name") or ""),
+            str(c.get("phone") or ""),
+            int(c.get("visits") or 0),
+            float(c.get("total_spent") or 0),
+            str(c.get("last_visit") or ""),
+            str(c.get("created_at") or ""),
         ),
     )
 
@@ -661,6 +730,8 @@ def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
     ok_r, _, r_receipts = supabase_request("GET", "receipts", query="select=*", conn=conn)
     ok_s, _, r_settings = supabase_request("GET", "settings", query="select=*", conn=conn)
     ok_q, _, r_sequences = supabase_request("GET", "sequences", query="select=*", conn=conn)
+    ok_c, _, r_contacts = supabase_request("GET", "order_contacts", query="select=*", conn=conn)
+    ok_u, _, r_customers = supabase_request("GET", "customers", query="select=*", conn=conn)
 
     if not (ok_t and ok_o and ok_r):
         return False, {}, "Algunas tablas (tables/orders/receipts) faltan en Supabase. Ejecuta 'supabase_schema.sql'."
@@ -674,6 +745,10 @@ def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
             "receipts": r_receipts or [],
             "settings": r_settings or [] if ok_s else [],
             "sequences": r_sequences or [] if ok_q else [],
+            "order_contacts": (r_contacts or []) if ok_c and isinstance(r_contacts, list) else [],
+            "customers": (r_customers or []) if ok_u and isinstance(r_customers, list) else [],
+            "_contacts_ok": bool(ok_c),
+            "_customers_ok": bool(ok_u),
         },
         "",
     )
@@ -709,7 +784,21 @@ def pull_cloud_updates(conn, min_interval: float = 3.0) -> bool:
                 for lr in conn.execute(f"SELECT id FROM {tbl}").fetchall():
                     if str(lr["id"]) not in remote_ids:
                         conn.execute(f"DELETE FROM {tbl} WHERE id = ?", (lr["id"],))
+            if remote.get("_contacts_ok"):
+                rem_c = {str(x["order_id"]) for x in remote["order_contacts"]}
+                for lr in conn.execute("SELECT order_id FROM order_contacts").fetchall():
+                    if str(lr["order_id"]) not in rem_c:
+                        conn.execute("DELETE FROM order_contacts WHERE order_id = ?", (lr["order_id"],))
+            if remote.get("_customers_ok"):
+                rem_u = {str(x["doc"]) for x in remote["customers"]}
+                for lr in conn.execute("SELECT doc FROM customers").fetchall():
+                    if str(lr["doc"]) not in rem_u:
+                        conn.execute("DELETE FROM customers WHERE doc = ?", (lr["doc"],))
 
+        for c in remote.get("order_contacts", []):
+            _upsert_local_contact(conn, c)
+        for cu in remote.get("customers", []):
+            _upsert_local_customer(conn, cu)
         for d in remote["dishes"]:
             _upsert_local_dish(conn, d)
         for t in remote["tables"]:
@@ -777,6 +866,14 @@ def _push_all_local_to_cloud(conn) -> int:
     receipts = [_receipt_to_cloud(dict(r)) for r in conn.execute("SELECT * FROM receipts").fetchall()]
     if receipts and push_entity_to_cloud("receipts", receipts, conn=conn):
         pushed += len(receipts)
+
+    contacts = [_contact_to_cloud(dict(r)) for r in conn.execute("SELECT * FROM order_contacts").fetchall()]
+    if contacts and push_entity_to_cloud("order_contacts", contacts, on_conflict="order_id", conn=conn):
+        pushed += len(contacts)
+
+    customers = [_customer_to_cloud(dict(r)) for r in conn.execute("SELECT * FROM customers").fetchall()]
+    if customers and push_entity_to_cloud("customers", customers, on_conflict="doc", conn=conn):
+        pushed += len(customers)
 
     settings_rows = [
         {"key": str(r["key"]), "value": str(r["value"])}
@@ -856,6 +953,29 @@ def full_bidirectional_sync(conn) -> dict:
             ]
             if local_only_receipts:
                 push_entity_to_cloud("receipts", local_only_receipts, conn=conn)
+
+            rem_contact_ids = {str(c["order_id"]) for c in remote.get("order_contacts", [])}
+            local_only_contacts = [
+                _contact_to_cloud(dict(r))
+                for r in conn.execute("SELECT * FROM order_contacts").fetchall()
+                if str(r["order_id"]) not in rem_contact_ids
+            ]
+            if local_only_contacts:
+                push_entity_to_cloud("order_contacts", local_only_contacts, on_conflict="order_id", conn=conn)
+
+            rem_customer_ids = {str(c["doc"]) for c in remote.get("customers", [])}
+            local_only_customers = [
+                _customer_to_cloud(dict(r))
+                for r in conn.execute("SELECT * FROM customers").fetchall()
+                if str(r["doc"]) not in rem_customer_ids
+            ]
+            if local_only_customers:
+                push_entity_to_cloud("customers", local_only_customers, on_conflict="doc", conn=conn)
+
+            for c in remote.get("order_contacts", []):
+                _upsert_local_contact(conn, c)
+            for cu in remote.get("customers", []):
+                _upsert_local_customer(conn, cu)
 
             # Bajar estado remoto de Supabase hacia SQLite local
             for d in remote["dishes"]:

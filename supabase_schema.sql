@@ -72,38 +72,80 @@ CREATE TABLE IF NOT EXISTS public.receipts (
     total NUMERIC NOT NULL DEFAULT 0
 );
 
+-- Seguimiento de pedidos (delivery / para llevar): etapa no sensible, visible para Realtime
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS stage TEXT NOT NULL DEFAULT '';
+
+-- DATOS PERSONALES (protegidos: sin acceso anon, solo el servidor con service_role)
+CREATE TABLE IF NOT EXISTS public.order_contacts (
+    order_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    phone TEXT DEFAULT '',
+    address TEXT DEFAULT '',
+    reference TEXT DEFAULT '',
+    doc TEXT DEFAULT '',
+    track_token TEXT UNIQUE NOT NULL,
+    created_at DOUBLE PRECISION DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS public.customers (
+    doc TEXT PRIMARY KEY,
+    doc_type TEXT NOT NULL DEFAULT 'DNI',
+    name TEXT NOT NULL,
+    phone TEXT DEFAULT '',
+    visits BIGINT NOT NULL DEFAULT 0,
+    total_spent NUMERIC NOT NULL DEFAULT 0,
+    last_visit TEXT DEFAULT '',
+    created_at TEXT DEFAULT ''
+);
+
 -- Indices para rendimiento de consultas KDS y mesas
 CREATE INDEX IF NOT EXISTS idx_orders_table_paid ON public.orders(table_id, paid);
 CREATE INDEX IF NOT EXISTS idx_orders_status_paid ON public.orders(status, paid);
 CREATE INDEX IF NOT EXISTS idx_orders_timestamp ON public.orders(timestamp);
 
--- Seguridad RLS (Permisiva para demo / panel conectado con anon y authenticated)
+-- SEGURIDAD RLS (BLINDADA)
+-- Todas las tablas con RLS. El servidor usa service_role (ignora RLS).
+-- anon / authenticated solo pueden LEER orders, tables y dishes (necesario para Realtime del panel).
+-- settings, sequences, receipts, order_contacts y customers quedan SIN acceso publico.
 ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sequences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dishes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tables ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_contacts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
 
 DO $$
 DECLARE
     tbl TEXT;
 BEGIN
-    FOREACH tbl IN ARRAY ARRAY['settings', 'sequences', 'dishes', 'tables', 'orders', 'receipts']
+    -- 1. Eliminar la politica permisiva anterior (permitia escribir con la clave anon)
+    FOREACH tbl IN ARRAY ARRAY['settings', 'sequences', 'dishes', 'tables', 'orders', 'receipts', 'order_contacts', 'customers']
+    LOOP
+        EXECUTE format('DROP POLICY IF EXISTS espadazo_full_access ON public.%I;', tbl);
+    END LOOP;
+
+    -- 2. Solo lectura publica para lo estrictamente necesario (Realtime)
+    FOREACH tbl IN ARRAY ARRAY['orders', 'tables', 'dishes']
     LOOP
         IF NOT EXISTS (
             SELECT 1 FROM pg_policies
-            WHERE schemaname = 'public' AND tablename = tbl AND policyname = 'espadazo_full_access'
+            WHERE schemaname = 'public' AND tablename = tbl AND policyname = 'espadazo_anon_read'
         ) THEN
             EXECUTE format(
-                'CREATE POLICY espadazo_full_access ON public.%I FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);',
+                'CREATE POLICY espadazo_anon_read ON public.%I FOR SELECT TO anon, authenticated USING (true);',
                 tbl
             );
         END IF;
     END LOOP;
 END $$;
 
--- Bucket de almacenamiento para fotografias de platillos (dishes-media)
+-- 3. Quitar privilegios de escritura a anon/authenticated y todo acceso a tablas sensibles
+REVOKE INSERT, UPDATE, DELETE ON public.orders, public.tables, public.dishes FROM anon, authenticated;
+REVOKE ALL ON public.settings, public.sequences, public.receipts, public.order_contacts, public.customers FROM anon, authenticated;
+
+-- Bucket de almacenamiento para fotografias de platillos (dishes-media): lectura publica, escritura solo servidor
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'storage' AND table_name = 'buckets') THEN
@@ -121,21 +163,8 @@ BEGIN
                 FOR SELECT TO anon, authenticated USING (bucket_id = 'dishes-media');
         END IF;
 
-        IF NOT EXISTS (
-            SELECT 1 FROM pg_policies
-            WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'dishes_media_public_write'
-        ) THEN
-            CREATE POLICY dishes_media_public_write ON storage.objects
-                FOR INSERT TO anon, authenticated WITH CHECK (bucket_id = 'dishes-media');
-        END IF;
-
-        IF NOT EXISTS (
-            SELECT 1 FROM pg_policies
-            WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'dishes_media_public_update'
-        ) THEN
-            CREATE POLICY dishes_media_public_update ON storage.objects
-                FOR UPDATE TO anon, authenticated USING (bucket_id = 'dishes-media') WITH CHECK (bucket_id = 'dishes-media');
-        END IF;
+        DROP POLICY IF EXISTS dishes_media_public_write ON storage.objects;
+        DROP POLICY IF EXISTS dishes_media_public_update ON storage.objects;
     END IF;
 EXCEPTION WHEN OTHERS THEN
     RAISE NOTICE 'Omitiendo configuracion de storage: %', SQLERRM;
@@ -147,7 +176,7 @@ DECLARE
     tbl TEXT;
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
-        FOREACH tbl IN ARRAY ARRAY['orders', 'tables', 'dishes', 'receipts', 'settings']
+        FOREACH tbl IN ARRAY ARRAY['orders', 'tables', 'dishes']
         LOOP
             IF NOT EXISTS (
                 SELECT 1

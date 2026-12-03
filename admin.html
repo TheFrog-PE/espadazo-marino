@@ -2275,9 +2275,180 @@
       padding: 0 4px;
       border-radius: 4px;
     }
+
+    /* LOGIN OVERLAY (PIN ADMINISTRADOR) */
+    .login-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 26, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 20000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-overlay.active { display: flex; }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      width: 100%;
+      max-width: 390px;
+      padding: 26px 24px;
+      text-align: center;
+    }
+    .login-card img { height: 42px; margin-bottom: 10px; }
+    .login-card h2 {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .login-card p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .login-pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      text-align: center;
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+    .login-pin-input:focus { outline: none; border-color: var(--primary); }
+    .login-err {
+      display: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #EF4444;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* TAGS DELIVERY / SEGUIMIENTO / CLIENTES */
+    .tag-delivery-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.58rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(2, 132, 199, 0.14);
+      color: #0284C7;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      flex-shrink: 0;
+    }
+    .tag-delivery-badge.llevar {
+      background: rgba(245, 158, 11, 0.14);
+      color: #D97706;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .delivery-contact-snippet {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      margin: 2px 0 4px;
+      line-height: 1.35;
+    }
+    .delivery-contact-snippet strong { color: var(--text-main); }
+    .stage-pills-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .stage-pill-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .stage-pill-btn:hover { border-color: var(--primary); color: var(--text-main); }
+    .stage-pill-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .cust-doc-status {
+      font-size: 0.66rem;
+      font-weight: 700;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .cust-doc-status.ok { color: #059669; }
+    .cust-doc-status.err { color: #E11D48; }
+    .cust-doc-status.info { color: var(--accent-blue); }
+    .customers-table-wrap {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .customers-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+    .customers-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      position: sticky;
+      top: 0;
+    }
+    .customers-table td {
+      padding: 8px 10px;
+      border-bottom: 1px dashed var(--border);
+      vertical-align: middle;
+    }
+    .customers-table tr:last-child td { border-bottom: none; }
   </style>
 </head>
 <body>
+
+  <!-- OVERLAY DE SEGURIDAD: INICIO DE SESION CON PIN -->
+  <div class="login-overlay" id="adminLoginOverlay">
+    <form class="login-card" onsubmit="submitAdminLogin(event)">
+      <img src="/assets/logo.svg" alt="Espadazo Marino" id="loginLogoImg">
+      <h2>Panel Bento Admin</h2>
+      <p>Ingresa tu PIN de administrador para acceder a cocina, caja y clientes.</p>
+      <div class="login-err" id="loginErrorMsg"></div>
+      <input type="password" inputmode="numeric" class="login-pin-input" id="loginPinInput" placeholder="••••" autocomplete="current-password" required>
+      <button type="submit" class="btn-action primary" id="btnLoginSubmit" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
+        Desbloquear Panel
+      </button>
+    </form>
+  </div>
 
   <!-- BACKDROP PARA MAXIMIZAR CUALQUIER MODULO -->
   <div class="expanded-backdrop" id="expandedBackdrop" onclick="collapseAllModules()"></div>
@@ -2303,6 +2474,9 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
           </span>
           <span id="themeStatusText">Modo Noche</span>
+        </button>
+        <button class="btn-action" style="color:var(--accent-blue); font-weight:700; border-color:rgba(2,132,199,0.35); background:rgba(2,132,199,0.08);" onclick="openCustomersModal()">
+          👥 Clientes (DNI/RUC)
         </button>
         <button class="btn-action" style="color:var(--primary); font-weight:700; border-color:rgba(201,83,50,0.35); background:var(--primary-light);" onclick="openBoxModal()">
           <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
@@ -2770,10 +2944,124 @@
   <!-- LOGICA JS -->
   <script>
 
+    // ========================================================
+    // SEGURIDAD & SESION ADMIN (TOKEN HMAC + PIN)
+    // ========================================================
+    const ADMIN_TOKEN_KEY = 'espadazo_admin_token';
+    let adminUnlocked = false;
+    let adminPollingStarted = false;
+
+    function getAdminToken() {
+      try { return sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setAdminToken(tok) {
+      try {
+        if (tok) sessionStorage.setItem(ADMIN_TOKEN_KEY, tok);
+        else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      } catch (e) {}
+    }
+    function showLoginOverlay(msg) {
+      adminUnlocked = false;
+      const ov = document.getElementById('adminLoginOverlay');
+      if (ov) ov.classList.add('active');
+      const errEl = document.getElementById('loginErrorMsg');
+      if (errEl) {
+        if (msg) { errEl.textContent = msg; errEl.style.display = 'block'; }
+        else { errEl.style.display = 'none'; }
+      }
+      setTimeout(() => document.getElementById('loginPinInput')?.focus(), 80);
+    }
+    function hideLoginOverlay() {
+      adminUnlocked = true;
+      const ov = document.getElementById('adminLoginOverlay');
+      if (ov) ov.classList.remove('active');
+    }
+
+    (function installAdminFetchInterceptor() {
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async function(input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const isApi = url.startsWith('/api/');
+        const opts = Object.assign({}, init || {});
+        if (isApi && !url.startsWith('/api/login') && !url.startsWith('/api/auth/check')) {
+          const tok = getAdminToken();
+          if (tok) {
+            const headers = new Headers(opts.headers || {});
+            if (!headers.has('Authorization')) headers.set('Authorization', 'Bearer ' + tok);
+            opts.headers = headers;
+          }
+        }
+        const res = await origFetch(input, opts);
+        if (isApi && res.status === 401 && !url.startsWith('/api/login')) {
+          setAdminToken('');
+          showLoginOverlay('Tu sesión expiró. Ingresa tu PIN para continuar.');
+        }
+        return res;
+      };
+    })();
+
+    async function submitAdminLogin(ev) {
+      ev.preventDefault();
+      const pinInp = document.getElementById('loginPinInput');
+      const errEl = document.getElementById('loginErrorMsg');
+      const btn = document.getElementById('btnLoginSubmit');
+      const pin = (pinInp?.value || '').trim();
+      if (!pin) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+      if (errEl) errEl.style.display = 'none';
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success || !data.token) {
+          if (errEl) {
+            errEl.textContent = data.error || 'PIN incorrecto';
+            errEl.style.display = 'block';
+          }
+          if (pinInp) { pinInp.value = ''; pinInp.focus(); }
+          return;
+        }
+        setAdminToken(data.token);
+        if (pinInp) pinInp.value = '';
+        hideLoginOverlay();
+        startDashboardAfterAuth();
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = 'Error de conexión con el servidor.';
+          errEl.style.display = 'block';
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Desbloquear Panel'; }
+      }
+    }
+
     // ESTADO GLOBAL & ANALYTICS
     let allOrdersCache = [];
     let currentTimeFilter = '24h'; // '24h', '1W', '1M', '1Y', 'All'
     let currentSelectedOrderId = null;
+
+    const STAGE_LABELS = {
+      espera: '⏳ En espera',
+      preparando: '👨‍🍳 Preparando',
+      camino: '🛵 En camino',
+      entregado: '✅ Entregado'
+    };
+    const NEXT_STAGE_DELIVERY = {
+      espera: 'preparando',
+      preparando: 'camino',
+      camino: 'entregado'
+    };
+    const NEXT_STAGE_LLEVAR = {
+      espera: 'preparando',
+      preparando: 'entregado'
+    };
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
 
     // FILTRO DE TIEMPO (ESTILO IMAGEN 5)
     function setTimeFilter(period, btn) {
@@ -2863,17 +3151,62 @@
       const isPending = !isFinalized && ord.status === 'pedido';
       const badge = document.getElementById("modalOrderBadge");
       const toggleBtn = document.getElementById("modalOrderToggleBtn");
+      const settleBtn = document.getElementById("modalOrderSettleBtn");
+
+      const isTracked = (ord.service_mode === 'Delivery' || ord.service_mode === 'Para Llevar' || !!ord.stage || !!ord.contact);
 
       if (isFinalized) {
         badge.className = 'order-detail-badge finalizado';
         badge.innerHTML = `✓ FINALIZADA • COBRADA${ord.paid_at ? ' (' + ord.paid_at + ')' : ''}`;
         toggleBtn.style.display = 'none';
+        if (settleBtn) settleBtn.style.display = 'none';
       } else {
         toggleBtn.style.display = 'inline-flex';
         badge.className = `order-detail-badge ${isPending ? 'pedido' : 'entregado'}`;
         badge.innerHTML = isPending ? '● EN PREPARACIÓN (PENDIENTE)' : '✓ ENTREGADO AL CLIENTE (CUENTA ABIERTA)';
         toggleBtn.innerText = isPending ? 'Marcar como Entregado' : 'Reabrir / Marcar Pendiente';
         toggleBtn.className = isPending ? 'btn-action primary' : 'btn-action';
+        if (settleBtn) settleBtn.style.display = isTracked ? 'inline-flex' : 'none';
+      }
+
+      const contactBox = document.getElementById('modalOrderContactBox');
+      const contactLines = document.getElementById('modalOrderContactLines');
+      if (ord.contact && contactBox && contactLines) {
+        const c = ord.contact;
+        document.getElementById('modalOrderContactTitle').textContent =
+          ord.service_mode === 'Delivery' ? '🛵 Datos de Entrega (Delivery)' : '🥡 Datos de Recojo en Local';
+        contactLines.innerHTML = [
+          c.name ? `<div><strong>Cliente:</strong> ${escHtml(c.name)}</div>` : '',
+          c.phone ? `<div><strong>WhatsApp:</strong> ${escHtml(c.phone)}</div>` : '',
+          c.address ? `<div><strong>Dirección:</strong> ${escHtml(c.address)}</div>` : '',
+          c.reference ? `<div><strong>Referencia / Hora:</strong> ${escHtml(c.reference)}</div>` : '',
+          c.doc ? `<div><strong>DNI / RUC:</strong> ${escHtml(c.doc)}</div>` : ''
+        ].join('');
+        contactBox.style.display = 'block';
+      } else if (contactBox) {
+        contactBox.style.display = 'none';
+      }
+
+      const stageBox = document.getElementById('modalOrderStageBox');
+      const stagePills = document.getElementById('modalOrderStagePills');
+      const trackRow = document.getElementById('modalOrderTrackRow');
+      const trackOpen = document.getElementById('modalOrderTrackOpen');
+      if (isTracked && stageBox && stagePills) {
+        const curStage = ord.stage || (ord.status === 'entregado' ? 'entregado' : 'espera');
+        stagePills.innerHTML = Object.entries(STAGE_LABELS).map(([k, lbl]) => `
+          <button type="button" class="stage-pill-btn ${curStage === k ? 'active' : ''}" onclick="setOrderStage('${ord.id}', '${k}')">${lbl}</button>
+        `).join('');
+        stageBox.style.display = 'block';
+        if (trackRow && trackOpen) {
+          if (ord.track_url) {
+            trackOpen.href = ord.track_url;
+            trackRow.style.display = 'flex';
+          } else {
+            trackRow.style.display = 'none';
+          }
+        }
+      } else if (stageBox) {
+        stageBox.style.display = 'none';
       }
 
       const tbody = document.getElementById("modalOrderItemsBody");
@@ -2881,8 +3214,8 @@
         <tr>
           <td><strong style="color:var(--primary); font-size:0.85rem;">${it.qty || 1}x</strong></td>
           <td>
-            <div style="font-weight:700; color:var(--text-main);">${it.name}</div>
-            ${it.option ? `<div style="font-size:0.7rem; color:var(--text-muted);">${it.option}</div>` : ''}
+            <div style="font-weight:700; color:var(--text-main);">${escHtml(it.name)}</div>
+            ${it.option ? `<div style="font-size:0.7rem; color:var(--text-muted);">${escHtml(it.option)}</div>` : ''}
           </td>
           <td style="text-align: right; color:var(--text-muted);">S/ ${(it.price || 0).toFixed(2)}</td>
           <td style="text-align: right; font-weight:800; font-family:var(--font-heading);">S/ ${((it.price || 0) * (it.qty || 1)).toFixed(2)}</td>
@@ -2901,6 +3234,41 @@
       document.getElementById("modalOrderTotal").innerText = `S/ ${(ord.total || 0).toFixed(2)}`;
 
       document.getElementById("orderDetailModal").classList.add("active");
+    }
+
+    async function setOrderStage(orderId, stage) {
+      await fetch(`/api/orders/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stage })
+      });
+      await loadOrders();
+      await loadStats();
+      if (document.getElementById('orderDetailModal').classList.contains('active') && currentSelectedOrderId === orderId) {
+        openOrderDetailModal(orderId);
+      }
+    }
+
+    function copyOrderTrackUrl() {
+      const ord = (allOrdersCache || []).find(o => o.id === currentSelectedOrderId);
+      if (!ord || !ord.track_url) return;
+      navigator.clipboard?.writeText(ord.track_url).then(() => {
+        alert('Enlace de seguimiento copiado:\n' + ord.track_url);
+      }).catch(() => {
+        prompt('Copia este enlace de seguimiento:', ord.track_url);
+      });
+    }
+
+    async function settleTrackedOrder() {
+      const ord = (allOrdersCache || []).find(o => o.id === currentSelectedOrderId);
+      if (!ord) return;
+      await fetch(`/api/orders/${ord.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paid: true, stage: 'entregado' })
+      });
+      await Promise.all([loadOrders(), loadStats()]);
+      await emitReceiptFromCurrentOrder();
     }
 
     function closeOrderDetailModal() {
@@ -3208,25 +3576,53 @@
 
         let htmlOut = activeOrders.map(ord => {
           const isPending = ord.status === 'pedido';
+          const isDelivery = ord.service_mode === 'Delivery' || ord.table_id === 'delivery';
+          const isTakeaway = ord.service_mode === 'Para Llevar';
+          const isTracked = isDelivery || isTakeaway || !!ord.stage;
+          const curStage = ord.stage || (ord.status === 'entregado' ? 'entregado' : 'espera');
+          const nextStage = isDelivery ? NEXT_STAGE_DELIVERY[curStage] : NEXT_STAGE_LLEVAR[curStage];
           const cardStateClass = isPending ? 'status-pedido' : 'status-entregado';
+
+          const serviceTagHtml = isDelivery
+            ? `<span class="tag-delivery-badge">🛵 Delivery</span>`
+            : (isTakeaway ? `<span class="tag-delivery-badge llevar">🥡 Llevar</span>` : '');
+
+          const contactHtml = ord.contact ? `
+            <div class="delivery-contact-snippet">
+              ${ord.contact.address && isDelivery ? `<div><strong>Dir:</strong> ${escHtml(ord.contact.address)}</div>` : ''}
+              <div><strong>Tel:</strong> ${escHtml(ord.contact.phone)}${ord.contact.doc ? ` • <strong>Doc:</strong> ${escHtml(ord.contact.doc)}` : ''}</div>
+            </div>
+          ` : '';
+
           const itemsHtml = (ord.items || []).map(it => `
             <li class="order-item-line">
-              <span class="order-item-name">${it.qty || 1}x ${it.name} ${it.option ? `<span class="order-item-opt">(${it.option})</span>` : ''}</span>
+              <span class="order-item-name">${it.qty || 1}x ${escHtml(it.name)} ${it.option ? `<span class="order-item-opt">(${escHtml(it.option)})</span>` : ''}</span>
               <span class="order-item-subtotal">S/ ${((it.price || 0) * (it.qty || 1)).toFixed(2)}</span>
             </li>
           `).join('');
 
-          const footBtnHtml = isPending ? `
-            <button class="btn-status-toggle is-pedido" onclick="event.stopPropagation(); toggleOrderStatus('${ord.id}')" title="Clic para marcar como entregado">
-              <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-              MARCAR LISTO
-            </button>
-          ` : `
-            <button class="btn-status-toggle is-entregado" onclick="event.stopPropagation(); toggleOrderStatus('${ord.id}')" title="Clic para reabrir si es necesario">
-              <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-              ENTREGADO
-            </button>
-          `;
+          let footBtnHtml = '';
+          if (isTracked && nextStage) {
+            footBtnHtml = `
+              <button class="btn-status-toggle is-pedido" onclick="event.stopPropagation(); setOrderStage('${ord.id}', '${nextStage}')" title="Avanzar estado: ${STAGE_LABELS[nextStage] || nextStage}">
+                ${STAGE_LABELS[curStage] || curStage} →
+              </button>
+            `;
+          } else if (isPending) {
+            footBtnHtml = `
+              <button class="btn-status-toggle is-pedido" onclick="event.stopPropagation(); toggleOrderStatus('${ord.id}')" title="Clic para marcar como entregado">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                MARCAR LISTO
+              </button>
+            `;
+          } else {
+            footBtnHtml = `
+              <button class="btn-status-toggle is-entregado" onclick="event.stopPropagation(); toggleOrderStatus('${ord.id}')" title="Clic para reabrir si es necesario">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                ENTREGADO
+              </button>
+            `;
+          }
 
           return `
             <div class="order-card ${cardStateClass}" onclick="openOrderDetailModal('${ord.id}')" title="Clic para ver resumen detallado de comanda">
@@ -3234,17 +3630,18 @@
                 <div class="order-head">
                   <span class="order-table-title">
                     <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="var(--primary)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                    ${ord.table_name || 'Mesa'} <span class="order-id-label">${ord.id}</span>
+                    ${escHtml(ord.table_name || 'Mesa')} ${serviceTagHtml} <span class="order-id-label">${ord.id}</span>
                   </span>
                   <span class="order-time-text">
                     <svg class="icon" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
                     ${ord.time || ''}
                   </span>
                 </div>
+                ${contactHtml}
                 <ul class="order-items-box">
                   ${itemsHtml}
                 </ul>
-                ${ord.notes ? `<div class="order-note-alert">Nota: ${ord.notes}</div>` : ''}
+                ${ord.notes ? `<div class="order-note-alert">Nota: ${escHtml(ord.notes)}</div>` : ''}
               </div>
               <div class="order-foot">
                 <span class="order-total-amount">S/ ${(ord.total || 0).toFixed(2)}</span>
@@ -3316,6 +3713,15 @@
       document.getElementById("settleModalSub").innerText = `${t.capacity || 4} sillas • ${t.unpaid_orders_count || 0} comanda(s) acumuladas`;
       document.getElementById("settleModalOrderCount").innerText = `${t.unpaid_orders_count || 0} comanda(s)`;
       document.getElementById("settleModalTotal").innerText = `S/ ${(t.open_total || 0).toFixed(2)}`;
+      if (document.getElementById("settleClientDoc")) document.getElementById("settleClientDoc").value = "";
+      if (document.getElementById("settleClientName")) {
+        document.getElementById("settleClientName").value = "";
+        document.getElementById("settleClientName").readOnly = false;
+      }
+      if (document.getElementById("settleDocStatus")) {
+        document.getElementById("settleDocStatus").textContent = "";
+        document.getElementById("settleDocStatus").className = "cust-doc-status";
+      }
 
       const tbody = document.getElementById("settleModalItemsBody");
       const items = t.consolidated_items || [];
@@ -3361,6 +3767,8 @@
       const emitChk = document.getElementById('settleEmitReceiptChk');
       const payMethod = (document.getElementById('settlePayMethod')?.value || 'YAPE / PLIN');
       const clientPhone = (document.getElementById('settleClientPhone')?.value || '').trim();
+      const clientDoc = (document.getElementById('settleClientDoc')?.value || '').replace(/\D/g, '').trim();
+      const clientName = (document.getElementById('settleClientName')?.value || '').trim().toUpperCase();
 
       if (confirmBtn) {
         confirmBtn.disabled = true;
@@ -3387,7 +3795,9 @@
             items: settleData.consolidated_items || [],
             total: settleData.settled_total,
             payment_method: payMethod,
-            customer_phone: clientPhone
+            customer_phone: clientPhone,
+            customer_doc: clientDoc || '00000000',
+            customer_name: clientName || 'CLIENTES VARIOS'
           });
         }
       } finally {
@@ -3402,6 +3812,7 @@
       const ord = (allOrdersCache || []).find(o => o.id === currentSelectedOrderId);
       if (!ord) return;
       closeOrderDetailModal();
+      const c = ord.contact || {};
       await createAndOpenReceipt({
         table_id: ord.table_id,
         table_name: ord.table_name || 'Mesa',
@@ -3413,8 +3824,122 @@
           subtotal: (it.price || 0) * (it.qty || 1)
         })),
         total: ord.total || 0,
-        payment_method: 'YAPE / PLIN'
+        payment_method: 'YAPE / PLIN',
+        customer_name: c.name || 'CLIENTES VARIOS',
+        customer_doc: c.doc || '00000000',
+        customer_phone: c.phone || ''
       });
+    }
+
+    let _docLookupTimer = null;
+    async function lookupCustomerDoc(rawDoc) {
+      const clean = String(rawDoc || '').replace(/\D/g, '');
+      if (clean.length !== 8 && clean.length !== 11) return null;
+      try {
+        const res = await fetch(`/api/customers/${encodeURIComponent(clean)}`, { cache: 'no-store' });
+        const data = await res.json();
+        return { ok: res.ok, ...data };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setRcpNameLocked(locked, statusText, statusCls) {
+      const nameInp = document.getElementById('rcpInputName');
+      const st = document.getElementById('rcpDocStatus');
+      if (nameInp) nameInp.readOnly = !!locked;
+      if (st) {
+        st.className = 'cust-doc-status ' + (statusCls || '');
+        if (locked) {
+          st.innerHTML = `<span>${escHtml(statusText)}</span><button type="button" onclick="openCustomersModal('${escHtml(document.getElementById('rcpInputDoc')?.value || '')}')" style="background:none;border:none;color:var(--accent-blue);font-weight:800;font-size:0.66rem;cursor:pointer;text-decoration:underline;">Editar en Clientes</button>`;
+        } else {
+          st.textContent = statusText || '';
+        }
+      }
+    }
+
+    function onReceiptDocInput() {
+      const docEl = document.getElementById('rcpInputDoc');
+      if (docEl) {
+        const digits = docEl.value.replace(/\D/g, '').slice(0, 11);
+        if (docEl.value !== digits) docEl.value = digits;
+      }
+      syncReceiptPreviewMeta();
+      const doc = (docEl?.value || '').trim();
+      if (!doc || doc === '00000000') {
+        setRcpNameLocked(false, '', '');
+        return;
+      }
+      if (doc.length !== 8 && doc.length !== 11) {
+        setRcpNameLocked(false, 'DNI: 8 dígitos • RUC: 11 dígitos', 'info');
+        return;
+      }
+      clearTimeout(_docLookupTimer);
+      _docLookupTimer = setTimeout(async () => {
+        const res = await lookupCustomerDoc(doc);
+        if (!res) return;
+        if (!res.ok) {
+          setRcpNameLocked(false, res.error || 'Documento inválido', 'err');
+          return;
+        }
+        if (res.found && res.customer) {
+          const c = res.customer;
+          document.getElementById('rcpInputName').value = c.name;
+          if (c.phone && !document.getElementById('rcpInputPhone').value.trim()) {
+            document.getElementById('rcpInputPhone').value = c.phone;
+          }
+          setRcpNameLocked(true, `🔒 Vinculado a ${c.doc_type} (${c.visits || 0} visitas)`, 'ok');
+          syncReceiptPreviewMeta();
+        } else {
+          setRcpNameLocked(false, `✓ ${res.doc_type || 'Doc'} nuevo: escribe el nombre para memorizarlo.`, 'info');
+        }
+      }, 220);
+    }
+
+    let _settleLookupTimer = null;
+    function onSettleDocInput() {
+      const docEl = document.getElementById('settleClientDoc');
+      const nameEl = document.getElementById('settleClientName');
+      const stEl = document.getElementById('settleDocStatus');
+      if (!docEl || !nameEl || !stEl) return;
+      const digits = docEl.value.replace(/\D/g, '').slice(0, 11);
+      if (docEl.value !== digits) docEl.value = digits;
+      if (!digits || digits === '00000000') {
+        nameEl.readOnly = false;
+        stEl.textContent = '';
+        stEl.className = 'cust-doc-status';
+        return;
+      }
+      if (digits.length !== 8 && digits.length !== 11) {
+        nameEl.readOnly = false;
+        stEl.textContent = '8 dígitos (DNI) u 11 (RUC)';
+        stEl.className = 'cust-doc-status info';
+        return;
+      }
+      clearTimeout(_settleLookupTimer);
+      _settleLookupTimer = setTimeout(async () => {
+        const res = await lookupCustomerDoc(digits);
+        if (!res) return;
+        if (!res.ok) {
+          nameEl.readOnly = false;
+          stEl.textContent = res.error || 'Documento inválido';
+          stEl.className = 'cust-doc-status err';
+          return;
+        }
+        if (res.found && res.customer) {
+          nameEl.value = res.customer.name;
+          nameEl.readOnly = true;
+          if (res.customer.phone && !document.getElementById('settleClientPhone').value.trim()) {
+            document.getElementById('settleClientPhone').value = res.customer.phone;
+          }
+          stEl.textContent = `🔒 Memorizado (${res.customer.visits || 0} visitas)`;
+          stEl.className = 'cust-doc-status ok';
+        } else {
+          nameEl.readOnly = false;
+          stEl.textContent = 'Cliente nuevo: ingresa nombre';
+          stEl.className = 'cust-doc-status info';
+        }
+      }, 220);
     }
 
     async function createAndOpenReceipt(payload) {
@@ -3424,7 +3949,10 @@
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (!data.success) return;
+      if (!res.ok || !data.success) {
+        alert(data.error || 'No se pudo generar el comprobante.');
+        return;
+      }
       currentReceiptData = data.receipt;
       currentReceiptExternalPdf = data.external_pdf_url || (window.location.origin + data.pdf_url);
 
@@ -3432,6 +3960,12 @@
       document.getElementById('rcpInputDoc').value = currentReceiptData.customer_doc || '00000000';
       document.getElementById('rcpInputPay').value = currentReceiptData.payment_method || 'YAPE / PLIN';
       document.getElementById('rcpInputPhone').value = currentReceiptData.customer_phone || '';
+
+      if (data.customer) {
+        setRcpNameLocked(true, `🔒 Vinculado a ${data.customer.doc_type} (${data.customer.visits || 1} visitas)`, 'ok');
+      } else {
+        setRcpNameLocked(false, '', '');
+      }
 
       renderReceiptModal();
       document.getElementById('receiptModal').classList.add('active');
@@ -3453,10 +3987,10 @@
     }
 
     async function persistReceiptMetaUpdates() {
-      if (!currentReceiptData) return;
+      if (!currentReceiptData) return true;
       syncReceiptPreviewMeta();
       try {
-        await fetch(`/api/receipts/${currentReceiptData.id}`, {
+        const res = await fetch(`/api/receipts/${currentReceiptData.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3466,8 +4000,21 @@
             payment_method: currentReceiptData.payment_method
           })
         });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert(data.error || 'No se pudo actualizar los datos del ticket.');
+          return false;
+        }
+        if (data.receipt) currentReceiptData = data.receipt;
+        if (data.customer) {
+          document.getElementById('rcpInputName').value = data.customer.name;
+          setRcpNameLocked(true, `🔒 Vinculado a ${data.customer.doc_type} (${data.customer.visits || 1} visitas)`, 'ok');
+          syncReceiptPreviewMeta();
+        }
+        return true;
       } catch (err) {
         console.warn('No se pudo actualizar metadatos del ticket:', err);
+        return false;
       }
     }
 
@@ -3616,14 +4163,17 @@
     }
 
     async function downloadCurrentReceiptPdf() {
-      if (!currentReceiptData) return;
-      await persistReceiptMetaUpdates();
+      if (!currentReceiptData) return false;
+      const ok = await persistReceiptMetaUpdates();
+      if (!ok) return false;
       const fname = `Ticket_${(currentReceiptData.number || 'T001').replace(/\s+/g, '')}.pdf`;
       if (window.jspdf && window.jspdf.jsPDF) {
         buildClientReceiptPdf(currentReceiptData, fname);
-        return;
+        return true;
       }
-      triggerPdfDownload(`/api/receipts/${currentReceiptData.id}/pdf`, fname);
+      const sep = currentReceiptExternalPdf.includes('?') ? '&' : '?';
+      triggerPdfDownload(`/api/receipts/${currentReceiptData.id}/pdf?t=${encodeURIComponent(getAdminToken())}`, fname);
+      return true;
     }
 
     function printCurrentReceiptSlip() {
@@ -3645,30 +4195,10 @@
       if (rawPhone.length === 9 && rawPhone.startsWith('9')) {
         rawPhone = '51' + rawPhone;
       }
-      await downloadCurrentReceiptPdf();
+      const savedOk = await downloadCurrentReceiptPdf();
+      if (!savedOk) return;
 
-      const r = currentReceiptData;
-      const lines = (r.items || []).map(it => {
-        const sub = it.subtotal !== undefined ? it.subtotal : ((it.unit_price || it.price || 0) * (it.qty || 1));
-        return `• ${it.qty || 1}x ${it.name} -> S/ ${Number(sub).toFixed(2)}`;
-      }).join('\n');
-
-      const msg = [
-        `*PRE-CUENTA / TICKET DE CONTROL — ESPADAZO MARINO*`,
-        `Ticket: *${r.number}*`,
-        `Fecha: ${r.issued_at}`,
-        `Mesa / Consumo: ${r.table_name}`,
-        ``,
-        lines,
-        ``,
-        `Base ref.: S/ ${(r.op_gravada || 0).toFixed(2)}`,
-        `IGV ref. (18% incl.): S/ ${(r.igv || 0).toFixed(2)}`,
-        `*TOTAL CONSUMO: S/ ${(r.total || 0).toFixed(2)}*`,
-        `_(Documento interno sin valor tributario)_`,
-        ``,
-        `Descargar Ticket PDF: ${currentReceiptExternalPdf}`,
-        `¡Gracias por su visita!`
-      ].join('\n');
+      const msg = `¡Gracias por su preferencia! Esperamos volver atenderte pronto en espadazo marino💙☺️\n\nComprobante PDF: ${currentReceiptExternalPdf}`;
 
       const waUrl = `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, '_blank');
@@ -4280,7 +4810,7 @@
       document.getElementById("boxModal").classList.remove("active");
     }
     function exportBoxPackage() {
-      window.location.href = "/api/box/export";
+      window.location.href = `/api/box/export?t=${encodeURIComponent(getAdminToken())}`;
     }
     async function importBoxPackage() {
       const fileInput = document.getElementById("boxImportFileInput");
@@ -4429,27 +4959,163 @@
       if (adminLogo) {
         adminLogo.src = isDark ? '/assets/logo_dark.svg' : '/assets/logo.svg';
       }
+      const loginLogo = document.getElementById('loginLogoImg');
+      if (loginLogo) {
+        loginLogo.src = isDark ? '/assets/logo_dark.svg' : '/assets/logo.svg';
+      }
     }
 
-    // INICIALIZACION
-    initTheme();
-    loadStats();
-    loadOrders();
-    loadTables();
-    loadDishes();
+    // ========================================================
+    // GESTION DE CLIENTES MEMORIZADOS (DNI / RUC BLINDADO)
+    // ========================================================
+    let allCustomersCache = [];
+    let editingCustomerDoc = null;
 
-    // Polling inteligente: solo consulta cuando la pestana esta visible
-    setInterval(() => {
-      if (document.hidden) return;
+    async function openCustomersModal(prefillSearch) {
+      document.getElementById('customersModal').classList.add('active');
+      if (prefillSearch) {
+        document.getElementById('custSearchInput').value = prefillSearch;
+      }
+      resetCustomerForm();
+      await loadCustomers();
+    }
+    function closeCustomersModal() {
+      document.getElementById('customersModal').classList.remove('active');
+    }
+    async function loadCustomers() {
+      try {
+        const res = await fetch('/api/customers', { cache: 'no-store' });
+        if (!res.ok) return;
+        allCustomersCache = await res.json();
+        renderCustomersTable();
+      } catch (e) {}
+    }
+    function renderCustomersTable() {
+      const q = (document.getElementById('custSearchInput')?.value || '').trim().toLowerCase();
+      const rows = (allCustomersCache || []).filter(c =>
+        !q ||
+        (c.doc || '').toLowerCase().includes(q) ||
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.phone || '').toLowerCase().includes(q)
+      );
+      const cntEl = document.getElementById('custTotalCount');
+      if (cntEl) cntEl.textContent = `${rows.length} cliente(s)`;
+      const tbody = document.getElementById('customersTableBody');
+      if (!tbody) return;
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">No hay clientes memorizados aún.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(c => `
+        <tr>
+          <td><strong>${escHtml(c.doc_type)}</strong><br><span style="font-family:var(--font-mono); font-size:0.74rem;">${escHtml(c.doc)}</span></td>
+          <td style="font-weight:700;">${escHtml(c.name)}</td>
+          <td>${escHtml(c.phone || '—')}</td>
+          <td>${c.visits || 0}</td>
+          <td style="font-weight:700; color:var(--primary);">S/ ${Number(c.total_spent || 0).toFixed(2)}</td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem;" onclick="editCustomerRow('${escHtml(c.doc)}')">Editar</button>
+            <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem; color:#E11D48;" onclick="deleteCustomerRow('${escHtml(c.doc)}')">×</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    function resetCustomerForm() {
+      editingCustomerDoc = null;
+      const docEl = document.getElementById('custMgrDoc');
+      const nameEl = document.getElementById('custMgrName');
+      const phoneEl = document.getElementById('custMgrPhone');
+      if (docEl) { docEl.value = ''; docEl.readOnly = false; }
+      if (nameEl) nameEl.value = '';
+      if (phoneEl) phoneEl.value = '';
+      document.getElementById('btnCustMgrSave').textContent = 'Guardar';
+      document.getElementById('btnCustMgrCancelEdit').style.display = 'none';
+    }
+    function editCustomerRow(doc) {
+      const c = (allCustomersCache || []).find(x => x.doc === doc);
+      if (!c) return;
+      editingCustomerDoc = c.doc;
+      const docEl = document.getElementById('custMgrDoc');
+      docEl.value = c.doc;
+      docEl.readOnly = true;
+      document.getElementById('custMgrName').value = c.name;
+      document.getElementById('custMgrPhone').value = c.phone || '';
+      document.getElementById('btnCustMgrSave').textContent = 'Actualizar';
+      document.getElementById('btnCustMgrCancelEdit').style.display = 'inline-flex';
+      document.getElementById('custMgrName').focus();
+    }
+    async function saveCustomerForm() {
+      const doc = (document.getElementById('custMgrDoc').value || '').replace(/\D/g, '').trim();
+      const name = (document.getElementById('custMgrName').value || '').trim();
+      const phone = (document.getElementById('custMgrPhone').value || '').trim();
+      if (!doc || !name) {
+        alert('Ingresa el DNI/RUC y el nombre o razón social.');
+        return;
+      }
+      const isEdit = !!editingCustomerDoc;
+      const url = isEdit ? `/api/customers/${encodeURIComponent(editingCustomerDoc)}` : '/api/customers';
+      const res = await fetch(url, {
+        method: isEdit ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doc, name, phone })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || 'No se pudo guardar el cliente.');
+        return;
+      }
+      resetCustomerForm();
+      await loadCustomers();
+    }
+    async function deleteCustomerRow(doc) {
+      if (!confirm(`¿Eliminar al cliente con documento ${doc}?`)) return;
+      await fetch(`/api/customers/${encodeURIComponent(doc)}`, { method: 'DELETE' });
+      await loadCustomers();
+    }
+
+    // INICIALIZACION PROTEGIDA POR PIN
+    initTheme();
+
+    function startDashboardAfterAuth() {
       loadStats();
       loadOrders();
-    }, 3000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        loadStats();
-        loadOrders();
+      loadTables();
+      loadDishes();
+      if (!adminPollingStarted) {
+        adminPollingStarted = true;
+        setInterval(() => {
+          if (document.hidden || !adminUnlocked) return;
+          loadStats();
+          loadOrders();
+        }, 3000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && adminUnlocked) {
+            loadStats();
+            loadOrders();
+          }
+        });
       }
-    });
+    }
+
+    (async function bootAdmin() {
+      const tok = getAdminToken();
+      if (tok) {
+        try {
+          const res = await fetch('/api/auth/check', {
+            headers: { 'Authorization': 'Bearer ' + tok },
+            cache: 'no-store'
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            hideLoginOverlay();
+            startDashboardAfterAuth();
+            return;
+          }
+        } catch (e) {}
+      }
+      setAdminToken('');
+      showLoginOverlay('');
+    })();
   </script>
 
   <!-- MODAL: RESUMEN DETALLADO DE COMANDA -->
@@ -4482,6 +5148,20 @@
           </table>
         </div>
 
+        <div id="modalOrderContactBox" style="display:none; background: rgba(2,132,199,0.08); border: 1px solid rgba(2,132,199,0.28); padding: 10px 12px; border-radius: 8px; font-size: 0.76rem; line-height: 1.5;">
+          <div style="font-weight:800; color:var(--accent-blue); margin-bottom:3px;" id="modalOrderContactTitle">Datos de Entrega</div>
+          <div id="modalOrderContactLines"></div>
+        </div>
+
+        <div id="modalOrderStageBox" style="display:none;">
+          <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Seguimiento en Vivo del Comensal</h4>
+          <div class="stage-pills-row" id="modalOrderStagePills"></div>
+          <div id="modalOrderTrackRow" style="display:none; margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <a id="modalOrderTrackOpen" href="#" target="_blank" rel="noopener" class="btn-action" style="text-decoration:none; font-size:0.72rem;">Ver Seguimiento</a>
+            <button type="button" class="btn-action" onclick="copyOrderTrackUrl()" style="font-size:0.72rem;">Copiar Enlace</button>
+          </div>
+        </div>
+
         <div id="modalOrderNotesBox" style="display:none; background: #FFFBEB; border: 1px dashed #FDE68A; color: #B45309; padding: 8px 12px; border-radius: 6px; font-size: 0.75rem;">
           <strong>Nota especial:</strong> <span id="modalOrderNotesText"></span>
         </div>
@@ -4497,7 +5177,7 @@
           </div>
         </div>
       </div>
-      <div class="modal-foot" style="justify-content: space-between;">
+      <div class="modal-foot" style="justify-content: space-between; flex-wrap:wrap;">
         <div style="display:flex; gap:6px;">
           <button class="btn-action" onclick="printOrderComanda()">
             <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
@@ -4508,7 +5188,10 @@
             Ticket PDF
           </button>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap:wrap;">
+          <button id="modalOrderSettleBtn" class="btn-action" style="display:none; background:var(--green-status); color:#FFF; border-color:var(--green-status);" onclick="settleTrackedOrder()">
+            Cobrar &amp; Emitir
+          </button>
           <button id="modalOrderToggleBtn" class="btn-action primary" onclick="toggleModalOrderStatus()">
             Marcar como Entregado
           </button>
@@ -4555,6 +5238,15 @@
           <div>
             <label style="display:block; font-size:0.65rem; font-weight:700; color:var(--text-muted); margin-bottom:3px;">WHATSAPP CLIENTE (OPCIONAL)</label>
             <input type="tel" id="settleClientPhone" placeholder="Ej: 987654321" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.75rem; background:var(--surface); color:var(--text-main);">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.65rem; font-weight:700; color:var(--text-muted); margin-bottom:3px;">DNI / RUC CLIENTE (MEMORIA)</label>
+            <input type="text" inputmode="numeric" id="settleClientDoc" maxlength="11" placeholder="8 u 11 dígitos" oninput="onSettleDocInput()" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.75rem; background:var(--surface); color:var(--text-main);">
+            <div id="settleDocStatus" class="cust-doc-status"></div>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.65rem; font-weight:700; color:var(--text-muted); margin-bottom:3px;">NOMBRE / RAZÓN SOCIAL</label>
+            <input type="text" id="settleClientName" placeholder="CLIENTES VARIOS" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:0.75rem; background:var(--surface); color:var(--text-main);">
           </div>
           <label style="grid-column: 1 / -1; display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:var(--text-main); cursor:pointer;">
             <input type="checkbox" id="settleEmitReceiptChk" checked style="accent-color: var(--primary);">
@@ -4686,11 +5378,12 @@
             <div>
               <label style="display:block; font-size:0.68rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Nombre / Razón Social</label>
               <input type="text" id="rcpInputName" value="CLIENTES VARIOS" oninput="syncReceiptPreviewMeta()" style="width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.78rem;">
+              <div id="rcpDocStatus" class="cust-doc-status"></div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
               <div>
                 <label style="display:block; font-size:0.68rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">DNI / RUC (Ref.)</label>
-                <input type="text" id="rcpInputDoc" value="00000000" oninput="syncReceiptPreviewMeta()" style="width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.78rem;">
+                <input type="text" inputmode="numeric" id="rcpInputDoc" value="00000000" maxlength="11" oninput="onReceiptDocInput()" style="width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.78rem;">
               </div>
               <div>
                 <label style="display:block; font-size:0.68rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Forma de Pago</label>
@@ -4724,6 +5417,62 @@
             <button class="btn-action" style="justify-content:center;" onclick="closeReceiptModal()">Cerrar</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+  <!-- MODAL: CLIENTES FRECUENTES (MEMORIA DNI / RUC BLINDADA) -->
+  <div class="modal-backdrop" id="customersModal">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-head">
+        <div>
+          <h3>👥 Clientes Memorizados (DNI / RUC)</h3>
+          <span style="font-size:0.72rem; color:var(--text-muted);">Cada DNI o RUC queda vinculado a su nombre oficial. Solo se modifica desde aquí.</span>
+        </div>
+        <button class="modal-close" onclick="closeCustomersModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="gap:12px;">
+        <div style="display:grid; grid-template-columns: 120px 1fr 130px auto; gap:8px; align-items:end; background:var(--surface-subtle); padding:10px 12px; border-radius:8px; border:1px solid var(--border);">
+          <div class="form-group">
+            <label>DNI / RUC</label>
+            <input type="text" inputmode="numeric" id="custMgrDoc" maxlength="11" placeholder="8 u 11 dígitos">
+          </div>
+          <div class="form-group">
+            <label>Nombre o Razón Social</label>
+            <input type="text" id="custMgrName" maxlength="80" placeholder="Nombre completo o empresa">
+          </div>
+          <div class="form-group">
+            <label>WhatsApp (opc.)</label>
+            <input type="tel" id="custMgrPhone" maxlength="15" placeholder="987654321">
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-action primary" id="btnCustMgrSave" onclick="saveCustomerForm()">Guardar</button>
+            <button type="button" class="btn-action" id="btnCustMgrCancelEdit" style="display:none;" onclick="resetCustomerForm()">Cancelar</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="custSearchInput" placeholder="Buscar por DNI, RUC, nombre o teléfono..." oninput="renderCustomersTable()" style="flex:1; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.8rem; background:var(--surface); color:var(--text-main);">
+          <span id="custTotalCount" style="font-size:0.72rem; font-weight:700; color:var(--text-muted); white-space:nowrap;">0 registros</span>
+        </div>
+
+        <div class="customers-table-wrap">
+          <table class="customers-table">
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Nombre / Razón Social</th>
+                <th>WhatsApp</th>
+                <th>Visitas</th>
+                <th>Consumo</th>
+                <th style="text-align:right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-action" onclick="closeCustomersModal()">Cerrar</button>
       </div>
     </div>
   </div>
