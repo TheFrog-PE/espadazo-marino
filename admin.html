@@ -2434,307 +2434,338 @@
     .customers-table tr:last-child td { border-bottom: none; }
 
     /* =========================================================================
-       REFINAMIENTO UX/UI DE JERARQUIA VISUAL Y DIFERENCIACION DE BLOQUES BENTO
-       (Mantiene intacta la estructura, proporciones y paleta aprobadas)
+       ESTILIZADO BENTO LIMPIO Y MODERNO (SIN LINEAS DE COLOR NI ADORNOS)
        ========================================================================= */
     :root {
-      --bg: #EAE4DA;
+      --bg: #EBE7DF;
     }
     [data-theme="dark"] {
-      --bg: #080D16;
+      --bg: #0A0F17;
     }
 
-    /* 1. SEPARACION CLARA DE CABECERA Y CINTA DE METRICAS */
+    /* 1. BARRA SUPERIOR Y METRICAS LIMPIAS */
     .admin-navbar {
-      box-shadow: 0 1px 4px rgba(26, 31, 38, 0.04);
-      border-bottom: 1px solid #E2DBD0;
+      height: 54px;
+      padding: 0 22px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E5E0D6;
+      box-shadow: 0 1px 3px rgba(20, 25, 32, 0.03);
+    }
+    .btn-action {
+      height: 31px;
+      padding: 0 12px;
+      background: #F7F5F0;
+      border: 1px solid #E5E0D6;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #262E38;
+    }
+    .btn-action:hover {
+      background: #EFECE5;
+      border-color: #D5CEC2;
+    }
+    .badge-status {
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      padding: 4px 11px;
     }
     .metrics-bar {
-      background: #F2EFE8;
-      border-bottom: 1px solid #DCD5C7;
-      height: 38px;
+      background: #F6F4EF;
+      border-bottom: 1px solid #E3DDD2;
+      height: 40px;
+      padding: 0 22px;
     }
     .pill-metric {
       background: #FFFFFF;
-      border: 1px solid #E0D9CC;
-      box-shadow: 0 1px 2px rgba(26, 31, 38, 0.03);
-      padding: 3px 11px;
+      border: 1px solid #E5E0D6;
+      padding: 3px 12px;
+      font-size: 0.71rem;
+      color: #525E6B;
+      box-shadow: 0 1px 2px rgba(20, 25, 32, 0.02);
     }
 
-    /* 2. ESPACIADO Y ENCUADRE SOLIDO DE CADA BLOQUE BENTO */
+    /* 2. BLOQUES BENTO PUROS Y DIFERENCIADOS POR ELEVACION Y AIRE */
     .bento-viewport {
-      height: calc(100vh - 136px);
-      padding: 10px 18px;
-      gap: 14px;
+      height: calc(100vh - 142px);
+      padding: 12px 20px;
+      gap: 16px;
     }
     .bento-box {
-      border-width: 1.5px;
-      border-radius: 14px;
-      box-shadow: 0 6px 20px rgba(26, 31, 38, 0.065);
+      background: #FFFFFF;
+      border: 1px solid #DCD6CA;
+      border-radius: 16px;
+      box-shadow: 0 6px 22px rgba(20, 25, 32, 0.055);
+    }
+    .bento-box:hover {
+      border-color: #CFC8BA;
+      box-shadow: 0 8px 26px rgba(20, 25, 32, 0.075);
     }
     .bento-box-header {
-      padding: 8px 14px;
+      padding: 11px 16px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #EFECE6;
+    }
+    .header-left {
+      gap: 10px;
     }
     .bento-tag {
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 0.61rem;
+      font-family: var(--font-body);
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: #475569;
+      background: #F3F0EA;
+      border: 1px solid #E5E0D6;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .bento-title {
+      font-family: var(--font-heading);
+      font-size: 0.98rem;
       font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #141920;
+      gap: 7px;
+    }
+    .btn-module-cta {
+      height: 29px;
+      padding: 0 12px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(201, 83, 50, 0.18);
+    }
+    .btn-module-cta.blue {
+      box-shadow: 0 2px 6px rgba(43, 122, 158, 0.18);
+    }
+    .btn-expand {
+      height: 29px;
+      padding: 0 11px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      background: #F7F5F0;
+      border-color: #E5E0D6;
+      color: #475569;
     }
 
-    /* BLOQUE 01: COCINA / COMANDAS (IDENTIDAD TERRACOTA CALIDA) */
-    .bento-box.mod-1 {
-      border-color: #DFCFC5;
-      border-top: 3.5px solid var(--primary);
-    }
-    .bento-box.mod-1 .bento-box-header {
-      background: linear-gradient(180deg, #FDF6F3 0%, #FAF0EB 100%);
-      border-bottom: 1px solid #EAD7CD;
-    }
-    .bento-box.mod-1 .bento-tag {
-      background: rgba(201, 83, 50, 0.13);
-      color: #B04223;
-    }
-    .mod-1-body {
-      background: #F6F2EC;
-      padding: 9px 12px;
+    /* Superficie interior uniforme y serena para que las tarjetas resalten con limpieza */
+    .mod-1-body,
+    .mod-2-body,
+    .mod-3-body {
+      background: #F8F6F2;
+      padding: 11px 14px;
     }
     .orders-filter-row {
-      background: #FFFFFF;
-      border: 1px solid #E6DFD4;
-      border-radius: 8px;
-      padding: 4px 8px;
-      margin-bottom: 9px;
-      box-shadow: 0 1px 2px rgba(26, 31, 38, 0.02);
-    }
-
-    /* BLOQUE 02: MESAS & QR (IDENTIDAD AZUL OCEANO) */
-    .bento-box.mod-2 {
-      border-color: #C9DCE6;
-      border-top: 3.5px solid var(--accent-blue);
-    }
-    .bento-box.mod-2 .bento-box-header {
-      background: linear-gradient(180deg, #F3F8FB 0%, #EAF3F8 100%);
-      border-bottom: 1px solid #D2E3EC;
-    }
-    .bento-box.mod-2 .bento-tag {
-      background: rgba(43, 122, 158, 0.14);
-      color: #1F5F7D;
-    }
-    .mod-2-body {
-      background: #EDF3F7;
-      padding: 9px 11px;
-    }
-    .tables-grid-4col {
-      gap: 8px;
-    }
-
-    /* BLOQUE 03: CATALOGO DE PLATILLOS (IDENTIDAD PIZARRA MARINA) */
-    .bento-box.mod-3 {
-      border-color: #CFD7E0;
-      border-top: 3.5px solid #243B4A;
-    }
-    .bento-box.mod-3 .bento-box-header {
-      background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F6 100%);
-      border-bottom: 1px solid #D8E0E8;
-    }
-    .bento-box.mod-3 .bento-tag {
-      background: rgba(36, 59, 74, 0.11);
-      color: #243B4A;
-    }
-    .mod-3-body {
-      background: #F1F3F6;
-      padding: 9px 12px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #ECE8E0;
     }
     .category-filter-bar {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #ECE8E0;
+      gap: 5px;
+    }
+    .btn-filter-pill,
+    .btn-cat-pill {
       background: #FFFFFF;
-      border: 1px solid #DFE5EC;
-      border-radius: 8px;
-      padding: 5px 8px;
-      margin-bottom: 9px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+      border: 1px solid #E4DFD5;
+      padding: 4px 11px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: #525E6B;
+    }
+    .btn-filter-pill:hover,
+    .btn-cat-pill:hover {
+      background: #F1EEE8;
+      color: #1A1F26;
+    }
+    .btn-filter-pill.active {
+      background: #1A1F26;
+      border-color: #1A1F26;
+      color: #FFFFFF;
+    }
+    .btn-cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
     }
 
-    /* 3. TARJETAS INTERNAS CON DESCANSO VISUAL Y FOCO UNICO */
+    /* 3. TARJETAS INTERNAS REFINADAS (SIN BORDES GRUESOS DE COLOR) */
+    .orders-grid-3col,
+    .dishes-grid-4col {
+      gap: 10px;
+    }
+    .tables-grid-4col {
+      gap: 9px;
+    }
     .order-card {
       background: #FFFFFF;
-      border: 1px solid #E3DDD2;
-      border-left: 3.5px solid var(--primary);
-      border-radius: 9px;
-      padding: 10px 11px;
-      box-shadow: 0 2px 6px rgba(26, 31, 38, 0.045);
+      border: 1px solid #E6E1D7;
+      border-radius: 11px;
+      padding: 11px 12px;
+      box-shadow: 0 2px 6px rgba(20, 25, 32, 0.035);
     }
     .order-card.status-entregado {
-      background: #FBFDFC;
-      border-color: #D7E6DF;
-      border-left: 3.5px solid var(--green-status);
-      opacity: 0.94;
+      background: #FCFCFB;
+      border-color: #E2E6E3;
+      opacity: 0.92;
     }
     .order-head {
-      border-bottom: 1px solid #F1EDE6;
-      padding-bottom: 5px;
-      margin-bottom: 5px;
+      border-bottom: 1px solid #F2EFE9;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
     }
-    /* Evita doble peso visual de precios dentro de cada comanda */
     .order-item-subtotal {
       font-family: var(--font-body);
       font-weight: 600;
-      font-size: 0.69rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
     }
     .order-foot {
-      border-top: 1px solid #F1EDE6;
-      padding-top: 6px;
-      margin-top: 5px;
+      border-top: 1px solid #F2EFE9;
+      padding-top: 7px;
+      margin-top: 6px;
     }
     .btn-status-toggle.is-pedido {
       background: var(--primary-light);
       color: var(--primary);
-      border: 1px solid rgba(201, 83, 50, 0.32);
+      border: 1px solid rgba(201, 83, 50, 0.25);
     }
     .btn-status-toggle.is-pedido:hover {
       background: var(--primary);
       color: #FFFFFF;
     }
 
-    /* Mesas libres en calma vs Mesas ocupadas destacadas al instante */
     .table-card {
-      border-radius: 9px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.035);
-    }
-    .table-card.is-free {
-      background: #FAFBFD;
-      border: 1px solid #DAE3EB;
+      background: #FFFFFF;
+      border: 1px solid #E6E1D7;
+      border-radius: 11px;
+      padding: 10px 11px;
+      box-shadow: 0 2px 5px rgba(20, 25, 32, 0.03);
     }
     .table-card.is-free .table-orders-count {
-      color: #8A99A8;
-      font-weight: 600;
+      color: #8C98A5;
+      font-weight: 500;
     }
     .table-card.is-free .btn-table-qr,
     .table-card.is-free .btn-table-del {
-      background: #F3F7FA;
-      border-color: #DCE5ED;
+      background: #FAF9F6;
+      border-color: #E8E3DA;
     }
     .table-card.is-occupied {
-      background: #FFFFFF;
-      border: 1px solid rgba(201, 83, 50, 0.38);
-      border-left: 3.5px solid var(--primary);
-      box-shadow: 0 3px 10px rgba(201, 83, 50, 0.08);
+      background: #FFFDFB;
+      border-color: #E4C9BD;
+      box-shadow: 0 3px 10px rgba(201, 83, 50, 0.07);
     }
 
-    /* Tarjetas de platillos limpias sobre bandeja gris perla */
     .dish-card-compact {
       background: #FFFFFF;
-      border: 1px solid #E0E6ED;
-      border-radius: 9px;
-      padding: 9px 11px;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.035);
+      border: 1px solid #E6E1D7;
+      border-radius: 11px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 5px rgba(20, 25, 32, 0.03);
     }
     .dish-thumb {
-      border-radius: 8px;
+      width: 46px;
+      height: 46px;
+      border-radius: 9px;
+    }
+    .dish-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .dish-category-label {
+      color: #64748B;
+      font-size: 0.59rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
     .dish-card-bottom {
-      border-top: 1px solid #EEF1F5;
-      padding-top: 5px;
+      border-top: 1px solid #F3F0EA;
+      padding-top: 6px;
     }
     .dish-toggle-btn {
-      background: rgba(16, 185, 129, 0.1);
-      border-color: rgba(16, 185, 129, 0.24);
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.22);
     }
 
-    /* 4. ARMONIA COMPLETA EN MODO NOCHE */
+    /* 4. MODO NOCHE LIMPIO Y ELEGANTE */
     [data-theme="dark"] .admin-navbar {
-      background: #111824;
-      border-bottom-color: #243246;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      background: #121926;
+      border-bottom-color: #233044;
+    }
+    [data-theme="dark"] .btn-action,
+    [data-theme="dark"] .btn-expand {
+      background: #1A2434;
+      border-color: #29384E;
+      color: #E2E8F0;
     }
     [data-theme="dark"] .metrics-bar {
-      background: #0D1420;
-      border-bottom-color: #223044;
+      background: #0E1520;
+      border-bottom-color: #212E42;
     }
     [data-theme="dark"] .pill-metric {
-      background: #162030;
-      border-color: #28384E;
-    }
-    [data-theme="dark"] .bento-box.mod-1 {
-      border-color: #3A2929;
-      border-top: 3.5px solid var(--primary);
-    }
-    [data-theme="dark"] .bento-box.mod-1 .bento-box-header {
-      background: linear-gradient(180deg, #21181B 0%, #19151C 100%);
-      border-bottom-color: #382729;
-    }
-    [data-theme="dark"] .bento-box.mod-1 .bento-tag {
-      background: rgba(224, 93, 56, 0.2);
-      color: #FF9B7D;
-    }
-    [data-theme="dark"] .mod-1-body { background: #0E141F; }
-
-    [data-theme="dark"] .bento-box.mod-2 {
-      border-color: #22384D;
-      border-top: 3.5px solid var(--accent-blue);
-    }
-    [data-theme="dark"] .bento-box.mod-2 .bento-box-header {
-      background: linear-gradient(180deg, #142231 0%, #121C29 100%);
-      border-bottom-color: #23384E;
-    }
-    [data-theme="dark"] .bento-box.mod-2 .bento-tag {
-      background: rgba(56, 189, 248, 0.18);
-      color: #7DD3FC;
-    }
-    [data-theme="dark"] .mod-2-body { background: #0C1420; }
-
-    [data-theme="dark"] .bento-box.mod-3 {
-      border-color: #283649;
-      border-top: 3.5px solid #94A3B8;
-    }
-    [data-theme="dark"] .bento-box.mod-3 .bento-box-header {
-      background: linear-gradient(180deg, #182232 0%, #141C2A 100%);
-      border-bottom-color: #273548;
-    }
-    [data-theme="dark"] .bento-box.mod-3 .bento-tag {
-      background: rgba(148, 163, 184, 0.18);
+      background: #151F2E;
+      border-color: #26354B;
       color: #CBD5E1;
     }
-    [data-theme="dark"] .mod-3-body { background: #0F1623; }
-
+    [data-theme="dark"] .bento-box {
+      background: #141C2B;
+      border-color: #253449;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
+    }
+    [data-theme="dark"] .bento-box-header {
+      background: #141C2B;
+      border-bottom-color: #223044;
+    }
+    [data-theme="dark"] .bento-tag {
+      background: #1D293D;
+      border-color: #2D3E57;
+      color: #CBD5E1;
+    }
+    [data-theme="dark"] .bento-title {
+      color: #F8FAFC;
+    }
+    [data-theme="dark"] .mod-1-body,
+    [data-theme="dark"] .mod-2-body,
+    [data-theme="dark"] .mod-3-body {
+      background: #0F1622;
+    }
     [data-theme="dark"] .orders-filter-row,
     [data-theme="dark"] .category-filter-bar {
-      background: #151F2E;
-      border-color: #263549;
+      border-bottom-color: #212E42;
+    }
+    [data-theme="dark"] .btn-filter-pill,
+    [data-theme="dark"] .btn-cat-pill {
+      background: #162030;
+      border-color: #27374D;
+      color: #94A3B8;
+    }
+    [data-theme="dark"] .btn-filter-pill.active,
+    [data-theme="dark"] .btn-cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
     }
     [data-theme="dark"] .order-card,
+    [data-theme="dark"] .table-card,
     [data-theme="dark"] .dish-card-compact {
       background: #172233;
-      border-color: #28384E;
-    }
-    [data-theme="dark"] .order-card {
-      border-left: 3.5px solid var(--primary);
-    }
-    [data-theme="dark"] .order-card.status-entregado {
-      background: #14202D;
-      border-color: #223B38;
-      border-left: 3.5px solid var(--green-status);
-    }
-    [data-theme="dark"] .order-head,
-    [data-theme="dark"] .order-foot,
-    [data-theme="dark"] .dish-card-bottom {
-      border-color: #243347;
-    }
-    [data-theme="dark"] .table-card.is-free {
-      background: #141E2D;
-      border-color: #243346;
+      border-color: #27374D;
     }
     [data-theme="dark"] .table-card.is-free .btn-table-qr,
     [data-theme="dark"] .table-card.is-free .btn-table-del {
-      background: #1A2638;
-      border-color: #293A52;
+      background: #1D2A3F;
+      border-color: #2B3C56;
     }
     [data-theme="dark"] .table-card.is-occupied {
-      background: #1A2435;
-      border-color: rgba(224, 93, 56, 0.45);
-      border-left: 3.5px solid var(--primary);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      background: #1C2536;
+      border-color: rgba(224, 93, 56, 0.42);
+    }
+    [data-theme="dark"] .dish-category-label {
+      color: #94A3B8;
     }
   </style>
 </head>
@@ -2763,7 +2794,7 @@
       <div class="brand-group">
         <img src="/assets/logo.svg" alt="Espadazo Marino" class="admin-logo" id="adminMainLogo">
         <span class="badge-status">
-          <span class="status-dot"></span> SISTEMA ONLINE // PC LOCAL ACTIVA
+          <span class="status-dot"></span> Sistema Activo • PC Local
         </span>
       </div>
       <div class="nav-actions">
@@ -2838,7 +2869,7 @@
     <section class="bento-box mod-1" id="mod-1">
       <div class="bento-box-header">
         <div class="header-left">
-          <span class="bento-tag">[ MOD-01 // COMANDAS EN VIVO ]</span>
+          <span class="bento-tag">Módulo 1</span>
           <h2 class="bento-title">
             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="var(--primary)"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
             Pedidos Activos en Cocina
@@ -2872,7 +2903,7 @@
     <section class="bento-box mod-2" id="mod-2">
       <div class="bento-box-header">
         <div class="header-left">
-          <span class="bento-tag">[ MOD-02 // MESAS & QR ]</span>
+          <span class="bento-tag">Módulo 2</span>
           <h2 class="bento-title">
             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="var(--accent-blue)"><path d="M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2zM7 7h4v4H7zm6 0h4v4h-4zm-6 6h4v4H7zm6 6h4v-4h-4z"/></svg>
             Mesas y Códigos QR
@@ -2902,10 +2933,10 @@
     <section class="bento-box mod-3" id="mod-3">
       <div class="bento-box-header">
         <div class="header-left">
-          <span class="bento-tag">[ MOD-03 // PLATILLOS ]</span>
+          <span class="bento-tag">Módulo 3</span>
           <h2 class="bento-title">
             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="var(--primary)"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.48L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1 1H2c-.55 0-1-.45-1-1zm15.03-7c0-8-15.03-8-15.03 0h15.03zM1.02 17h15v2h-15z"/></svg>
-            Catálogo de Platillos & Precios
+            Catálogo de Platillos y Precios
           </h2>
         </div>
         <div class="header-actions">
@@ -3805,7 +3836,7 @@
         }
         const envBadge = document.querySelector(".badge-status");
         if (envBadge && data.environment === "cloud") {
-          envBadge.innerHTML = `<span class="status-dot"></span> SISTEMA ONLINE // NUBE VERCEL${data.cloud_enabled ? ' + SUPABASE' : ''}`;
+          envBadge.innerHTML = `<span class="status-dot"></span> Sistema Activo • Nube${data.cloud_enabled ? ' + Supabase' : ''}`;
         }
 
         if (data.supabase_url && data.supabase_anon_key) {
