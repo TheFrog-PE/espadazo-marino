@@ -149,7 +149,26 @@
       text-align: center;
       margin-bottom: 20px;
     }
-    .stage-hero-emoji { font-size: 2rem; margin-bottom: 4px; }
+    .stage-hero-emoji {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    svg.line-ico {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.95;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
     .stage-hero-title {
       font-family: var(--font-heading);
       font-size: 1.25rem;
@@ -307,12 +326,16 @@
 
   <main class="container">
     <div id="loadingCard" class="card" style="text-align:center; padding:40px 20px;">
-      <div style="font-size:1.6rem; margin-bottom:8px;">⏳</div>
+      <div style="color:var(--primary); margin-bottom:10px; display:flex; justify-content:center;">
+        <svg class="line-ico" width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      </div>
       <div style="font-weight:700;">Consultando estado de tu pedido...</div>
     </div>
 
     <div id="errorCard" class="card error-box" style="display:none;">
-      <div style="font-size:2rem; margin-bottom:8px;">🔎</div>
+      <div style="color:var(--primary); margin-bottom:10px; display:flex; justify-content:center;">
+        <svg class="line-ico" width="34" height="34" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
       <h2>No encontramos este pedido</h2>
       <p id="errorText">Verifica que el enlace esté completo o contáctanos por WhatsApp.</p>
       <a href="/" class="btn-back">Volver a la Carta</a>
@@ -332,7 +355,9 @@
         </div>
 
         <div class="stage-hero">
-          <div class="stage-hero-emoji" id="trHeroEmoji">⏳</div>
+          <div class="stage-hero-emoji" id="trHeroEmoji">
+            <svg class="line-ico" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </div>
           <div class="stage-hero-title" id="trHeroTitle">En espera</div>
           <div class="stage-hero-desc" id="trHeroDesc">Recibimos tu pedido y pronto pasará a cocina.</div>
         </div>
@@ -358,11 +383,36 @@
   <div class="footer-note">Actualización automática cada 5 segundos • Espadazo Marino</div>
 
   <script>
+    const SVG_CHECK_SM = '<svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
     const STAGES_META = [
-      { key: 'espera',     emoji: '⏳', label: 'En espera',   desc: 'Recibimos tu pedido y pronto pasará a cocina.' },
-      { key: 'preparando', emoji: '👨‍🍳', label: 'Preparando',  desc: 'Cocina está preparando tus platillos al instante.' },
-      { key: 'camino',     emoji: '🛵', label: 'En camino',   desc: 'Tu pedido salió del local y va hacia tu dirección.' },
-      { key: 'entregado',  emoji: '✅', label: 'Entregado',   desc: '¡Pedido entregado! Gracias por elegir Espadazo Marino.' }
+      {
+        key: 'espera',
+        icon: '<svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
+        iconHero: '<svg class="line-ico" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
+        label: 'En espera',
+        desc: 'Recibimos tu pedido y pronto pasará a cocina.'
+      },
+      {
+        key: 'preparando',
+        icon: '<svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>',
+        iconHero: '<svg class="line-ico" width="26" height="26" viewBox="0 0 24 24"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>',
+        label: 'Preparando',
+        desc: 'Cocina está preparando tus platillos al instante.'
+      },
+      {
+        key: 'camino',
+        icon: '<svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+        iconHero: '<svg class="line-ico" width="26" height="26" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+        label: 'En camino',
+        desc: 'Tu pedido salió del local y va hacia tu dirección.'
+      },
+      {
+        key: 'entregado',
+        icon: '<svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+        iconHero: '<svg class="line-ico" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+        label: 'Entregado',
+        desc: '¡Pedido entregado! Gracias por elegir Espadazo Marino.'
+      }
     ];
 
     function applyTheme(theme) {
@@ -412,19 +462,19 @@
       const curIdx = Math.max(0, STAGES_META.findIndex(s => s.key === data.stage));
       const cur = STAGES_META[curIdx] || STAGES_META[0];
 
-      document.getElementById('trHeroEmoji').textContent = cur.emoji;
+      document.getElementById('trHeroEmoji').innerHTML = cur.iconHero;
       document.getElementById('trHeroTitle').textContent = cur.label;
       document.getElementById('trHeroDesc').textContent = cur.desc;
 
       const pill = document.getElementById('trLivePill');
       if (cur.key === 'entregado') {
-        pill.innerHTML = '✓ Completado';
+        pill.innerHTML = `${SVG_CHECK_SM} Completado`;
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       }
 
       document.getElementById('trStepper').innerHTML = STAGES_META.map((s, idx) => {
         const cls = idx < curIdx ? 'done' : (idx === curIdx ? 'active' : '');
-        const icon = idx < curIdx ? '✓' : s.emoji;
+        const icon = idx < curIdx ? SVG_CHECK_SM : s.icon;
         return `
           <div class="step-item ${cls}">
             <div class="step-circle">${icon}</div>

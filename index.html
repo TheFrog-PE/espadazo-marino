@@ -1460,6 +1460,16 @@
       .btn-theme-toggle { padding: 8px 10px; }
       .btn-qr-view { padding: 8px 10px; font-size: 0.74rem; }
     }
+
+    svg.line-ico {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.95;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -1474,16 +1484,16 @@
       <div class="nav-actions">
         <button class="btn-theme-toggle" id="btnThemeToggle" onclick="toggleTheme()" title="Cambiar a Modo Noche / Modo Día">
           <span class="icon theme-icon-moon">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.3 2a10 10 0 0 0-1.9 20 10 10 0 0 0 9.8-7.7 8.3 8.3 0 0 1-7.9-12.3z"/></svg>
+            <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </span>
           <span class="icon theme-icon-sun" style="display:none;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
+            <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </span>
           <span class="theme-text">Modo Noche</span>
         </button>
         <button class="btn-qr-view" id="btnQrMesa" style="display:none;" onclick="openQrModal()">
           <span class="icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#1A1F26"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-3 0h2v3h-2v-3zm2 3h2v2h-2v-2zm-2 2h3v3h-3v-3zm3 0h3v3h-3v-3z"/></svg>
+            <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
           </span>
           QR Mesa
         </button>
@@ -1493,13 +1503,13 @@
           <button class="service-btn" id="btnNavLlevar" onclick="setServiceMode('Para Llevar')">Para Llevar</button>
         </div>
         <div class="service-qr-badge" id="qrHeaderBadge" style="display:none;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg>
+          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span id="qrHeaderTableLabel">Mesa QR</span>
         </div>
 
         <button class="nav-cart-trigger" onclick="toggleCartMobile()">
           <span class="icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:#FFFFFF;"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
           </span>
           <span id="navCartTotal">S/ 0.00</span>
         </button>
@@ -1549,14 +1559,14 @@
 
             <ul class="promo-features">
               <li>
-                <span class="icon">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#1EBE5D"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span class="icon" style="color:#1EBE5D;">
+                  <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
                 <strong>Arroz con Mariscos al wok</strong> (Porción completa)
               </li>
               <li>
-                <span class="icon">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#1EBE5D"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span class="icon" style="color:#1EBE5D;">
+                  <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
                 <strong>Ceviche fresco en crema de rocoto</strong> y chulpe
               </li>
@@ -1576,8 +1586,8 @@
             </div>
 
             <button class="btn-hero-add" onclick="addHeroPromo()">
-              <span class="icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              <span class="icon" style="color:#FFFFFF;">
+                <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               </span>
               <span>Agregar Promo</span>
             </button>
@@ -1588,18 +1598,18 @@
       <!-- SEARCH BAR + VIEW TOGGLE (TARJETAS / LISTA) -->
       <div class="catalog-toolbar">
         <div class="search-box">
-          <span class="icon search-icon-pos">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#8896A6"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <span class="icon search-icon-pos" style="color:#8896A6;">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </span>
           <input type="text" class="search-input" id="searchInput" placeholder="Buscar platillo o ingrediente (ej. rocoto, langostinos, mixto...)" oninput="handleSearch()">
         </div>
         <div class="view-toggle" role="group" aria-label="Formato de vista">
           <button class="view-btn active" id="btnViewCards" onclick="setViewMode('cards')" title="Ver en Tarjetas">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             Tarjetas
           </button>
           <button class="view-btn" id="btnViewList" onclick="setViewMode('list')" title="Ver en Lista">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h2v2H3V5zm4 0h14v2H7V5zM3 11h2v2H3v-2zm4 0h14v2H7v-2zM3 17h2v2H3v-2zm4 0h14v2H7v-2z"/></svg>
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             Lista
           </button>
         </div>
@@ -1609,7 +1619,7 @@
       <nav class="tabs-wrapper">
         <button class="tabs-nav-btn" onclick="scrollTabs(-180)" aria-label="Desplazar a la izquierda">
           <span class="icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
           </span>
         </button>
 
@@ -1625,7 +1635,7 @@
 
         <button class="tabs-nav-btn" onclick="scrollTabs(180)" aria-label="Desplazar a la derecha">
           <span class="icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </span>
         </button>
       </nav>
@@ -1641,8 +1651,8 @@
     <aside class="cart-sidebar" id="cartSidebar">
       <div class="cart-title-row">
         <div class="cart-title">
-          <span class="icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="#C95332"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 16H5V5h2v3h10V5h2v14z"/></svg>
+          <span class="icon" style="color:#C95332;">
+            <svg class="line-ico" width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
           </span>
           <span>Tu Bandeja</span>
           <span class="cart-badge-count" id="cartBadgeCount">0</span>
@@ -1653,7 +1663,7 @@
       <!-- Contexto QR Local (Mesa vinculada NO editable) -->
       <div class="qr-table-locked-box" id="qrTableLockedBox" style="display:none;">
         <div class="qr-locked-head">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/></svg>
+          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           Mesa vinculada por QR (Solo lectura)
         </div>
         <div class="qr-locked-name" id="qrLockedTableName">Mesa asignada</div>
@@ -1714,14 +1724,14 @@
       </div>
 
       <button class="btn-confirm-wa" id="btnConfirmWaDesktop" onclick="sendOrderWhatsApp()">
-        <span class="icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.06c-1.52 0-3-.41-4.3-1.19l-.31-.18-3.19.84.85-3.11-.2-.32a8.16 8.16 0 0 1-1.25-4.36c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.2-8.2 8.2zm4.49-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.09-.39-.12-.56.12-.17.25-.64.8-.79.97-.14.17-.29.19-.54.07-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.03 2.6c.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.31z"/></svg>
+        <span class="icon" style="color:#FFFFFF;">
+          <svg class="line-ico" width="19" height="19" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         </span>
         <span>CONFIRMAR POR WHATSAPP</span>
       </button>
       <div style="display:flex; align-items:center; justify-content:center; gap:5px; font-size:0.68rem; color:var(--text-muted); margin-top:8px;">
-        <span class="icon">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="#64707D"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+        <span class="icon" style="color:#64707D;">
+          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         </span>
         <span>Pedido directo con cocina • Sin comisiones</span>
       </div>
@@ -1736,8 +1746,8 @@
       <div style="font-size:1.25rem; font-weight:800; color:var(--primary);" id="mobileTotalVal">S/ 0.00</div>
     </div>
     <button class="btn-confirm-wa" id="btnConfirmWaMobile" style="width:auto; padding:10px 18px;" onclick="sendOrderWhatsApp()">
-      <span class="icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.06c-1.52 0-3-.41-4.3-1.19l-.31-.18-3.19.84.85-3.11-.2-.32a8.16 8.16 0 0 1-1.25-4.36c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.2-8.2 8.2zm4.49-6.14c-.25-.12-1.46-.72-1.68-.8-.23-.09-.39-.12-.56.12-.17.25-.64.8-.79.97-.14.17-.29.19-.54.07-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.03 2.6c.12.17 1.77 2.7 4.28 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.31z"/></svg>
+      <span class="icon" style="color:#FFFFFF;">
+        <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
       </span>
       <span>Pedir al WhatsApp</span>
     </button>
@@ -1747,7 +1757,7 @@
   <div class="modal-overlay" id="dishModal">
     <div class="modal-content modal-dish-horizontal">
       <button class="modal-close" onclick="closeDishModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:#FFFFFF;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div class="modal-gallery-col">
         <div class="modal-img-wrap">
@@ -1774,8 +1784,8 @@
         </div>
 
         <button class="btn-confirm-wa" id="btnModalAdd" onclick="confirmModalAdd()">
-          <span class="icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <span class="icon" style="color:#FFFFFF;">
+            <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </span>
           <span>Agregar a mi Bandeja</span>
         </button>
@@ -1787,7 +1797,7 @@
   <div class="modal-overlay" id="qrModal">
     <div class="modal-content" style="max-width:460px; text-align:center; padding:24px;">
       <button class="modal-close" onclick="closeQrModal()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:#FFFFFF;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div style="margin-bottom:8px;">
         <img src="assets/logo.svg" style="height:44px; width:auto;" alt="Espadazo Marino">
@@ -1801,8 +1811,8 @@
       </div>
       <div>
         <a id="qrModalDownloadCarta" href="QR_MESA_ESPADAZO_MARINO.png" download class="btn-confirm-wa" style="text-decoration:none; display:inline-flex; width:auto; padding:10px 18px; font-size:0.84rem;">
-          <span class="icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span class="icon" style="color:#FFFFFF;">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </span>
           Descargar Tarjeta QR
         </a>
@@ -2133,7 +2143,7 @@
         } else if (!hasItems) {
           msg = 'Dirección lista. Agrega al menos 1 platillo a tu bandeja.';
         } else {
-          msg = '✓ Listo para enviar a cocina y por WhatsApp.';
+          msg = 'Listo para enviar a cocina y por WhatsApp.';
         }
       } else {
         if (v.name.length < 2) {
@@ -2148,14 +2158,18 @@
         } else if (!hasItems) {
           msg = 'Datos listos. Agrega al menos 1 platillo a tu bandeja.';
         } else {
-          msg = '✓ Listo para enviar a cocina y por WhatsApp.';
+          msg = 'Listo para enviar a cocina y por WhatsApp.';
         }
       }
 
       if (desktopBtn) desktopBtn.disabled = !ready;
       if (mobileBtn) mobileBtn.disabled = !ready;
       if (hintEl) {
-        hintEl.textContent = msg;
+        if (ready) {
+          hintEl.innerHTML = `<svg class="line-ico" width="13" height="13" viewBox="0 0 24 24" style="margin-right:3px;"><polyline points="20 6 9 17 4 12"/></svg>${msg}`;
+        } else {
+          hintEl.textContent = msg;
+        }
         hintEl.classList.toggle('ready', ready);
       }
     }
@@ -2393,7 +2407,7 @@
                   <div class="dish-price">S/ ${priceVal}</div>
                   <button class="btn-add-cart" onclick="addDishById('${d.id}', event)">
                     <span class="icon">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                      <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     </span>
                     <span>Agregar</span>
                   </button>
@@ -2422,7 +2436,7 @@
                 <span class="dish-opt-summary">${defaultOpt}</span>
                 <button class="btn-add-cart" onclick="addDishById('${d.id}', event)">
                   <span class="icon">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   </span>
                   <span>Agregar</span>
                 </button>
