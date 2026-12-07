@@ -2856,33 +2856,101 @@
       }
     }
 
+    /* Ocultar boton redundante del header cuando el modulo esta maximizado */
+    .bento-box.mod-2.expanded-module .btn-module-cta,
+    .bento-box.mod-3.expanded-module .btn-module-cta {
+      display: none !important;
+    }
+
+    /* MODAL RAPIDO DESDE DASHBOARD GENERAL (REUTILIZA EL MISMO PANEL EDITOR) */
+    .quick-editor-dialog {
+      width: 100%;
+      max-width: 470px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      animation: modalSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .quick-editor-dialog.table-dialog {
+      max-width: 410px;
+    }
+    .inline-editor-pane.in-modal {
+      display: flex !important;
+      height: auto;
+      max-height: 90vh;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    .btn-editor-modal-close {
+      display: none;
+    }
+    .inline-editor-pane.in-modal .btn-editor-modal-close {
+      display: inline-flex;
+    }
+    .inline-editor-pane.in-modal .btn-editor-reset {
+      display: none;
+    }
+
     .inline-editor-head {
-      padding: 11px 14px;
+      padding: 13px 15px;
       border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #FFF7F4 0%, #FFFFFF 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
     }
+    #tableEditorPane .inline-editor-head {
+      background: linear-gradient(180deg, #F2F8FC 0%, #FFFFFF 100%);
+    }
     .inline-editor-title-wrap {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
+    }
+    .inline-editor-icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(201, 83, 50, 0.13);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .inline-editor-icon-badge.blue {
+      background: rgba(43, 122, 155, 0.13);
+      color: var(--accent-blue);
     }
     .inline-editor-title-wrap h3 {
       font-family: var(--font-heading);
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--text-main);
+      font-size: 1.04rem;
+      font-weight: 900;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+      color: var(--primary);
       margin: 0;
       white-space: nowrap;
     }
+    #tableEditorPane .inline-editor-title-wrap h3 {
+      color: var(--accent-blue);
+    }
+    .inline-editor-title-wrap h3.is-editing-title {
+      color: #B45309 !important;
+    }
+    .inline-editor-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .editor-mode-pill {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       padding: 2px 7px;
       border-radius: var(--radius-full);
@@ -2896,15 +2964,15 @@
       border-color: rgba(43, 122, 155, 0.25);
     }
     .editor-mode-pill.editing {
-      background: rgba(245, 158, 11, 0.14);
+      background: rgba(245, 158, 11, 0.16);
       color: #B45309;
-      border-color: rgba(245, 158, 11, 0.32);
+      border-color: rgba(245, 158, 11, 0.35);
     }
     .btn-editor-reset {
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-full);
-      padding: 3px 9px;
+      padding: 4px 10px;
       font-size: 0.67rem;
       font-weight: 700;
       color: var(--text-muted);
@@ -2945,7 +3013,7 @@
       gap: 8px;
     }
     .inline-editor-foot {
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-top: 1px solid var(--border);
       background: var(--surface-subtle);
       display: flex;
@@ -2955,14 +3023,166 @@
     }
     .inline-editor-actions {
       display: flex;
-      gap: 7px;
+      gap: 8px;
+      align-items: stretch;
     }
     .inline-editor-actions .btn-save-main {
       flex: 1;
       justify-content: center;
-      padding: 8px 12px;
-      font-size: 0.78rem;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
       font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 16px rgba(201, 83, 50, 0.32);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .inline-editor-actions .btn-save-main:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(201, 83, 50, 0.42);
+    }
+    #btnSaveTableSubmit.btn-save-main {
+      box-shadow: 0 6px 16px rgba(43, 122, 155, 0.3);
+    }
+    #btnSaveTableSubmit.btn-save-main:hover {
+      box-shadow: 0 8px 22px rgba(43, 122, 155, 0.4);
+    }
+
+    /* VISUALIZADOR CARRUSEL DE FOTOS DEL PLATILLO */
+    .dish-preview-stage {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 158px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #14181F;
+      user-select: none;
+    }
+    .dish-preview-stage.active {
+      display: block;
+    }
+    .dish-preview-stage.dragover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(201, 83, 50, 0.25);
+    }
+    .dish-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .dish-preview-topbar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .dish-preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .dish-preview-badge .main-dot {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.56rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+    .btn-preview-add {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1A1F26;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .btn-preview-add:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .preview-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      color: #FFFFFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.15s;
+      z-index: 2;
+    }
+    .preview-nav-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .preview-nav-btn.prev { left: 8px; }
+    .preview-nav-btn.next { right: 8px; }
+    .dish-preview-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .dish-preview-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .dish-preview-dot.active {
+      width: 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+    }
+    .dish-photo-slot {
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+    .dish-photo-slot.preview-active {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px rgba(201, 83, 50, 0.35);
+      transform: translateY(-1px);
     }
     .inline-save-feedback {
       display: none;
@@ -3026,6 +3246,14 @@
       background: #172233;
       border-color: #27374D;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .inline-editor-head,
+    [data-theme="dark"] #tableEditorPane .inline-editor-head {
+      background: linear-gradient(180deg, #1C293E 0%, #172233 100%);
+      border-bottom-color: #26354B;
+    }
+    [data-theme="dark"] .inline-editor-title-wrap h3.is-editing-title {
+      color: #FBBF24 !important;
     }
     [data-theme="dark"] .inline-editor-foot,
     [data-theme="dark"] .editor-helper-note,
@@ -3199,14 +3427,19 @@
         <aside class="inline-editor-pane" id="tableEditorPane">
           <div class="inline-editor-head">
             <div class="inline-editor-title-wrap">
-              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--accent-blue);"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              <span class="inline-editor-icon-badge blue">
+                <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              </span>
               <h3 id="tableEditorTitle">Nueva Mesa</h3>
               <span class="editor-mode-pill blue" id="tableEditorModePill">Crear</span>
             </div>
-            <button type="button" class="btn-editor-reset" onclick="resetTableEditor(true)" title="Limpiar formulario para crear una nueva mesa">
-              <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Nueva
-            </button>
+            <div class="inline-editor-head-actions">
+              <button type="button" class="btn-editor-reset" onclick="resetTableEditor(true)" title="Limpiar formulario para crear una nueva mesa">
+                <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Nueva
+              </button>
+              <button type="button" class="modal-close btn-editor-modal-close" onclick="closeQuickEditorModal()" title="Cerrar">&times;</button>
+            </div>
           </div>
           <div class="inline-editor-body">
             <input type="hidden" id="tableIdInput">
@@ -3234,7 +3467,7 @@
               <span>Mesa guardada correctamente</span>
             </div>
             <div class="inline-editor-actions">
-              <button type="button" class="btn-action" id="btnCancelTableEdit" style="display:none;" onclick="resetTableEditor(false)">Cancelar</button>
+              <button type="button" class="btn-action" id="btnCancelTableEdit" style="display:none;" onclick="closeTableModal()">Cancelar</button>
               <button type="button" class="btn-action primary btn-save-main" id="btnSaveTableSubmit" style="background:var(--accent-blue); border-color:var(--accent-blue);" onclick="saveTable()">
                 <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                 <span id="btnSaveTableLabel">Crear Mesa y QR</span>
@@ -3285,14 +3518,19 @@
         <aside class="inline-editor-pane" id="dishEditorPane">
           <div class="inline-editor-head">
             <div class="inline-editor-title-wrap">
-              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              <span class="inline-editor-icon-badge">
+                <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              </span>
               <h3 id="dishModalTitle">Nuevo Platillo</h3>
               <span class="editor-mode-pill" id="dishEditorModePill">Crear</span>
             </div>
-            <button type="button" class="btn-editor-reset" onclick="resetDishEditor(true)" title="Limpiar formulario para agregar un nuevo platillo">
-              <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Nuevo
-            </button>
+            <div class="inline-editor-head-actions">
+              <button type="button" class="btn-editor-reset" onclick="resetDishEditor(true)" title="Limpiar formulario para agregar un nuevo platillo">
+                <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Nuevo
+              </button>
+              <button type="button" class="modal-close btn-editor-modal-close" onclick="closeQuickEditorModal()" title="Cerrar">&times;</button>
+            </div>
           </div>
           <div class="inline-editor-body">
             <input type="hidden" id="dishIdInput">
@@ -3334,6 +3572,27 @@
                   Compresión automática a WebP HD (máx. 960px)
                 </div>
               </div>
+              <!-- VISUALIZADOR CARRUSEL DE FOTOS SUBIDAS -->
+              <div class="dish-preview-stage" id="dishPreviewStage"
+                   ondragover="event.preventDefault(); this.classList.add('dragover');"
+                   ondragleave="this.classList.remove('dragover');"
+                   ondrop="event.preventDefault(); this.classList.remove('dragover'); handleDishFilesSelect(event.dataTransfer.files);">
+                <img src="" alt="Vista previa del platillo" class="dish-preview-img" id="dishPreviewImg" onerror="this.src='/assets/logo.svg'">
+                <div class="dish-preview-topbar">
+                  <span class="dish-preview-badge" id="dishPreviewBadge">Foto 1 / 1</span>
+                  <button type="button" class="btn-preview-add" id="btnPreviewAddMore" onclick="triggerDishFilePicker()">
+                    <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Subir
+                  </button>
+                </div>
+                <button type="button" class="preview-nav-btn prev" id="btnPreviewPrev" onclick="stepDishPreview(-1)" title="Foto anterior" aria-label="Foto anterior">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button type="button" class="preview-nav-btn next" id="btnPreviewNext" onclick="stepDishPreview(1)" title="Foto siguiente" aria-label="Foto siguiente">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <div class="dish-preview-dots" id="dishPreviewDots"></div>
+              </div>
               <div class="dish-slots-grid" id="dishSlotsGrid"></div>
             </div>
             <div class="form-group">
@@ -3351,7 +3610,7 @@
               <span>Platillo guardado en la carta</span>
             </div>
             <div class="inline-editor-actions">
-              <button type="button" class="btn-action" id="btnCancelDishEdit" style="display:none;" onclick="resetDishEditor(false)">Cancelar</button>
+              <button type="button" class="btn-action" id="btnCancelDishEdit" style="display:none;" onclick="closeDishModal()">Cancelar</button>
               <button type="button" class="btn-action primary btn-save-main" id="btnSaveDishSubmit" onclick="saveDish()">
                 <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                 <span id="btnSaveDishLabel">Guardar Platillo</span>
@@ -3387,6 +3646,11 @@
       <span>Espadazo Marino • Plataforma Operativa v2.5</span>
     </div>
   </footer>
+
+  <!-- MODAL EMERGENTE RAPIDO (SOLO DESDE DASHBOARD GENERAL COMPACTO) -->
+  <div class="modal-backdrop" id="quickEditorModal" onclick="if(event.target===this) closeQuickEditorModal()">
+    <div class="quick-editor-dialog" id="quickEditorDialog"></div>
+  </div>
 
   <!-- MODAL: AJUSTES & CONEXION A INTERNET -->
   <div class="modal-backdrop" id="settingsModal">
@@ -4002,6 +4266,7 @@
 
     // EXPANSION / FULLSCREEN DE MODULOS
     function toggleExpandModule(modId) {
+      if (typeof closeQuickEditorModal === "function") closeQuickEditorModal();
       const box = document.getElementById(modId);
       const backdrop = document.getElementById("expandedBackdrop");
       const btnText = box.querySelector(".btn-expand .expand-text");
@@ -4038,7 +4303,14 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") collapseAllModules();
+      if (e.key === "Escape") {
+        const qm = document.getElementById("quickEditorModal");
+        if (qm && qm.classList.contains("active")) {
+          closeQuickEditorModal();
+        } else {
+          collapseAllModules();
+        }
+      }
     });
 
     // ESTADO DE DATOS
@@ -5091,10 +5363,24 @@
       loadDishes();
     }
 
-    // GESTION DE PLATILLOS MODAL (SOLO SUBIDA DIRECTA HASTA 5 FOTOS OPTIMIZADAS)
+    // GESTION DE PLATILLOS + VISUALIZADOR CARRUSEL (HASTA 5 FOTOS OPTIMIZADAS)
     const MAX_DISH_PHOTOS = 5;
     let currentDishPhotos = []; // [{ path, kb }]
+    let activeDishPreviewIdx = 0;
     let isUploadingPhotos = false;
+
+    function selectDishPreview(idx) {
+      if (currentDishPhotos.length === 0) return;
+      activeDishPreviewIdx = Math.max(0, Math.min(idx, currentDishPhotos.length - 1));
+      renderDishPhotoSlots();
+    }
+
+    function stepDishPreview(delta) {
+      const n = currentDishPhotos.length;
+      if (n <= 1) return;
+      activeDishPreviewIdx = (activeDishPreviewIdx + delta + n) % n;
+      renderDishPhotoSlots();
+    }
 
     function triggerDishFilePicker() {
       if (isUploadingPhotos) return;
@@ -5112,31 +5398,59 @@
       const counter = document.getElementById("dishPhotoCounter");
       const dropzone = document.getElementById("dishDropzone");
       const statusTxt = document.getElementById("dishUploadStatusText");
+      const previewStage = document.getElementById("dishPreviewStage");
+      const previewImg = document.getElementById("dishPreviewImg");
+      const previewBadge = document.getElementById("dishPreviewBadge");
+      const previewDots = document.getElementById("dishPreviewDots");
+      const btnPrev = document.getElementById("btnPreviewPrev");
+      const btnNext = document.getElementById("btnPreviewNext");
+      const btnAddMore = document.getElementById("btnPreviewAddMore");
 
       const count = currentDishPhotos.length;
+      if (activeDishPreviewIdx >= count) activeDishPreviewIdx = Math.max(0, count - 1);
       counter.innerText = `${count} / ${MAX_DISH_PHOTOS} fotos`;
       counter.classList.toggle("full", count === MAX_DISH_PHOTOS);
 
-      if (count >= MAX_DISH_PHOTOS) {
-        dropzone.classList.add("disabled");
-        statusTxt.innerText = "Límite alcanzado: 5 / 5 fotografías cargadas";
+      if (count > 0 && previewStage) {
+        dropzone.style.display = "none";
+        previewStage.classList.add("active");
+        const activePhoto = currentDishPhotos[activeDishPreviewIdx] || currentDishPhotos[0];
+        if (previewImg) previewImg.src = `/${activePhoto.path}`;
+        if (previewBadge) {
+          previewBadge.innerHTML = `Foto ${activeDishPreviewIdx + 1} / ${count}` + (activeDishPreviewIdx === 0 ? ` <span class="main-dot">Principal</span>` : '');
+        }
+        if (btnPrev) btnPrev.style.display = count > 1 ? "inline-flex" : "none";
+        if (btnNext) btnNext.style.display = count > 1 ? "inline-flex" : "none";
+        if (btnAddMore) {
+          btnAddMore.style.display = count < MAX_DISH_PHOTOS ? "inline-flex" : "none";
+          btnAddMore.disabled = isUploadingPhotos;
+        }
+        if (previewDots) {
+          previewDots.style.display = count > 1 ? "flex" : "none";
+          previewDots.innerHTML = currentDishPhotos.map((_, idx) =>
+            `<span class="dish-preview-dot ${idx === activeDishPreviewIdx ? 'active' : ''}" onclick="selectDishPreview(${idx})" title="Ver foto ${idx + 1}"></span>`
+          ).join('');
+        }
       } else {
+        if (previewStage) previewStage.classList.remove("active");
+        dropzone.style.display = "block";
         dropzone.classList.remove("disabled");
         statusTxt.innerText = isUploadingPhotos
           ? "Optimizando y comprimiendo imágenes a WebP..."
-          : `Haz clic o arrastra fotos aquí (espacio para ${MAX_DISH_PHOTOS - count} más)`;
+          : `Haz clic o arrastra hasta ${MAX_DISH_PHOTOS} fotografías aquí`;
       }
 
       let slotsHtml = "";
       for (let i = 0; i < MAX_DISH_PHOTOS; i++) {
         const item = currentDishPhotos[i];
         if (item) {
+          const isActivePrev = i === activeDishPreviewIdx;
           slotsHtml += `
-            <div class="dish-photo-slot">
+            <div class="dish-photo-slot ${isActivePrev ? 'preview-active' : ''}" onclick="selectDishPreview(${i})" title="Ver foto ${i + 1} en el visualizador">
               <img src="/${item.path}" alt="Foto ${i + 1}" onerror="this.src='/assets/logo.svg'">
-              ${i === 0 ? `<span class="slot-badge-main">Principal</span>` : `<button type="button" class="slot-btn-star" onclick="promoteDishPhoto(${i})" title="Hacer foto principal"><svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`}
+              ${i === 0 ? `<span class="slot-badge-main">Principal</span>` : `<button type="button" class="slot-btn-star" onclick="event.stopPropagation(); promoteDishPhoto(${i})" title="Hacer foto principal"><svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`}
               ${item.kb ? `<span class="slot-badge-kb">${item.kb}KB</span>` : ''}
-              <button type="button" class="slot-btn-del" onclick="removeDishPhoto(${i})" title="Quitar foto">&times;</button>
+              <button type="button" class="slot-btn-del" onclick="event.stopPropagation(); removeDishPhoto(${i})" title="Quitar foto">&times;</button>
             </div>
           `;
         } else {
@@ -5153,6 +5467,9 @@
 
     function removeDishPhoto(idx) {
       currentDishPhotos.splice(idx, 1);
+      if (activeDishPreviewIdx >= currentDishPhotos.length) {
+        activeDishPreviewIdx = Math.max(0, currentDishPhotos.length - 1);
+      }
       renderDishPhotoSlots();
     }
 
@@ -5160,6 +5477,7 @@
       if (idx <= 0 || idx >= currentDishPhotos.length) return;
       const [chosen] = currentDishPhotos.splice(idx, 1);
       currentDishPhotos.unshift(chosen);
+      activeDishPreviewIdx = 0;
       renderDishPhotoSlots();
     }
 
@@ -5208,15 +5526,45 @@
       }
     }
 
-    // PANEL LATERAL IZQUIERDO INTEGRADO: PLATILLOS & MESAS (SIN POPUP MODAL)
+    // PANEL LATERAL IZQUIERDO (MAXIMIZADO) + MODAL EMERGENTE (DASHBOARD GENERAL)
     let editingDishId = null;
     let editingTableId = null;
+    let activeQuickModalPane = null; // 'dishEditorPane' | 'tableEditorPane' | null
     const _inlineFeedbackTimers = {};
 
-    function ensureModuleExpanded(modId) {
+    function isModuleExpanded(modId) {
       const box = document.getElementById(modId);
-      if (box && !box.classList.contains("expanded-module")) {
-        toggleExpandModule(modId);
+      return !!(box && box.classList.contains("expanded-module"));
+    }
+
+    function openQuickEditorModal(paneId) {
+      closeQuickEditorModal();
+      const pane = document.getElementById(paneId);
+      const modal = document.getElementById("quickEditorModal");
+      const dialog = document.getElementById("quickEditorDialog");
+      if (!pane || !modal || !dialog) return;
+      dialog.classList.toggle("table-dialog", paneId === "tableEditorPane");
+      pane.classList.add("in-modal");
+      dialog.appendChild(pane);
+      modal.classList.add("active");
+      activeQuickModalPane = paneId;
+    }
+
+    function closeQuickEditorModal() {
+      const modal = document.getElementById("quickEditorModal");
+      if (modal) modal.classList.remove("active");
+      if (activeQuickModalPane) {
+        const pane = document.getElementById(activeQuickModalPane);
+        if (pane) {
+          pane.classList.remove("in-modal");
+          const homeBody = activeQuickModalPane === "dishEditorPane"
+            ? document.querySelector("#mod-3 .mod-3-body")
+            : document.querySelector("#mod-2 .mod-2-body");
+          if (homeBody && pane.parentElement !== homeBody) {
+            homeBody.insertBefore(pane, homeBody.firstChild);
+          }
+        }
+        activeQuickModalPane = null;
       }
     }
 
@@ -5234,11 +5582,15 @@
 
     function resetDishEditor(shouldFocus) {
       editingDishId = null;
+      activeDishPreviewIdx = 0;
       const titleEl = document.getElementById("dishModalTitle");
       const pillEl = document.getElementById("dishEditorModePill");
       const saveLbl = document.getElementById("btnSaveDishLabel");
       const cancelBtn = document.getElementById("btnCancelDishEdit");
-      if (titleEl) titleEl.innerText = "Nuevo Platillo";
+      if (titleEl) {
+        titleEl.innerText = "Nuevo Platillo";
+        titleEl.classList.remove("is-editing-title");
+      }
       if (pillEl) {
         pillEl.innerText = "Crear";
         pillEl.className = "editor-mode-pill";
@@ -5263,14 +5615,17 @@
       const d = allDishesCache.find(x => x.id === dishId);
       if (!d) return;
 
-      ensureModuleExpanded("mod-3");
       editingDishId = d.id;
+      activeDishPreviewIdx = 0;
 
       const titleEl = document.getElementById("dishModalTitle");
       const pillEl = document.getElementById("dishEditorModePill");
       const saveLbl = document.getElementById("btnSaveDishLabel");
       const cancelBtn = document.getElementById("btnCancelDishEdit");
-      if (titleEl) titleEl.innerText = "Editar Platillo";
+      if (titleEl) {
+        titleEl.innerText = "Editar Platillo";
+        titleEl.classList.add("is-editing-title");
+      }
       if (pillEl) {
         pillEl.innerText = "Editando";
         pillEl.className = "editor-mode-pill editing";
@@ -5289,16 +5644,24 @@
       currentDishPhotos = existingImgs.slice(0, MAX_DISH_PHOTOS).map(p => ({ path: p, kb: null }));
       renderDishPhotoSlots();
       renderDishesGrid();
+
+      if (!isModuleExpanded("mod-3")) {
+        openQuickEditorModal("dishEditorPane");
+      }
       setTimeout(() => document.getElementById("dishNameInput")?.focus(), 80);
     }
 
     function openDishModal() {
-      ensureModuleExpanded("mod-3");
-      resetDishEditor(true);
+      resetDishEditor(false);
+      if (!isModuleExpanded("mod-3")) {
+        openQuickEditorModal("dishEditorPane");
+      }
+      setTimeout(() => document.getElementById("dishNameInput")?.focus(), 80);
     }
 
     function closeDishModal() {
       resetDishEditor(false);
+      closeQuickEditorModal();
     }
 
     async function saveDish() {
@@ -5347,12 +5710,17 @@
       }
 
       const wasEdit = !!id;
+      const wasQuickModal = activeQuickModalPane === "dishEditorPane";
       resetDishEditor(false);
       await loadDishes();
-      showInlineFeedback("dishSaveFeedback", wasEdit ? "Cambios del platillo guardados" : "Nuevo platillo agregado a la carta");
+      if (wasQuickModal) {
+        closeQuickEditorModal();
+      } else {
+        showInlineFeedback("dishSaveFeedback", wasEdit ? "Cambios del platillo guardados" : "Nuevo platillo agregado a la carta");
+      }
     }
 
-    // PANEL LATERAL IZQUIERDO: GESTION DE MESAS
+    // PANEL LATERAL IZQUIERDO + MODAL RAPIDO: GESTION DE MESAS
     function selectTableCapPreset(cap, btn) {
       const inp = document.getElementById("tableCapInput");
       if (inp) inp.value = String(cap);
@@ -5372,7 +5740,10 @@
       const pillEl = document.getElementById("tableEditorModePill");
       const saveLbl = document.getElementById("btnSaveTableLabel");
       const cancelBtn = document.getElementById("btnCancelTableEdit");
-      if (titleEl) titleEl.innerText = "Nueva Mesa";
+      if (titleEl) {
+        titleEl.innerText = "Nueva Mesa";
+        titleEl.classList.remove("is-editing-title");
+      }
       if (pillEl) {
         pillEl.innerText = "Crear";
         pillEl.className = "editor-mode-pill blue";
@@ -5393,14 +5764,16 @@
     function editTable(tableId) {
       const t = (allTablesCache || []).find(x => x.id === tableId);
       if (!t) return;
-      ensureModuleExpanded("mod-2");
       editingTableId = t.id;
 
       const titleEl = document.getElementById("tableEditorTitle");
       const pillEl = document.getElementById("tableEditorModePill");
       const saveLbl = document.getElementById("btnSaveTableLabel");
       const cancelBtn = document.getElementById("btnCancelTableEdit");
-      if (titleEl) titleEl.innerText = "Editar Mesa";
+      if (titleEl) {
+        titleEl.innerText = "Editar Mesa";
+        titleEl.classList.add("is-editing-title");
+      }
       if (pillEl) {
         pillEl.innerText = "Editando";
         pillEl.className = "editor-mode-pill editing";
@@ -5414,15 +5787,23 @@
       document.getElementById("tableCapInput").value = String(cap);
       syncTableCapChips(cap);
       loadTables();
+
+      if (!isModuleExpanded("mod-2")) {
+        openQuickEditorModal("tableEditorPane");
+      }
       setTimeout(() => document.getElementById("tableNameInput")?.focus(), 80);
     }
 
     function openTableModal() {
-      ensureModuleExpanded("mod-2");
-      resetTableEditor(true);
+      resetTableEditor(false);
+      if (!isModuleExpanded("mod-2")) {
+        openQuickEditorModal("tableEditorPane");
+      }
+      setTimeout(() => document.getElementById("tableNameInput")?.focus(), 80);
     }
     function closeTableModal() {
       resetTableEditor(false);
+      closeQuickEditorModal();
     }
     async function saveTable() {
       const id = (document.getElementById("tableIdInput").value || "").trim();
@@ -5446,11 +5827,16 @@
         return;
       }
       const wasEdit = !!id;
+      const wasQuickModal = activeQuickModalPane === "tableEditorPane";
       editingTableId = null;
       resetTableEditor(false);
       await loadTables();
       loadStats();
-      showInlineFeedback("tableSaveFeedback", wasEdit ? "Mesa actualizada correctamente" : "Nueva mesa creada con su QR");
+      if (wasQuickModal) {
+        closeQuickEditorModal();
+      } else {
+        showInlineFeedback("tableSaveFeedback", wasEdit ? "Mesa actualizada correctamente" : "Nueva mesa creada con su QR");
+      }
     }
     async function deleteTable(tableId) {
       if (!confirm("¿Eliminar esta mesa y su código QR?")) return;
