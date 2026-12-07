@@ -737,15 +737,24 @@ def api_tables():
         return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada."}), 401
 
     data = request.get_json(silent=True) or {}
-    t_id = str(data.get("id") or f"{int(time.time())}{uuid.uuid4().hex[:2]}")
-    new_table = {
-        "id": t_id,
-        "name": data.get("name", f"Mesa {t_id}"),
-        "capacity": int(data.get("capacity", 4)),
-        "status": "libre",
-    }
+    t_id = str(data.get("id") or f"{int(time.time())}{uuid.uuid4().hex[:2]}").strip()
+    name_val = str(data.get("name") or f"Mesa {t_id}").strip()[:60]
+    cap_val = max(1, min(30, int(data.get("capacity") or 4)))
     with get_db(write=True) as conn:
-        sort_order = int(conn.execute("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM tables").fetchone()[0])
+        existing = conn.execute("SELECT * FROM tables WHERE id = ?", (t_id,)).fetchone()
+        if existing:
+            sort_order = int(existing["sort_order"] or 0)
+            status_val = str(existing["status"] or "libre")
+            conn.execute("UPDATE orders SET table_name = ? WHERE table_id = ? AND paid = 0", (name_val, t_id))
+        else:
+            sort_order = int(conn.execute("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM tables").fetchone()[0])
+            status_val = "libre"
+        new_table = {
+            "id": t_id,
+            "name": name_val,
+            "capacity": cap_val,
+            "status": status_val,
+        }
         conn.execute(
             "INSERT OR REPLACE INTO tables (id, name, capacity, status, sort_order) VALUES (?, ?, ?, ?, ?)",
             (new_table["id"], new_table["name"], new_table["capacity"], new_table["status"], sort_order),

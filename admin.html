@@ -2784,6 +2784,261 @@
       align-items: center;
       gap: 4px;
     }
+
+    /* ========================================================
+       PANEL LATERAL IZQUIERDO INTEGRADO (PLATILLOS & MESAS)
+       ======================================================== */
+    .inline-editor-pane {
+      display: none;
+      background: #FFFFFF;
+      border: 1px solid #E6E1D7;
+      border-radius: 13px;
+      box-shadow: 0 3px 12px rgba(20, 25, 32, 0.045);
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .inline-catalog-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .bento-box.mod-2.expanded-module .mod-2-body {
+      display: grid !important;
+      grid-template-columns: 315px minmax(0, 1fr);
+      gap: 16px;
+      overflow: hidden !important;
+      height: 100%;
+    }
+    .bento-box.mod-3.expanded-module .mod-3-body {
+      display: grid !important;
+      grid-template-columns: 355px minmax(0, 1fr);
+      gap: 16px;
+      overflow: hidden !important;
+      height: 100%;
+    }
+    .bento-box.mod-2.expanded-module .inline-editor-pane,
+    .bento-box.mod-3.expanded-module .inline-editor-pane {
+      display: flex !important;
+    }
+    .bento-box.mod-2.expanded-module .inline-catalog-pane,
+    .bento-box.mod-3.expanded-module .inline-catalog-pane {
+      height: 100%;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+    }
+
+    /* Grillas derechas ajustadas al espacio junto al editor lateral */
+    .bento-box.mod-3.expanded-module .dishes-grid-4col {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    .bento-box.mod-2.expanded-module .tables-grid-4col {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    @media (max-width: 1460px) {
+      .bento-box.mod-3.expanded-module .dishes-grid-4col {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .bento-box.mod-2.expanded-module .tables-grid-4col {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (max-width: 1120px) {
+      .bento-box.mod-3.expanded-module .dishes-grid-4col,
+      .bento-box.mod-2.expanded-module .tables-grid-4col {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+
+    .inline-editor-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .inline-editor-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .inline-editor-title-wrap h3 {
+      font-family: var(--font-heading);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+      white-space: nowrap;
+    }
+    .editor-mode-pill {
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid rgba(201, 83, 50, 0.22);
+    }
+    .editor-mode-pill.blue {
+      background: rgba(43, 122, 155, 0.11);
+      color: var(--accent-blue);
+      border-color: rgba(43, 122, 155, 0.25);
+    }
+    .editor-mode-pill.editing {
+      background: rgba(245, 158, 11, 0.14);
+      color: #B45309;
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+    .btn-editor-reset {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 3px 9px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .btn-editor-reset:hover {
+      color: var(--text-main);
+      border-color: #CBD5E1;
+      background: #EFECE6;
+    }
+
+    .inline-editor-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    .inline-editor-body .form-group label {
+      font-size: 0.67rem;
+    }
+    .inline-editor-body .form-group input,
+    .inline-editor-body .form-group select,
+    .inline-editor-body .form-group textarea {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+    .editor-two-col {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 8px;
+    }
+    .inline-editor-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .inline-editor-actions {
+      display: flex;
+      gap: 7px;
+    }
+    .inline-editor-actions .btn-save-main {
+      flex: 1;
+      justify-content: center;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .inline-save-feedback {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--green-status);
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 6px 10px;
+      border-radius: 7px;
+    }
+    .inline-save-feedback.active {
+      display: flex;
+    }
+    .cap-preset-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+    .btn-cap-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 3px 9px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-cap-chip:hover,
+    .btn-cap-chip.active {
+      background: rgba(43, 122, 155, 0.12);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    .editor-helper-note {
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .dish-card-compact.is-editing {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px rgba(201, 83, 50, 0.2) !important;
+      background: #FFFDFB;
+    }
+    .table-card.is-editing {
+      border-color: var(--accent-blue) !important;
+      box-shadow: 0 0 0 2px rgba(43, 122, 155, 0.22) !important;
+    }
+
+    [data-theme="dark"] .inline-editor-pane {
+      background: #172233;
+      border-color: #27374D;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .inline-editor-foot,
+    [data-theme="dark"] .editor-helper-note,
+    [data-theme="dark"] .btn-editor-reset,
+    [data-theme="dark"] .btn-cap-chip {
+      background: #131C2B;
+      border-color: #26354B;
+      color: #CBD5E1;
+    }
+    [data-theme="dark"] .dish-card-compact.is-editing,
+    [data-theme="dark"] .table-card.is-editing {
+      background: #1D2B40;
+    }
   </style>
 </head>
 <body>
@@ -2918,7 +3173,7 @@
       </div>
     </section>
 
-    <!-- MODULO 2: GESTION DE MESAS & CODIGOS QR (4 COLUMNAS CON BOTON CREAR MESA) -->
+    <!-- MODULO 2: GESTION DE MESAS & CODIGOS QR (PANEL LATERAL IZQUIERDO + GRILLA) -->
     <section class="bento-box mod-2" id="mod-2">
       <div class="bento-box-header">
         <div class="header-left">
@@ -2929,7 +3184,6 @@
           </h2>
         </div>
         <div class="header-actions">
-          <!-- BOTON DE CREAR MESA AQUÍ EN SU MODULO -->
           <button class="btn-module-cta blue" onclick="openTableModal()">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Crear Mesa
@@ -2941,14 +3195,64 @@
         </div>
       </div>
       <div class="mod-2-body">
-        <!-- CONTENEDOR 4 COLUMNAS DE MESAS -->
-        <div class="tables-grid-4col" id="tablesContainer">
-          <!-- Renderizado dinámico -->
+        <!-- BLOQUE LATERAL IZQUIERDO: CREAR / EDITAR MESA -->
+        <aside class="inline-editor-pane" id="tableEditorPane">
+          <div class="inline-editor-head">
+            <div class="inline-editor-title-wrap">
+              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--accent-blue);"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              <h3 id="tableEditorTitle">Nueva Mesa</h3>
+              <span class="editor-mode-pill blue" id="tableEditorModePill">Crear</span>
+            </div>
+            <button type="button" class="btn-editor-reset" onclick="resetTableEditor(true)" title="Limpiar formulario para crear una nueva mesa">
+              <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nueva
+            </button>
+          </div>
+          <div class="inline-editor-body">
+            <input type="hidden" id="tableIdInput">
+            <div class="form-group">
+              <label for="tableNameInput">Nombre o Número de Mesa</label>
+              <input type="text" id="tableNameInput" placeholder="Ej: Mesa 6, Barra 3, Terraza 1" onkeydown="if(event.key==='Enter'){event.preventDefault();saveTable();}">
+            </div>
+            <div class="form-group">
+              <label for="tableCapInput">Capacidad de Comensales</label>
+              <input type="number" id="tableCapInput" value="4" min="1" max="30" oninput="syncTableCapChips(this.value)">
+              <div class="cap-preset-row">
+                <button type="button" class="btn-cap-chip" onclick="selectTableCapPreset(2, this)">2 sillas</button>
+                <button type="button" class="btn-cap-chip active" onclick="selectTableCapPreset(4, this)">4 sillas</button>
+                <button type="button" class="btn-cap-chip" onclick="selectTableCapPreset(6, this)">6 sillas</button>
+                <button type="button" class="btn-cap-chip" onclick="selectTableCapPreset(8, this)">8 sillas</button>
+              </div>
+            </div>
+            <div class="editor-helper-note">
+              Al guardar la mesa, su <strong>código QR único</strong> queda vinculado automáticamente a la Carta Virtual para recibir pedidos directos en cocina. También puedes pulsar el icono de lápiz en cualquier tarjeta para editarla aquí mismo.
+            </div>
+          </div>
+          <div class="inline-editor-foot">
+            <div class="inline-save-feedback" id="tableSaveFeedback">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Mesa guardada correctamente</span>
+            </div>
+            <div class="inline-editor-actions">
+              <button type="button" class="btn-action" id="btnCancelTableEdit" style="display:none;" onclick="resetTableEditor(false)">Cancelar</button>
+              <button type="button" class="btn-action primary btn-save-main" id="btnSaveTableSubmit" style="background:var(--accent-blue); border-color:var(--accent-blue);" onclick="saveTable()">
+                <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="btnSaveTableLabel">Crear Mesa y QR</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- PANEL DERECHO: GRILLA DE MESAS -->
+        <div class="inline-catalog-pane">
+          <div class="tables-grid-4col" id="tablesContainer">
+            <!-- Renderizado dinámico -->
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- MODULO 3: CATALOGO DE PLATILLOS (4 COLUMNAS CON BOTON NUEVO PLATILLO) -->
+    <!-- MODULO 3: CATALOGO DE PLATILLOS (PANEL LATERAL IZQUIERDO + CATALOGO) -->
     <section class="bento-box mod-3" id="mod-3">
       <div class="bento-box-header">
         <div class="header-left">
@@ -2959,8 +3263,6 @@
           </h2>
         </div>
         <div class="header-actions">
-          <!-- BOTON DE CREAR NUEVO PLATILLO AQUÍ EN SU MODULO -->
-          <!-- FILTRO DE TIEMPO (ESTILO IMAGEN 5 - VISIBLE AL EXPANDIR) -->
           <div class="time-filter-segmented" id="mod3TimeFilter">
             <button class="btn-time-seg active" onclick="setTimeFilter('24h', this)">24h</button>
             <button class="btn-time-seg" onclick="setTimeFilter('1W', this)">1W</button>
@@ -2979,19 +3281,99 @@
         </div>
       </div>
       <div class="mod-3-body">
-        <!-- FILTRO DE CATEGORIAS -->
-        <div class="category-filter-bar">
-          <button class="btn-cat-pill active" onclick="filterDishes('all', this)">Todos los Platillos</button>
-          <button class="btn-cat-pill" onclick="filterDishes('combos', this)">Combos & Dúos</button>
-          <button class="btn-cat-pill" onclick="filterDishes('ceviches', this)">Ceviches al Paso</button>
-          <button class="btn-cat-pill" onclick="filterDishes('chicharrones', this)">Chicharrones</button>
-          <button class="btn-cat-pill" onclick="filterDishes('wok', this)">Wok & Arroces</button>
-          <button class="btn-cat-pill" onclick="filterDishes('fuentes', this)">Fuentes</button>
-          <button class="btn-cat-pill" onclick="filterDishes('bebidas', this)">Bebidas</button>
-        </div>
-        <!-- CONTENEDOR 4 COLUMNAS DE PLATILLOS -->
-        <div class="dishes-grid-4col" id="dishesGridContainer">
-          <!-- Renderizado dinámico en 4 columnas -->
+        <!-- BLOQUE LATERAL IZQUIERDO: CREAR / EDITAR PLATILLO -->
+        <aside class="inline-editor-pane" id="dishEditorPane">
+          <div class="inline-editor-head">
+            <div class="inline-editor-title-wrap">
+              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              <h3 id="dishModalTitle">Nuevo Platillo</h3>
+              <span class="editor-mode-pill" id="dishEditorModePill">Crear</span>
+            </div>
+            <button type="button" class="btn-editor-reset" onclick="resetDishEditor(true)" title="Limpiar formulario para agregar un nuevo platillo">
+              <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nuevo
+            </button>
+          </div>
+          <div class="inline-editor-body">
+            <input type="hidden" id="dishIdInput">
+            <div class="form-group">
+              <label for="dishNameInput">Nombre del Platillo</label>
+              <input type="text" id="dishNameInput" placeholder="Ej: Ceviche Carretillero Especial">
+            </div>
+            <div class="editor-two-col">
+              <div class="form-group">
+                <label for="dishCategoryInput">Categoría</label>
+                <select id="dishCategoryInput">
+                  <option value="combos">Combos & Dúos</option>
+                  <option value="ceviches">Ceviches al Paso</option>
+                  <option value="chicharrones">Chicharrones</option>
+                  <option value="wok">Wok & Arroces</option>
+                  <option value="fuentes">Fuentes</option>
+                  <option value="bebidas">Bebidas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dishPriceInput">Precio (S/)</label>
+                <input type="number" step="0.5" id="dishPriceInput" placeholder="35.00">
+              </div>
+            </div>
+            <div class="form-group">
+              <div class="dish-upload-header">
+                <label style="margin:0;">Fotografías (Máx. 5 • Auto-WebP)</label>
+                <span class="dish-photo-counter" id="dishPhotoCounter">0 / 5 fotos</span>
+              </div>
+              <input type="file" id="dishFileInput" accept="image/*" multiple style="display:none;" onchange="handleDishFilesSelect(this.files)">
+              <div class="dish-dropzone" id="dishDropzone" onclick="triggerDishFilePicker()"
+                   ondragover="event.preventDefault(); this.classList.add('dragover');"
+                   ondragleave="this.classList.remove('dragover');"
+                   ondrop="event.preventDefault(); this.classList.remove('dragover'); handleDishFilesSelect(event.dataTransfer.files);">
+                <div id="dishUploadStatusText" style="font-size:0.72rem; font-weight:700; color:var(--text-main);">
+                  Haz clic o arrastra hasta 5 fotografías aquí
+                </div>
+                <div style="font-size:0.62rem; color:var(--text-muted); margin-top:2px;">
+                  Compresión automática a WebP HD (máx. 960px)
+                </div>
+              </div>
+              <div class="dish-slots-grid" id="dishSlotsGrid"></div>
+            </div>
+            <div class="form-group">
+              <label for="dishDescInput">Descripción Corta de Ingredientes</label>
+              <textarea id="dishDescInput" rows="2" placeholder="Pescado del día en dados, leche de tigre cremosa..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="dishBadgeInput">Insignia Destacada</label>
+              <input type="text" id="dishBadgeInput" value="RECOMENDADO" placeholder="RECOMENDADO / CLÁSICO DEL PUERTO">
+            </div>
+          </div>
+          <div class="inline-editor-foot">
+            <div class="inline-save-feedback" id="dishSaveFeedback">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Platillo guardado en la carta</span>
+            </div>
+            <div class="inline-editor-actions">
+              <button type="button" class="btn-action" id="btnCancelDishEdit" style="display:none;" onclick="resetDishEditor(false)">Cancelar</button>
+              <button type="button" class="btn-action primary btn-save-main" id="btnSaveDishSubmit" onclick="saveDish()">
+                <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span id="btnSaveDishLabel">Guardar Platillo</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- PANEL DERECHO: FILTROS + GRILLA DE PLATILLOS -->
+        <div class="inline-catalog-pane">
+          <div class="category-filter-bar">
+            <button class="btn-cat-pill active" onclick="filterDishes('all', this)">Todos los Platillos</button>
+            <button class="btn-cat-pill" onclick="filterDishes('combos', this)">Combos & Dúos</button>
+            <button class="btn-cat-pill" onclick="filterDishes('ceviches', this)">Ceviches al Paso</button>
+            <button class="btn-cat-pill" onclick="filterDishes('chicharrones', this)">Chicharrones</button>
+            <button class="btn-cat-pill" onclick="filterDishes('wok', this)">Wok & Arroces</button>
+            <button class="btn-cat-pill" onclick="filterDishes('fuentes', this)">Fuentes</button>
+            <button class="btn-cat-pill" onclick="filterDishes('bebidas', this)">Bebidas</button>
+          </div>
+          <div class="dishes-grid-4col" id="dishesGridContainer">
+            <!-- Renderizado dinámico -->
+          </div>
         </div>
       </div>
     </section>
@@ -3005,94 +3387,6 @@
       <span>Espadazo Marino • Plataforma Operativa v2.5</span>
     </div>
   </footer>
-
-
-  <!-- MODAL: CREAR / EDITAR PLATILLO -->
-  <div class="modal-backdrop" id="dishModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="dishModalTitle">Nuevo Platillo de la Carta</h3>
-        <button class="modal-close" onclick="closeDishModal()">&times;</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="dishIdInput">
-        <div class="form-group">
-          <label>Nombre del Platillo</label>
-          <input type="text" id="dishNameInput" placeholder="Ej: Ceviche Carretillero Especial">
-        </div>
-        <div class="form-group">
-          <label>Categoría</label>
-          <select id="dishCategoryInput">
-            <option value="combos">Combos & Dúos</option>
-            <option value="ceviches">Ceviches al Paso</option>
-            <option value="chicharrones">Chicharrones Crocantes</option>
-            <option value="wok">Wok & Arroces</option>
-            <option value="fuentes">Fuentes para Compartir</option>
-            <option value="bebidas">Bebidas Caseras</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Precio (S/)</label>
-          <input type="number" step="0.5" id="dishPriceInput" placeholder="35.00">
-        </div>
-        <div class="form-group">
-          <div class="dish-upload-header">
-            <label style="margin:0;">Fotografías del Platillo (Solo 5 máx. • Auto-WebP)</label>
-            <span class="dish-photo-counter" id="dishPhotoCounter">0 / 5 fotos</span>
-          </div>
-          <input type="file" id="dishFileInput" accept="image/*" multiple style="display:none;" onchange="handleDishFilesSelect(this.files)">
-          <div class="dish-dropzone" id="dishDropzone" onclick="triggerDishFilePicker()"
-               ondragover="event.preventDefault(); this.classList.add('dragover');"
-               ondragleave="this.classList.remove('dragover');"
-               ondrop="event.preventDefault(); this.classList.remove('dragover'); handleDishFilesSelect(event.dataTransfer.files);">
-            <div id="dishUploadStatusText" style="font-size:0.74rem; font-weight:700; color:var(--text-main);">
-              Haz clic o arrastra hasta 5 fotografías aquí
-            </div>
-            <div style="font-size:0.64rem; color:var(--text-muted); margin-top:2px;">
-              Se optimizan y comprimen automáticamente al subir (WebP HD máx. 960px)
-            </div>
-          </div>
-          <div class="dish-slots-grid" id="dishSlotsGrid"></div>
-        </div>
-        <div class="form-group">
-          <label>Descripción Corta de Ingredientes</label>
-          <textarea id="dishDescInput" rows="2" placeholder="Pescado del día en dados, leche de tigre cremosa..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>Insignia Destacada</label>
-          <input type="text" id="dishBadgeInput" placeholder="RECOMENDADO / CLÁSICO DEL PUERTO">
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-action" onclick="closeDishModal()">Cancelar</button>
-        <button class="btn-action primary" onclick="saveDish()">Guardar Platillo</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CREAR MESA -->
-  <div class="modal-backdrop" id="tableModal">
-    <div class="modal-card" style="max-width: 420px;">
-      <div class="modal-head">
-        <h3>Dar de Alta Nueva Mesa</h3>
-        <button class="modal-close" onclick="closeTableModal()">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label>Nombre o Número de Mesa</label>
-          <input type="text" id="tableNameInput" placeholder="Ej: Mesa 10, Barra 3, Terraza 1">
-        </div>
-        <div class="form-group">
-          <label>Capacidad de Comensales</label>
-          <input type="number" id="tableCapInput" value="4" min="1" max="20">
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-action" onclick="closeTableModal()">Cancelar</button>
-        <button class="btn-action primary" onclick="saveTable()">Crear Mesa & QR</button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL: AJUSTES & CONEXION A INTERNET -->
   <div class="modal-backdrop" id="settingsModal">
@@ -4612,10 +4906,10 @@
           }
 
           return `
-            <div class="table-card ${isOccupied ? 'is-occupied' : 'is-free'}">
+            <div class="table-card ${isOccupied ? 'is-occupied' : 'is-free'} ${editingTableId === t.id ? 'is-editing' : ''}">
               <!-- MESA A LA IZQUIERDA Y SILLAS/PERSONAS A LA DERECHA -->
               <div class="table-row-top">
-                <span class="table-name-txt" title="${t.name}">${t.name}</span>
+                <span class="table-name-txt" title="${escHtml(t.name)}">${escHtml(t.name)}</span>
                 <span class="table-cap-txt">${t.capacity || 4} sillas</span>
               </div>
               
@@ -4639,7 +4933,7 @@
                   <ul class="exp-items-list">
                     ${items.map(it => `
                       <li style="display:flex; justify-content:space-between;">
-                        <span style="overflow:hidden; text-overflow:ellipsis;">• ${it.qty}x ${it.name}</span>
+                        <span style="overflow:hidden; text-overflow:ellipsis;">• ${it.qty}x ${escHtml(it.name)}</span>
                         <span style="color:var(--text-muted); margin-left:4px;">S/${it.subtotal.toFixed(0)}</span>
                       </li>
                     `).join('')}
@@ -4655,11 +4949,11 @@
 
               <!-- ACCIONES DE MESA -->
               <div class="table-actions">
-                <button class="btn-table-qr" onclick="viewTableQr('${t.id}', '${t.name}')" title="Ver e Imprimir Código QR">
+                <button class="btn-table-qr" onclick="viewTableQr('${t.id}', '${escHtml(t.name)}')" title="Ver e Imprimir Código QR">
                   <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
                   QR
                 </button>
-                <a href="/?mesa=${encodeURIComponent(t.id)}" target="_blank" class="btn-table-qr" style="text-decoration:none;" title="Abrir vista de la carta vinculada a ${t.name}">
+                <a href="/?mesa=${encodeURIComponent(t.id)}" target="_blank" class="btn-table-qr" style="text-decoration:none;" title="Abrir vista de la carta vinculada a ${escHtml(t.name)}">
                   Carta
                 </a>
                 ${isOccupied ? `
@@ -4668,6 +4962,9 @@
                     Cobrar
                   </button>
                 ` : ''}
+                <button class="btn-edit-pencil" onclick="editTable('${t.id}')" title="Editar nombre o sillas de la mesa">
+                  <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                </button>
                 <button class="btn-table-del" onclick="deleteTable('${t.id}')" title="Eliminar mesa">
                   <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                 </button>
@@ -4723,7 +5020,7 @@
         }
 
         return `
-          <div class="dish-card-compact">
+          <div class="dish-card-compact ${editingDishId === d.id ? 'is-editing' : ''}">
             <div class="dish-card-top">
               <div class="dish-thumb-wrap-admin">
                 <img src="/${(d.images && d.images[0]) || d.img || 'assets/duo_espadazo.webp'}" alt="${d.name}" class="dish-thumb" onerror="this.src='/assets/logo.svg'">
@@ -4911,11 +5208,76 @@
       }
     }
 
+    // PANEL LATERAL IZQUIERDO INTEGRADO: PLATILLOS & MESAS (SIN POPUP MODAL)
+    let editingDishId = null;
+    let editingTableId = null;
+    const _inlineFeedbackTimers = {};
+
+    function ensureModuleExpanded(modId) {
+      const box = document.getElementById(modId);
+      if (box && !box.classList.contains("expanded-module")) {
+        toggleExpandModule(modId);
+      }
+    }
+
+    function showInlineFeedback(elId, text) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const span = el.querySelector("span");
+      if (span && text) span.textContent = text;
+      el.classList.add("active");
+      clearTimeout(_inlineFeedbackTimers[elId]);
+      _inlineFeedbackTimers[elId] = setTimeout(() => {
+        el.classList.remove("active");
+      }, 2600);
+    }
+
+    function resetDishEditor(shouldFocus) {
+      editingDishId = null;
+      const titleEl = document.getElementById("dishModalTitle");
+      const pillEl = document.getElementById("dishEditorModePill");
+      const saveLbl = document.getElementById("btnSaveDishLabel");
+      const cancelBtn = document.getElementById("btnCancelDishEdit");
+      if (titleEl) titleEl.innerText = "Nuevo Platillo";
+      if (pillEl) {
+        pillEl.innerText = "Crear";
+        pillEl.className = "editor-mode-pill";
+      }
+      if (saveLbl) saveLbl.innerText = "Guardar Platillo";
+      if (cancelBtn) cancelBtn.style.display = "none";
+
+      document.getElementById("dishIdInput").value = "";
+      document.getElementById("dishNameInput").value = "";
+      document.getElementById("dishPriceInput").value = "";
+      document.getElementById("dishDescInput").value = "";
+      document.getElementById("dishBadgeInput").value = "RECOMENDADO";
+      currentDishPhotos = [];
+      renderDishPhotoSlots();
+      if (allDishesCache && allDishesCache.length > 0) renderDishesGrid();
+      if (shouldFocus) {
+        setTimeout(() => document.getElementById("dishNameInput")?.focus(), 80);
+      }
+    }
+
     async function editDish(dishId) {
       const d = allDishesCache.find(x => x.id === dishId);
       if (!d) return;
 
-      document.getElementById("dishModalTitle").innerText = "Editar Platillo";
+      ensureModuleExpanded("mod-3");
+      editingDishId = d.id;
+
+      const titleEl = document.getElementById("dishModalTitle");
+      const pillEl = document.getElementById("dishEditorModePill");
+      const saveLbl = document.getElementById("btnSaveDishLabel");
+      const cancelBtn = document.getElementById("btnCancelDishEdit");
+      if (titleEl) titleEl.innerText = "Editar Platillo";
+      if (pillEl) {
+        pillEl.innerText = "Editando";
+        pillEl.className = "editor-mode-pill editing";
+      }
+      if (saveLbl) saveLbl.innerText = "Actualizar Platillo";
+      if (cancelBtn) cancelBtn.style.display = "inline-flex";
+
       document.getElementById("dishIdInput").value = d.id;
       document.getElementById("dishNameInput").value = d.name;
       document.getElementById("dishCategoryInput").value = d.category === 'duos' ? 'combos' : (d.category || 'ceviches');
@@ -4926,24 +5288,17 @@
       const existingImgs = Array.isArray(d.images) && d.images.length > 0 ? d.images : (d.img ? [d.img] : []);
       currentDishPhotos = existingImgs.slice(0, MAX_DISH_PHOTOS).map(p => ({ path: p, kb: null }));
       renderDishPhotoSlots();
-
-      document.getElementById("dishModal").classList.add("active");
+      renderDishesGrid();
+      setTimeout(() => document.getElementById("dishNameInput")?.focus(), 80);
     }
 
     function openDishModal() {
-      document.getElementById("dishModalTitle").innerText = "Nuevo Platillo de la Carta";
-      document.getElementById("dishIdInput").value = "";
-      document.getElementById("dishNameInput").value = "";
-      document.getElementById("dishPriceInput").value = "";
-      document.getElementById("dishDescInput").value = "";
-      document.getElementById("dishBadgeInput").value = "RECOMENDADO";
-      currentDishPhotos = [];
-      renderDishPhotoSlots();
-      document.getElementById("dishModal").classList.add("active");
+      ensureModuleExpanded("mod-3");
+      resetDishEditor(true);
     }
 
     function closeDishModal() {
-      document.getElementById("dishModal").classList.remove("active");
+      resetDishEditor(false);
     }
 
     async function saveDish() {
@@ -4960,6 +5315,7 @@
 
       if (!name || price <= 0) {
         alert("Por favor ingresa un nombre válido y precio mayor a 0.");
+        document.getElementById("dishNameInput")?.focus();
         return;
       }
       if (currentDishPhotos.length === 0) {
@@ -4967,6 +5323,7 @@
         return;
       }
 
+      const prevDish = id ? (allDishesCache || []).find(x => x.id === id) : null;
       const imgsPayload = currentDishPhotos.slice(0, MAX_DISH_PHOTOS).map(x => x.path);
       const res = await fetch('/api/dishes', {
         method: 'POST',
@@ -4980,7 +5337,7 @@
           images: imgsPayload,
           desc,
           badge,
-          published: true
+          published: prevDish ? !!prevDish.published : true
         })
       });
       const data = await res.json();
@@ -4989,35 +5346,115 @@
         return;
       }
 
-      closeDishModal();
-      loadDishes();
+      const wasEdit = !!id;
+      resetDishEditor(false);
+      await loadDishes();
+      showInlineFeedback("dishSaveFeedback", wasEdit ? "Cambios del platillo guardados" : "Nuevo platillo agregado a la carta");
     }
 
-    // GESTION DE MESAS MODAL
-    function openTableModal() {
+    // PANEL LATERAL IZQUIERDO: GESTION DE MESAS
+    function selectTableCapPreset(cap, btn) {
+      const inp = document.getElementById("tableCapInput");
+      if (inp) inp.value = String(cap);
+      document.querySelectorAll(".btn-cap-chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function syncTableCapChips(capVal) {
+      document.querySelectorAll(".btn-cap-chip").forEach(b => {
+        b.classList.toggle("active", b.textContent.trim().startsWith(String(capVal) + " "));
+      });
+    }
+
+    function resetTableEditor(shouldFocus) {
+      editingTableId = null;
+      const titleEl = document.getElementById("tableEditorTitle");
+      const pillEl = document.getElementById("tableEditorModePill");
+      const saveLbl = document.getElementById("btnSaveTableLabel");
+      const cancelBtn = document.getElementById("btnCancelTableEdit");
+      if (titleEl) titleEl.innerText = "Nueva Mesa";
+      if (pillEl) {
+        pillEl.innerText = "Crear";
+        pillEl.className = "editor-mode-pill blue";
+      }
+      if (saveLbl) saveLbl.innerText = "Crear Mesa y QR";
+      if (cancelBtn) cancelBtn.style.display = "none";
+
+      document.getElementById("tableIdInput").value = "";
       document.getElementById("tableNameInput").value = "";
       document.getElementById("tableCapInput").value = "4";
-      document.getElementById("tableModal").classList.add("active");
+      syncTableCapChips(4);
+      if (allTablesCache && allTablesCache.length > 0) loadTables();
+      if (shouldFocus) {
+        setTimeout(() => document.getElementById("tableNameInput")?.focus(), 80);
+      }
+    }
+
+    function editTable(tableId) {
+      const t = (allTablesCache || []).find(x => x.id === tableId);
+      if (!t) return;
+      ensureModuleExpanded("mod-2");
+      editingTableId = t.id;
+
+      const titleEl = document.getElementById("tableEditorTitle");
+      const pillEl = document.getElementById("tableEditorModePill");
+      const saveLbl = document.getElementById("btnSaveTableLabel");
+      const cancelBtn = document.getElementById("btnCancelTableEdit");
+      if (titleEl) titleEl.innerText = "Editar Mesa";
+      if (pillEl) {
+        pillEl.innerText = "Editando";
+        pillEl.className = "editor-mode-pill editing";
+      }
+      if (saveLbl) saveLbl.innerText = "Actualizar Mesa";
+      if (cancelBtn) cancelBtn.style.display = "inline-flex";
+
+      document.getElementById("tableIdInput").value = t.id;
+      document.getElementById("tableNameInput").value = t.name || "";
+      const cap = t.capacity || 4;
+      document.getElementById("tableCapInput").value = String(cap);
+      syncTableCapChips(cap);
+      loadTables();
+      setTimeout(() => document.getElementById("tableNameInput")?.focus(), 80);
+    }
+
+    function openTableModal() {
+      ensureModuleExpanded("mod-2");
+      resetTableEditor(true);
     }
     function closeTableModal() {
-      document.getElementById("tableModal").classList.remove("active");
+      resetTableEditor(false);
     }
     async function saveTable() {
+      const id = (document.getElementById("tableIdInput").value || "").trim();
       const name = document.getElementById("tableNameInput").value.trim();
-      const capacity = parseInt(document.getElementById("tableCapInput").value) || 4;
-      if (!name) return;
+      const capacity = parseInt(document.getElementById("tableCapInput").value, 10) || 4;
+      if (!name) {
+        alert("Ingresa el nombre o número de la mesa.");
+        document.getElementById("tableNameInput")?.focus();
+        return;
+      }
 
-      await fetch('/api/tables', {
+      const payload = { name, capacity };
+      if (id) payload.id = id;
+      const res = await fetch('/api/tables', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, capacity })
+        body: JSON.stringify(payload)
       });
-      closeTableModal();
-      loadTables();
+      if (!res.ok) {
+        alert("No se pudo guardar la mesa.");
+        return;
+      }
+      const wasEdit = !!id;
+      editingTableId = null;
+      resetTableEditor(false);
+      await loadTables();
       loadStats();
+      showInlineFeedback("tableSaveFeedback", wasEdit ? "Mesa actualizada correctamente" : "Nueva mesa creada con su QR");
     }
     async function deleteTable(tableId) {
       if (!confirm("¿Eliminar esta mesa y su código QR?")) return;
+      if (editingTableId === tableId) editingTableId = null;
       await fetch(`/api/tables/${tableId}`, { method: 'DELETE' });
       loadTables();
       loadStats();
@@ -5461,6 +5898,7 @@
 
     // INICIALIZACION PROTEGIDA POR PIN
     initTheme();
+    renderDishPhotoSlots();
 
     function startDashboardAfterAuth() {
       loadStats();
