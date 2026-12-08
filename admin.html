@@ -1247,6 +1247,108 @@
       width: 100%;
       margin: 0 auto;
       gap: 14px;
+      padding-bottom: 96px;
+    }
+    .bento-box.mod-5.expanded-module.has-reports-and-box .mod4-tabs-bar {
+      display: none !important;
+    }
+    .mod5-floating-dock {
+      display: none;
+    }
+    .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10005;
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(20, 25, 32, 0.12);
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.08);
+      max-width: calc(100vw - 48px);
+      overflow-x: auto;
+    }
+    [data-theme="dark"] .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed {
+      background: rgba(20, 28, 43, 0.92);
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .dock-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      background: rgba(16, 185, 129, 0.11);
+      color: #047857;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .dock-status-pill.has-open {
+      background: rgba(245, 158, 11, 0.13);
+      color: #B45309;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    [data-theme="dark"] .dock-status-pill {
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.16);
+    }
+    [data-theme="dark"] .dock-status-pill.has-open {
+      color: #FBBF24;
+      background: rgba(245, 158, 11, 0.18);
+    }
+    .dock-sep {
+      width: 1px;
+      height: 28px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 13px 7px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s, border-color 0.16s;
+    }
+    .dock-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      border-color: var(--border-focus);
+    }
+    [data-theme="dark"] .dock-btn {
+      background: #1B273B;
+      border-color: #2D3E57;
+    }
+    .dock-btn-txt {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+    .dock-btn-txt strong {
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .dock-btn-txt span {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--text-muted);
     }
     .bento-box.mod-5.expanded-module .mod5-kpi-val {
       font-size: 1.4rem;
@@ -5279,6 +5381,51 @@
           </div>
         </div>
       </div>
+
+      <!-- DOCK FLOTANTE INFERIOR DE GESTION DE CAJA (SOLO EN MODO EXPANDIDO) -->
+      <div class="mod5-floating-dock" id="mod5FloatingDock">
+        <span class="dock-status-pill" id="mod5DockStatus">
+          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Caja lista</span>
+        </span>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button type="button" class="dock-btn" onclick="exportBoxPackage()" title="Descargar respaldo completo (.caja)">
+          <span class="box-icon-pill blue" style="width:32px; height:32px; border-radius:9px;">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </span>
+          <span class="dock-btn-txt">
+            <strong>Exportar Caja</strong>
+            <span>Respaldo .caja</span>
+          </span>
+        </button>
+        <button type="button" class="dock-btn" onclick="triggerQuickImportBox()" title="Seleccionar archivo .caja o .zip para restaurar">
+          <span class="box-icon-pill green" style="width:32px; height:32px; border-radius:9px;">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span class="dock-btn-txt">
+            <strong>Importar Caja</strong>
+            <span>Restaurar .caja</span>
+          </span>
+        </button>
+        <button type="button" class="dock-btn" onclick="startNewBox('new_shift')" title="Archivar ventas y limpiar mesas conservando tu catálogo">
+          <span class="box-icon-pill amber" style="width:32px; height:32px; border-radius:9px;">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </span>
+          <span class="dock-btn-txt">
+            <strong>Nuevo Turno</strong>
+            <span>Cierre diario</span>
+          </span>
+        </button>
+        <button type="button" class="dock-btn" onclick="startNewBox('clean_start')" title="Reiniciar caja y órdenes desde cero">
+          <span class="box-icon-pill red" style="width:32px; height:32px; border-radius:9px;">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </span>
+          <span class="dock-btn-txt">
+            <strong>Caja en Blanco</strong>
+            <span>Reiniciar</span>
+          </span>
+        </button>
+      </div>
     </section>
 
   </main>
@@ -5529,6 +5676,9 @@
       showEl('tabMod4Staff', canMod4Staff);
       showEl('tabMod5Reports', canMod5Reports);
       showEl('tabMod5Box', canMod5Box);
+      if (m5) m5.classList.toggle('has-reports-and-box', canMod5Reports && canMod5Box);
+      const dockEl = document.getElementById('mod5FloatingDock');
+      if (dockEl) dockEl.classList.toggle('is-allowed', canMod5Box);
 
       // Ocultar boton Crear Mesa si solo tiene Cobrar y no gestion de mesas
       const createTableCta = document.querySelector('#mod-2 .btn-module-cta');
@@ -5987,7 +6137,11 @@
         if (btnText) btnText.innerText = "Contraer";
         const h = document.getElementById('mod1ColHint');
         if (h) h.innerText = (modId === 'mod-1') ? '5 columnas de comandas' : '2 columnas de comandas';
-        if (modId === 'mod-5' && typeof loadReceipts === 'function') { loadReceipts(); renderMod5Analytics(); }
+        if (modId === 'mod-5') {
+          if (hasPerm('reports') && typeof switchMod5Tab === 'function') switchMod5Tab('reports');
+          if (typeof loadReceipts === 'function') loadReceipts();
+          if (typeof renderMod5Analytics === 'function') renderMod5Analytics();
+        }
       }
     }
 
@@ -7759,6 +7913,10 @@
       if (input.files && input.files.length > 0) {
         lbl.innerHTML = `${ICO.file} ${escHtml(input.files[0].name)}`;
         lbl.parentElement.classList.add("has-file");
+        if (input.dataset.autoImport === "1") {
+          input.dataset.autoImport = "";
+          importBoxPackage();
+        }
       } else {
         lbl.textContent = "Seleccionar archivo .caja o .zip...";
         lbl.parentElement.classList.remove("has-file");
@@ -8051,7 +8209,7 @@
         }
       }
 
-      // 7. ALERTA DE CIERRE DE TURNO (GESTION DE CAJA)
+      // 7. ALERTA DE CIERRE DE TURNO (GESTION DE CAJA + DOCK FLOTANTE)
       const shiftAlert = document.getElementById('mod5ShiftAlert');
       if (shiftAlert) {
         if (openOrders.length > 0) {
@@ -8062,6 +8220,24 @@
           shiftAlert.innerHTML = `${ICO.check} <span>Todo cobrado — caja lista para respaldo o cierre de turno.</span>`;
         }
       }
+      const dockSt = document.getElementById('mod5DockStatus');
+      if (dockSt) {
+        if (openOrders.length > 0) {
+          dockSt.classList.add('has-open');
+          dockSt.innerHTML = `${ICO.alert} <span>${openOrders.length} sin cobrar</span>`;
+        } else {
+          dockSt.classList.remove('has-open');
+          dockSt.innerHTML = `${ICO.check} <span>Caja lista</span>`;
+        }
+      }
+    }
+
+    function triggerQuickImportBox() {
+      const inp = document.getElementById('boxImportFileInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.dataset.autoImport = '1';
+      inp.click();
     }
 
     function switchMod5Tab(tab) {
