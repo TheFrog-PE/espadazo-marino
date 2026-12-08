@@ -5790,6 +5790,7 @@
       flex-shrink: 0;
     }
 
+    .lbl-mob { display: none; }
     /* BARRA INFERIOR BENTO + MENU DESPLEGABLE CON DESENFOQUE (SOLO MOVIL) */
     .mobile-bento-nav,
     .mobile-menu-trigger,
@@ -5857,9 +5858,10 @@
         border-color: var(--primary);
         color: #FFFFFF;
       }
+      .mobile-menu-trigger .mob-ico-bars { display: inline-flex; }
       .mobile-menu-trigger .mob-ico-close { display: none; }
-      .mobile-menu-trigger.is-open .mob-ico-bars { display: none; }
-      .mobile-menu-trigger.is-open .mob-ico-close { display: inline-flex; }
+      .mobile-menu-trigger.is-open .mob-ico-bars { display: none !important; }
+      .mobile-menu-trigger.is-open .mob-ico-close { display: inline-flex !important; }
 
       .mobile-nav-backdrop {
         display: block;
@@ -5880,13 +5882,15 @@
       .mobile-nav-drawer {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 9px;
         position: fixed;
-        top: 52px;
-        left: 10px;
-        right: 10px;
+        top: 66px;
+        left: 12px;
+        right: 12px;
+        max-height: calc(100vh - 86px);
+        overflow-y: auto;
         z-index: 10030;
-        padding: 12px;
+        padding: 13px;
         border-radius: 18px;
         background: rgba(255, 255, 255, 0.96);
         border: 1px solid var(--border);
@@ -5895,6 +5899,76 @@
         opacity: 0;
         pointer-events: none;
         transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+      }
+      .mob-settings-inline {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 13px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+      }
+      .mob-settings-inline.open {
+        display: flex;
+      }
+      .mob-set-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .mob-set-row label {
+        font-size: 0.63rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+      .mob-set-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .mob-set-input-wrap input {
+        flex: 1;
+        min-width: 0;
+        height: 32px;
+        padding: 0 9px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 600;
+      }
+      .mob-set-save-btn {
+        flex-shrink: 0;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: none;
+        background: #059669;
+        color: #FFFFFF;
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .mob-set-save-btn:active { transform: scale(0.96); }
+      .mob-set-adv-link {
+        border: none;
+        background: transparent;
+        color: var(--accent-blue);
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 4px 0 0;
+        cursor: pointer;
       }
       [data-theme="dark"] .mobile-nav-drawer {
         background: rgba(17, 25, 42, 0.96);
@@ -6131,15 +6205,72 @@
         flex-shrink: 0 !important;
         white-space: nowrap !important;
       }
+      .lbl-pc { display: none !important; }
+      .lbl-mob { display: inline !important; }
       .dishes-grid,
       .bento-box.mod-3.expanded-module .dishes-grid {
         display: grid !important;
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
       }
+      .dish-price-text {
+        white-space: nowrap !important;
+        font-size: 0.78rem !important;
+      }
+      .dish-toggle-btn {
+        width: 24px !important;
+        height: 24px !important;
+        min-width: 24px !important;
+        padding: 0 !important;
+        border-radius: 999px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 0.7rem !important;
+        font-weight: 900 !important;
+      }
       .customers-cards-grid,
-      .staff-cards-grid {
-        grid-template-columns: 1fr !important;
+      .staff-cards-grid,
+      .staff-list-wrap {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .cust-card {
+        padding: 9px !important;
+        gap: 6px !important;
+      }
+      .cust-card-top {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+      .cust-avatar {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 0.64rem !important;
+      }
+      .cust-name {
+        font-size: 0.72rem !important;
+        line-height: 1.2 !important;
+      }
+      .cust-doc-chip {
+        font-size: 0.6rem !important;
+      }
+      .cust-spent-pill {
+        width: 100%;
+        text-align: left !important;
+        font-size: 0.72rem !important;
+        padding: 2px 6px !important;
+      }
+      .cust-card-meta {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 5px !important;
+        font-size: 0.62rem !important;
+      }
+      .cust-card-actions {
+        width: 100%;
+        justify-content: flex-end !important;
       }
 
       /* MODULOS EXPANDIDOS EN MOVIL */
@@ -6373,7 +6504,7 @@
         </div>
       </div>
       <button type="button" class="mobile-menu-trigger" id="btnMobileMenuToggle" onclick="toggleMobileNavDrawer()" aria-label="Abrir menú" aria-expanded="false">
-        <span class="mob-ico-bars" style="display:inline-flex;">
+        <span class="mob-ico-bars">
           <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </span>
         <span class="mob-ico-close">
@@ -6396,10 +6527,46 @@
         <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
         <span id="mobDrawerCloudLbl">Nube Supabase</span>
       </button>
-      <button type="button" class="mob-drawer-btn" id="mobDrawerSettingsBtn" onclick="closeMobileNavDrawer(); openSettingsModal();">
+      <button type="button" class="mob-drawer-btn" id="mobDrawerSettingsBtn" onclick="toggleMobileSettingsInline()">
         <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span>Ajustes &amp; Red</span>
       </button>
+    </div>
+
+    <!-- ACORDEON INLINE DE AJUSTES RAPIDOS (GUARDADO INDIVIDUAL POR CAMPO) -->
+    <div class="mob-settings-inline" id="mobDrawerSettingsPanel">
+      <div class="mob-set-row">
+        <label for="mobSetPhone">WhatsApp del Local</label>
+        <div class="mob-set-input-wrap">
+          <input type="tel" id="mobSetPhone" placeholder="51987654321">
+          <button type="button" class="mob-set-save-btn" onclick="saveMobileSettingField('phone', 'mobSetPhone', 'WhatsApp actualizado')">Guardar</button>
+        </div>
+      </div>
+      <div class="mob-set-row">
+        <label for="mobSetPublicUrl">URL Pública / Carta</label>
+        <div class="mob-set-input-wrap">
+          <input type="url" id="mobSetPublicUrl" placeholder="https://espadazo-marino.vercel.app">
+          <button type="button" class="mob-set-save-btn" onclick="saveMobileSettingField('public_url', 'mobSetPublicUrl', 'URL pública guardada')">Guardar</button>
+        </div>
+      </div>
+      <div class="mob-set-row">
+        <label for="mobSetBroadcast">Aviso / Banner en Carta</label>
+        <div class="mob-set-input-wrap">
+          <input type="text" id="mobSetBroadcast" placeholder="Ej: Hoy 2x1 en Chilcanos">
+          <button type="button" class="mob-set-save-btn" onclick="saveMobileSettingField('broadcast_msg', 'mobSetBroadcast', 'Aviso actualizado')">Guardar</button>
+        </div>
+      </div>
+      <div class="mob-set-row">
+        <label for="mobSetPin">Cambiar PIN Administrador</label>
+        <div class="mob-set-input-wrap">
+          <input type="password" inputmode="numeric" id="mobSetPin" placeholder="Nuevo PIN (4-8 dígitos)">
+          <button type="button" class="mob-set-save-btn" onclick="saveMobileSettingField('admin_pin', 'mobSetPin', 'PIN actualizado')">Guardar</button>
+        </div>
+      </div>
+      <button type="button" class="mob-set-adv-link" onclick="closeMobileNavDrawer(); openSettingsModal();">Abrir configuración avanzada completa →</button>
+    </div>
+
+    <div class="mob-drawer-grid">
       <a href="/" target="_blank" class="mob-drawer-btn is-full" onclick="closeMobileNavDrawer()">
         <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         <span>Abrir Carta Virtual</span>
@@ -8073,12 +8240,60 @@
         btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       }
     }
+    async function toggleMobileSettingsInline() {
+      const panel = document.getElementById('mobDrawerSettingsPanel');
+      if (!panel) return;
+      const opening = !panel.classList.contains('open');
+      panel.classList.toggle('open', opening);
+      if (opening) {
+        try {
+          const res = await fetch('/api/settings', { cache: 'no-store' });
+          if (res.ok) {
+            const s = await res.json();
+            const p = document.getElementById('mobSetPhone');
+            const u = document.getElementById('mobSetPublicUrl');
+            const b = document.getElementById('mobSetBroadcast');
+            if (p) p.value = s.phone || '';
+            if (u) u.value = s.public_url || '';
+            if (b) b.value = s.broadcast_msg || '';
+          }
+        } catch (e) {}
+      }
+    }
+    async function saveMobileSettingField(key, inputId, okMsg) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const val = (inp.value || '').trim();
+      if (key === 'admin_pin' && (val.length < 4 || val.length > 8)) {
+        showAppToast('El PIN debe tener entre 4 y 8 dígitos', 'warn');
+        return;
+      }
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ [key]: val })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          if (key === 'admin_pin') inp.value = '';
+          showAppToast(okMsg || 'Ajuste guardado', 'ok');
+          loadStats();
+        } else {
+          showAppToast(data.error || 'No se pudo guardar', 'err');
+        }
+      } catch (e) {
+        showAppToast('Error al guardar ajuste', 'err');
+      }
+    }
     function closeMobileNavDrawer() {
       const drawer = document.getElementById('mobileNavDrawer');
       const backdrop = document.getElementById('mobileNavBackdrop');
       const btn = document.getElementById('btnMobileMenuToggle');
+      const panel = document.getElementById('mobDrawerSettingsPanel');
       if (drawer) drawer.classList.remove('open');
       if (backdrop) backdrop.classList.remove('open');
+      if (panel) panel.classList.remove('open');
       if (btn) {
         btn.classList.remove('is-open');
         btn.setAttribute('aria-expanded', 'false');
@@ -9532,8 +9747,9 @@
             <div class="dish-card-bottom">
               <span class="dish-price-text">S/ ${(d.price || 0).toFixed(2)}</span>
               <div class="dish-card-actions">
-                <button class="dish-toggle-btn ${d.published ? '' : 'paused'}" onclick="togglePublishDish('${d.id}', ${d.published})">
-                  ${d.published ? 'Publicado' : 'Pausado'}
+                <button class="dish-toggle-btn ${d.published ? '' : 'paused'}" onclick="togglePublishDish('${d.id}', ${d.published})" title="${d.published ? 'Publicado (clic para pausar)' : 'Pausado (clic para publicar)'}">
+                  <span class="lbl-pc">${d.published ? 'Publicado' : 'Pausado'}</span>
+                  <span class="lbl-mob">${d.published ? 'P' : '‖'}</span>
                 </button>
                 <button class="btn-edit-pencil" onclick="editDish('${d.id}')" title="Editar platillo">
                   <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
@@ -11090,13 +11306,13 @@
                 <div class="cust-name" title="${escHtml(c.name)}">${escHtml(c.name)}</div>
                 <div class="cust-doc-chip">${escHtml(c.doc_type)} • ${escHtml(c.doc)}</div>
               </div>
-              <span class="cust-spent-pill">S/ ${Number(c.total_spent || 0).toFixed(2)}</span>
+              <span class="cust-spent-pill">${fmtMoney(c.total_spent || 0)}</span>
             </div>
             <div class="cust-card-meta">
               <span>${c.phone ? `WA: ${escHtml(c.phone)}` : 'Sin WhatsApp'} • <strong>${c.visits || 0}</strong> vis.</span>
               <div class="cust-card-actions">
                 ${canWriteCust ? `
-                  <button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.65rem;" onclick="editCustomerRow('${escHtml(c.doc)}')">Editar</button>
+                  <button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.65rem;" onclick="editCustomerRow('${escHtml(c.doc)}')" title="Editar cliente"><span class="lbl-pc">Editar</span><span class="lbl-mob">✎</span></button>
                   <button type="button" class="btn-action" style="height:24px; padding:0 7px; font-size:0.68rem; color:#E11D48;" onclick="deleteCustomerRow('${escHtml(c.doc)}')" title="Eliminar">×</button>
                 ` : `<span style="font-size:0.64rem; color:var(--text-muted);">Solo lectura</span>`}
               </div>
