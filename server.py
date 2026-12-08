@@ -460,15 +460,21 @@ def generate_table_qr(table_id):
 
 @app.route("/api/health", methods=["GET"])
 def api_health():
+    if request.args.get("ping") == "1":
+        pull_from_cloud(force=True)
     with get_db() as conn:
         cloud_on = is_cloud_enabled(conn)
         orders_cnt = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] if is_admin() else None
+    cloud_reachable, cloud_error = get_cloud_health()
     out = {
         "ok": True,
         "engine": "sqlite-wal+supabase" if cloud_on else "sqlite-wal",
         "cloud_enabled": cloud_on,
+        "cloud_reachable": cloud_reachable if cloud_on else False,
         "environment": "vercel-cloud" if IS_SERVERLESS else "local-pc",
     }
+    if cloud_on and not cloud_reachable and cloud_error:
+        out["cloud_error"] = cloud_error
     if orders_cnt is not None:
         out["orders"] = orders_cnt
     return jsonify(out)
