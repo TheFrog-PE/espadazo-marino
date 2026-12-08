@@ -7517,7 +7517,7 @@
                   Carta
                 </a>
                 ${isOccupied && hasPerm('cashier') ? `
-                  <button class="btn-table-settle hold-2s hold-green" data-hold-action="openTableSettleModal" data-hold-arg="${escHtml(t.id)}" data-hold-tip="Abre el cobro final de esta cuenta para emitir comprobante y liberar el punto de venta." data-hold-warn="Mantén presionado 2 segundos para cobrar.">
+                  <button class="btn-table-settle" onclick="openTableSettleModal('${t.id}')" title="Ver cuenta consolidada y cobrar mesa">
                     <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Cobrar
                   </button>
@@ -9242,7 +9242,7 @@
       };
 
       document.addEventListener('pointerover', (e) => {
-        const btn = e.target.closest('.hold-2s[data-hold-tip]');
+        const btn = e.target.closest('[data-hold-tip]');
         if (btn && btn !== hoveredTipBtn) showHoverTip(btn);
       });
       document.addEventListener('pointerout', (e) => {
@@ -9511,7 +9511,7 @@
         </button>
         <div style="display: flex; gap: 8px;">
           <button class="btn-action" onclick="closeTableSettleModal()">Cancelar</button>
-          <button id="btnConfirmSettleHold" class="btn-action primary btn-hold-3s settle-hold-btn" data-hold-ms="2000" style="background: var(--green-status); border-color: var(--green-status);" title="Mantén presionado 2 segundos para finalizar y liberar la mesa">
+          <button id="btnConfirmSettleHold" class="btn-action primary btn-hold-3s settle-hold-btn" data-hold-ms="2000" data-hold-tip="Finaliza la cuenta consolidada, registra la venta y libera la mesa para nuevos clientes." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1" style="background: var(--green-status); border-color: var(--green-status);">
             <span class="hold-fill"></span>
             <span class="hold-label">
               <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
