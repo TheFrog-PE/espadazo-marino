@@ -98,6 +98,17 @@ CREATE TABLE IF NOT EXISTS public.customers (
     created_at TEXT DEFAULT ''
 );
 
+CREATE TABLE IF NOT EXISTS public.staff_users (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'worker',
+    pin_hash TEXT NOT NULL,
+    perms JSONB NOT NULL DEFAULT '[]'::jsonb,
+    notes TEXT DEFAULT '',
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TEXT DEFAULT ''
+);
+
 -- Indices para rendimiento de consultas KDS y mesas
 CREATE INDEX IF NOT EXISTS idx_orders_table_paid ON public.orders(table_id, paid);
 CREATE INDEX IF NOT EXISTS idx_orders_status_paid ON public.orders(status, paid);
@@ -106,7 +117,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_timestamp ON public.orders(timestamp);
 -- SEGURIDAD RLS (BLINDADA)
 -- Todas las tablas con RLS. El servidor usa service_role (ignora RLS).
 -- anon / authenticated solo pueden LEER orders, tables y dishes (necesario para Realtime del panel).
--- settings, sequences, receipts, order_contacts y customers quedan SIN acceso publico.
+-- settings, sequences, receipts, order_contacts, customers y staff_users quedan SIN acceso publico.
 ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sequences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.dishes ENABLE ROW LEVEL SECURITY;
@@ -115,13 +126,14 @@ ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.receipts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_contacts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.staff_users ENABLE ROW LEVEL SECURITY;
 
 DO $$
 DECLARE
     tbl TEXT;
 BEGIN
     -- 1. Eliminar la politica permisiva anterior (permitia escribir con la clave anon)
-    FOREACH tbl IN ARRAY ARRAY['settings', 'sequences', 'dishes', 'tables', 'orders', 'receipts', 'order_contacts', 'customers']
+    FOREACH tbl IN ARRAY ARRAY['settings', 'sequences', 'dishes', 'tables', 'orders', 'receipts', 'order_contacts', 'customers', 'staff_users']
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS espadazo_full_access ON public.%I;', tbl);
     END LOOP;
@@ -143,7 +155,7 @@ END $$;
 
 -- 3. Quitar privilegios de escritura a anon/authenticated y todo acceso a tablas sensibles
 REVOKE INSERT, UPDATE, DELETE ON public.orders, public.tables, public.dishes FROM anon, authenticated;
-REVOKE ALL ON public.settings, public.sequences, public.receipts, public.order_contacts, public.customers FROM anon, authenticated;
+REVOKE ALL ON public.settings, public.sequences, public.receipts, public.order_contacts, public.customers, public.staff_users FROM anon, authenticated;
 
 -- Bucket de almacenamiento para fotografias de platillos (dishes-media): lectura publica, escritura solo servidor
 DO $$

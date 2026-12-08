@@ -14,7 +14,16 @@ from db import BASE_DIR, DB_PATH, IS_SERVERLESS, get_db
 SCHEMA_SQL_PATH = os.path.join(BASE_DIR, "supabase_schema.sql")
 _sync_lock = threading.Lock()
 _last_pull_ts = 0.0
+_last_cloud_reachable = None  # None = sin probar aun, True = online, False = caida/pausada
+_last_cloud_error = ""
 _schema_verified_for_url = set()
+
+
+def get_cloud_health() -> tuple[bool, str]:
+    """Retorna (alcanzable, ultimo_error). Si aun no se probo, retorna (True, '')."""
+    if _last_cloud_reachable is None:
+        return True, ""
+    return bool(_last_cloud_reachable), str(_last_cloud_error or "")
 
 SENSITIVE_SETTING_KEYS = {
     "supabase_key",
@@ -680,6 +689,50 @@ def _upsert_local_customer(conn, c: dict) -> None:
     )
 
 
+def _staff_to_cloud(row: dict) -> dict:
+    raw_perms = row.get("perms")
+    if isinstance(raw_perms, str):
+        try:
+            perms_list = json.loads(raw_perms)
+        except Exception:
+            perms_list = []
+    elif isinstance(raw_perms, list):
+        perms_list = raw_perms
+    else:
+        perms_list = []
+    return {
+        "id": str(row["id"]),
+        "name": str(row.get("name") or ""),
+        "role": str(row.get("role") or "worker"),
+        "pin_hash": str(row.get("pin_hash") or ""),
+        "perms": perms_list,
+        "notes": str(row.get("notes") or ""),
+        "active": bool(row.get("active", True)),
+        "created_at": str(row.get("created_at") or ""),
+    }
+
+
+def _upsert_local_staff(conn, u: dict) -> None:
+    perms = u.get("perms") if isinstance(u.get("perms"), list) else []
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO staff_users
+        (id, name, role, pin_hash, perms, notes, active, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            str(u["id"]),
+            str(u.get("name") or ""),
+            str(u.get("role") or "worker"),
+            str(u.get("pin_hash") or ""),
+            json.dumps(perms, ensure_ascii=False),
+            str(u.get("notes") or ""),
+            1 if u.get("active", True) else 0,
+            str(u.get("created_at") or ""),
+        ),
+    )
+
+
 def _upsert_local_receipt(conn, r: dict) -> None:
     items = r.get("items") if isinstance(r.get("items"), list) else []
     seq_val = r.get("seq")
@@ -716,15 +769,20 @@ def _upsert_local_receipt(conn, r: dict) -> None:
 
 
 def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
+    global _last_cloud_reachable, _last_cloud_error
     ok_d, st_d, r_dishes = supabase_request("GET", "dishes", query="select=*&order=sort_order.asc", conn=conn)
     if not ok_d:
         err_msg = ""
         if isinstance(r_dishes, dict):
             err_msg = r_dishes.get("message") or r_dishes.get("error") or str(r_dishes)
+        _last_cloud_reachable = False
+        _last_cloud_error = err_msg or f"HTTP {st_d}"
         if st_d == 404 or "PGRST205" in str(r_dishes) or "does not exist" in err_msg:
             return False, {}, "Las tablas no existen en Supabase. Ejecuta 'supabase_schema.sql' en tu SQL Editor o ingresa la URI de PostgreSQL para crearlas automáticamente."
         return False, {}, f"Error conectando con Supabase (HTTP {st_d}): {err_msg}"
 
+    _last_cloud_reachable = True
+    _last_cloud_error = ""
     ok_t, _, r_tables = supabase_request("GET", "tables", query="select=*&order=sort_order.asc", conn=conn)
     ok_o, _, r_orders = supabase_request("GET", "orders", query="select=*&order=timestamp.asc", conn=conn)
     ok_r, _, r_receipts = supabase_request("GET", "receipts", query="select=*", conn=conn)
@@ -732,6 +790,7 @@ def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
     ok_q, _, r_sequences = supabase_request("GET", "sequences", query="select=*", conn=conn)
     ok_c, _, r_contacts = supabase_request("GET", "order_contacts", query="select=*", conn=conn)
     ok_u, _, r_customers = supabase_request("GET", "customers", query="select=*", conn=conn)
+    ok_st, _, r_staff = supabase_request("GET", "staff_users", query="select=*", conn=conn)
 
     if not (ok_t and ok_o and ok_r):
         return False, {}, "Algunas tablas (tables/orders/receipts) faltan en Supabase. Ejecuta 'supabase_schema.sql'."
@@ -747,8 +806,10 @@ def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
             "sequences": r_sequences or [] if ok_q else [],
             "order_contacts": (r_contacts or []) if ok_c and isinstance(r_contacts, list) else [],
             "customers": (r_customers or []) if ok_u and isinstance(r_customers, list) else [],
+            "staff_users": (r_staff or []) if ok_st and isinstance(r_staff, list) else [],
             "_contacts_ok": bool(ok_c),
             "_customers_ok": bool(ok_u),
+            "_staff_ok": bool(ok_st),
         },
         "",
     )
@@ -794,11 +855,18 @@ def pull_cloud_updates(conn, min_interval: float = 3.0) -> bool:
                 for lr in conn.execute("SELECT doc FROM customers").fetchall():
                     if str(lr["doc"]) not in rem_u:
                         conn.execute("DELETE FROM customers WHERE doc = ?", (lr["doc"],))
+            if remote.get("_staff_ok"):
+                rem_st = {str(x["id"]) for x in remote["staff_users"]}
+                for lr in conn.execute("SELECT id FROM staff_users").fetchall():
+                    if str(lr["id"]) not in rem_st:
+                        conn.execute("DELETE FROM staff_users WHERE id = ?", (lr["id"],))
 
         for c in remote.get("order_contacts", []):
             _upsert_local_contact(conn, c)
         for cu in remote.get("customers", []):
             _upsert_local_customer(conn, cu)
+        for st_u in remote.get("staff_users", []):
+            _upsert_local_staff(conn, st_u)
         for d in remote["dishes"]:
             _upsert_local_dish(conn, d)
         for t in remote["tables"]:
@@ -874,6 +942,10 @@ def _push_all_local_to_cloud(conn) -> int:
     customers = [_customer_to_cloud(dict(r)) for r in conn.execute("SELECT * FROM customers").fetchall()]
     if customers and push_entity_to_cloud("customers", customers, on_conflict="doc", conn=conn):
         pushed += len(customers)
+
+    staff_rows = [_staff_to_cloud(dict(r)) for r in conn.execute("SELECT * FROM staff_users").fetchall()]
+    if staff_rows and push_entity_to_cloud("staff_users", staff_rows, on_conflict="id", conn=conn):
+        pushed += len(staff_rows)
 
     settings_rows = [
         {"key": str(r["key"]), "value": str(r["value"])}

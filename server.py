@@ -33,18 +33,21 @@ from db import (
     row_to_dish,
     row_to_order,
     row_to_receipt,
+    row_to_staff,
     row_to_table,
     set_setting,
     upsert_customer,
     verify_pin,
 )
 from security import (
+    ALL_WORKER_PERMS,
     GENERIC_DOC,
     GENERIC_NAME,
     issue_token,
     normalize_name,
     normalize_phone,
     normalize_text,
+    parse_token,
     sign_receipt,
     validate_doc,
     verify_receipt,
@@ -59,10 +62,12 @@ from cloud_sync import (
     _dish_to_cloud,
     _order_to_cloud,
     _receipt_to_cloud,
+    _staff_to_cloud,
     _table_to_cloud,
     delete_entity_from_cloud,
     full_bidirectional_sync,
     get_cloud_config,
+    get_cloud_health,
     get_schema_sql,
     is_cloud_enabled,
     maybe_pull_cloud,
@@ -106,22 +111,78 @@ def _extract_token() -> str:
     return ""
 
 
+def get_current_session():
+    return parse_token(_extract_token())
+
+
+def is_authenticated() -> bool:
+    return get_current_session() is not None
+
+
 def is_admin() -> bool:
-    return verify_token(_extract_token())
+    sess = get_current_session()
+    return bool(sess and sess.get("role") == "admin")
+
+
+def has_any_perm(*perms) -> bool:
+    sess = get_current_session()
+    if not sess:
+        return False
+    if sess.get("role") == "admin":
+        return True
+    user_perms = set(sess.get("perms") or [])
+    return any(p in user_perms for p in perms)
 
 
 def admin_required(fn):
-    """Protege rutas del panel: exige sesion de administrador valida (PIN)."""
+    """Protege rutas del panel: exige sesion de Administrador."""
 
     @wraps(fn)
     def wrapper(*args, **kwargs):
         if request.method == "OPTIONS":
             return ("", 204)
-        if not is_admin():
-            return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada. Ingresa tu PIN de administrador."}), 401
+        sess = get_current_session()
+        if not sess:
+            return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada. Ingresa tu PIN."}), 401
+        if sess.get("role") != "admin":
+            return jsonify({"success": False, "error": "Esta acción es exclusiva del Administrador."}), 403
         return fn(*args, **kwargs)
 
     return wrapper
+
+
+def auth_required(fn):
+    """Exige sesion valida (Administrador o Trabajador)."""
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if request.method == "OPTIONS":
+            return ("", 204)
+        if not is_authenticated():
+            return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada. Ingresa tu PIN."}), 401
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+def perm_required(*perms):
+    """Exige Administrador o Trabajador con al menos uno de los permisos indicados."""
+
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            if request.method == "OPTIONS":
+                return ("", 204)
+            sess = get_current_session()
+            if not sess:
+                return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada. Ingresa tu PIN."}), 401
+            if not has_any_perm(*perms):
+                return jsonify({"success": False, "error": "No tienes permiso habilitado para esta sección."}), 403
+            return fn(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
 
 
 def _hit_rate_limit(bucket: dict, key: str, limit: int, window: float) -> bool:
@@ -415,7 +476,37 @@ def api_health():
 
 @app.route("/api/auth/check", methods=["GET"])
 def api_auth_check():
-    return jsonify({"ok": is_admin()})
+    sess = get_current_session()
+    if not sess:
+        return jsonify({"ok": False})
+    # Si es trabajador, refrescar permisos y estado activo desde SQLite
+    if sess.get("role") == "worker":
+        maybe_pull_cloud(min_interval=3.0)
+        with get_db() as conn:
+            row = conn.execute("SELECT * FROM staff_users WHERE id = ?", (sess.get("user_id"),)).fetchone()
+        if not row or not bool(row["active"]):
+            return jsonify({"ok": False})
+        u = row_to_staff(row)
+        return jsonify({
+            "ok": True,
+            "user": {
+                "id": u["id"],
+                "name": u["name"],
+                "role": "worker",
+                "perms": u["perms"],
+                "notes": u["notes"],
+            },
+        })
+    return jsonify({
+        "ok": True,
+        "user": {
+            "id": "admin",
+            "name": "Administrador",
+            "role": "admin",
+            "perms": list(ALL_WORKER_PERMS),
+            "notes": "",
+        },
+    })
 
 
 @app.route("/api/login", methods=["POST"])
@@ -434,6 +525,7 @@ def api_login():
     maybe_pull_cloud(min_interval=3.0)
     with get_db() as conn:
         settings = get_all_settings(conn)
+        staff_rows = conn.execute("SELECT * FROM staff_users WHERE active = 1 ORDER BY created_at ASC").fetchall()
     stored_pin = settings.get("admin_pin_hash") or settings.get("admin_pin") or "1234"
 
     if verify_pin(str(stored_pin), pin):
@@ -450,7 +542,17 @@ def api_login():
                     {"key": "admin_pin_hash", "value": json.dumps(new_hash, ensure_ascii=False)},
                     on_conflict="key",
                 )
-        return jsonify({"success": True, "token": issue_token()})
+        user_obj = {"id": "admin", "name": "Administrador", "role": "admin", "perms": list(ALL_WORKER_PERMS), "notes": ""}
+        return jsonify({"success": True, "token": issue_token(role="admin"), "user": user_obj})
+
+    # Verificar PIN de Trabajadores activos
+    for srow in staff_rows:
+        if verify_pin(str(srow["pin_hash"] or ""), pin):
+            with _rate_lock:
+                LOGIN_ATTEMPTS.pop(client_ip, None)
+            u = row_to_staff(srow)
+            tok = issue_token(role="worker", user_id=u["id"], user_name=u["name"], perms=u["perms"])
+            return jsonify({"success": True, "token": tok, "user": u})
 
     with _rate_lock:
         attempt["count"] += 1
@@ -481,7 +583,7 @@ def api_public_config():
 
 
 @app.route("/api/stats", methods=["GET"])
-@admin_required
+@auth_required
 def api_stats():
     maybe_pull_cloud(min_interval=3.0)
     with get_db() as conn:
@@ -509,6 +611,8 @@ def api_stats():
         cloud_cfg = get_cloud_config(conn)
         cloud_on = is_cloud_enabled(conn)
 
+    cloud_ok, cloud_err = get_cloud_health()
+    can_see_sales = has_any_perm("reports")
     return jsonify(
         {
             "active_orders_count": int(counts["active_orders_count"] or 0),
@@ -516,7 +620,7 @@ def api_stats():
             "finalized_orders_count": int(counts["finalized_orders_count"] or 0),
             "delivered_orders_count": int(counts["delivered_orders_count"] or 0),
             "total_orders_count": int(counts["total_orders_count"] or 0),
-            "total_sales_today": float(counts["total_sales_today"] or 0.0),
+            "total_sales_today": float(counts["total_sales_today"] or 0.0) if can_see_sales else None,
             "tables_occupied": int(occupied_count or 0),
             "tables_total": int(tables_total or 0),
             "broadcast_msg": settings.get("broadcast_msg", ""),
@@ -524,6 +628,8 @@ def api_stats():
             "public_url": settings.get("public_url", ""),
             "detected_ip": get_local_ip(),
             "cloud_enabled": cloud_on,
+            "cloud_reachable": bool(cloud_on and cloud_ok),
+            "cloud_error": cloud_err if cloud_on and not cloud_ok else "",
             "environment": "cloud" if IS_SERVERLESS else "local",
             "supabase_url": cloud_cfg.get("supabase_url", ""),
             "supabase_anon_key": cloud_cfg.get("supabase_anon_key", ""),
@@ -535,7 +641,7 @@ def api_stats():
 
 
 @app.route("/api/upload-image", methods=["POST"])
-@admin_required
+@perm_required("mod3_catalog")
 def api_upload_image():
     files = request.files.getlist("images") or request.files.getlist("file")
     if not files:
@@ -607,7 +713,7 @@ def api_upload_image():
 def api_dishes():
     if request.method == "GET":
         maybe_pull_cloud(min_interval=3.0)
-        client_mode = (request.args.get("client") == "1") or (not is_admin())
+        client_mode = (request.args.get("client") == "1") or (not is_authenticated())
         with get_db() as conn:
             if client_mode:
                 rows = conn.execute("SELECT * FROM dishes WHERE published = 1 ORDER BY sort_order ASC, rowid ASC").fetchall()
@@ -616,8 +722,8 @@ def api_dishes():
         dishes = [_normalize_dish_images(row_to_dish(r)) for r in rows]
         return jsonify(dishes)
 
-    if not is_admin():
-        return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada."}), 401
+    if not has_any_perm("mod3_catalog"):
+        return jsonify({"success": False, "auth": is_authenticated(), "error": "No tienes permiso para editar el catálogo."}), 403 if is_authenticated() else 401
 
     data = request.get_json(silent=True) or {}
     dish_id = str(data.get("id") or f"dish_{int(time.time())}_{uuid.uuid4().hex[:4]}")
@@ -684,7 +790,7 @@ def api_dishes():
 
 
 @app.route("/api/dishes/<dish_id>", methods=["DELETE", "PATCH"])
-@admin_required
+@perm_required("mod3_catalog")
 def api_dish_detail(dish_id):
     updated_dish = None
     with get_db(write=True) as conn:
@@ -715,12 +821,12 @@ def api_dish_detail(dish_id):
 def api_tables():
     if request.method == "GET":
         maybe_pull_cloud(min_interval=3.0)
-        admin_ok = is_admin()
+        staff_ok = has_any_perm("mod2_tables", "mod1_kitchen", "cashier", "reports")
         with get_db() as conn:
             t_rows = conn.execute("SELECT * FROM tables ORDER BY sort_order ASC, rowid ASC").fetchall()
-            o_rows = conn.execute("SELECT * FROM orders WHERE paid = 0").fetchall() if admin_ok else []
+            o_rows = conn.execute("SELECT * FROM orders WHERE paid = 0").fetchall() if staff_ok else []
         tables = [row_to_table(r) for r in t_rows]
-        if not admin_ok:
+        if not staff_ok:
             return jsonify([{"id": t["id"], "name": t["name"], "capacity": t["capacity"]} for t in tables])
         unpaid_orders = [row_to_order(r) for r in o_rows]
         res = []
@@ -733,8 +839,8 @@ def api_tables():
             res.append(t_copy)
         return jsonify(res)
 
-    if not is_admin():
-        return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada."}), 401
+    if not has_any_perm("mod2_tables"):
+        return jsonify({"success": False, "auth": is_authenticated(), "error": "No tienes permiso para gestionar mesas."}), 403 if is_authenticated() else 401
 
     data = request.get_json(silent=True) or {}
     t_id = str(data.get("id") or f"{int(time.time())}{uuid.uuid4().hex[:2]}").strip()
@@ -765,7 +871,7 @@ def api_tables():
 
 
 @app.route("/api/tables/<table_id>/settle", methods=["POST"])
-@admin_required
+@perm_required("cashier")
 def api_table_settle(table_id):
     """Cobra toda la cuenta acumulada de la mesa y la libera atomica y transaccionalmente."""
     paid_time = time.strftime("%I:%M %p")
@@ -820,7 +926,7 @@ def api_table_settle(table_id):
 
 
 @app.route("/api/tables/<table_id>", methods=["DELETE"])
-@admin_required
+@perm_required("mod2_tables")
 def api_table_delete(table_id):
     with get_db(write=True) as conn:
         conn.execute("DELETE FROM tables WHERE id = ?", (str(table_id),))
@@ -849,8 +955,8 @@ def _check_order_rate_limit(client_ip: str) -> bool:
 @app.route("/api/orders", methods=["GET", "POST"])
 def api_orders():
     if request.method == "GET":
-        if not is_admin():
-            return jsonify({"success": False, "auth": False, "error": "Sesión no autorizada."}), 401
+        if not has_any_perm("mod1_kitchen", "mod2_tables", "cashier", "reports"):
+            return jsonify({"success": False, "auth": is_authenticated(), "error": "No tienes permiso para ver comandas."}), 403 if is_authenticated() else 401
         maybe_pull_cloud(min_interval=3.0)
         status_filter = request.args.get("status")
         with get_db() as conn:
@@ -1128,8 +1234,10 @@ def api_orders():
 
 
 @app.route("/api/orders/<order_id>", methods=["PATCH", "DELETE"])
-@admin_required
+@perm_required("mod1_kitchen", "cashier")
 def api_order_detail(order_id):
+    if request.method == "DELETE" and not is_admin():
+        return jsonify({"success": False, "error": "Solo el Administrador puede eliminar comandas."}), 403
     target = None
     target_row = None
     with get_db(write=True) as conn:
@@ -1241,7 +1349,7 @@ def api_track_order(token):
 
 
 @app.route("/api/receipts", methods=["POST"])
-@admin_required
+@perm_required("cashier")
 def api_receipts():
     payload = request.get_json(silent=True) or {}
     ok_doc, doc_type, clean_doc, doc_err = validate_doc(payload.get("customer_doc") or "")
@@ -1352,7 +1460,7 @@ def api_receipts():
 
 
 @app.route("/api/receipts/<receipt_id>", methods=["PATCH"])
-@admin_required
+@perm_required("cashier")
 def api_receipt_update(receipt_id):
     data = request.get_json(silent=True) or {}
     rec_row = None
@@ -1445,8 +1553,10 @@ def api_receipt_pdf(receipt_id):
 
 
 @app.route("/api/customers", methods=["GET", "POST"])
-@admin_required
+@perm_required("customers", "cashier", "reports")
 def api_customers():
+    if request.method == "POST" and not has_any_perm("customers", "cashier"):
+        return jsonify({"success": False, "error": "No tienes permiso para registrar clientes."}), 403
     if request.method == "GET":
         maybe_pull_cloud(min_interval=3.0)
         q = str(request.args.get("q") or "").strip().lower()
@@ -1495,8 +1605,10 @@ def api_customers():
 
 
 @app.route("/api/customers/<doc>", methods=["GET", "PATCH", "DELETE"])
-@admin_required
+@perm_required("customers", "cashier", "reports")
 def api_customer_detail(doc):
+    if request.method in ("PATCH", "DELETE") and not has_any_perm("customers"):
+        return jsonify({"success": False, "error": "No tienes permiso para modificar o eliminar clientes."}), 403
     ok_doc, doc_type, clean_doc, doc_err = validate_doc(doc)
     if not ok_doc or not doc_type:
         return jsonify({"success": False, "found": False, "error": doc_err or "Documento inválido."}), 400
@@ -1652,7 +1764,7 @@ def api_backup():
 
 
 @app.route("/api/box/export", methods=["GET"])
-@admin_required
+@perm_required("box_manage")
 def api_box_export():
     try:
         pkg_path = export_box_package()
@@ -1667,7 +1779,7 @@ def api_box_export():
 
 
 @app.route("/api/box/import", methods=["POST"])
-@admin_required
+@perm_required("box_manage")
 def api_box_import():
     pkg = request.files.get("package") or request.files.get("file")
     if not pkg:
@@ -1683,7 +1795,7 @@ def api_box_import():
 
 
 @app.route("/api/box/new", methods=["POST"])
-@admin_required
+@perm_required("box_manage")
 def api_box_new():
     data = request.get_json(silent=True) or {}
     mode = data.get("mode", "new_shift")
@@ -1694,6 +1806,172 @@ def api_box_new():
         return jsonify({"success": False, "error": str(ve)}), 400
     except Exception as e:
         return jsonify({"success": False, "error": f"Error al reiniciar caja: {str(e)}"}), 500
+
+
+# --- GESTION DE PERSONAL / TRABAJADORES (SOLO ADMINISTRADOR) ---
+
+
+def _pin_collides(conn, raw_pin: str, exclude_staff_id: str = "") -> bool:
+    settings = get_all_settings(conn)
+    admin_pin = str(settings.get("admin_pin_hash") or settings.get("admin_pin") or "1234")
+    if verify_pin(admin_pin, raw_pin):
+        return True
+    rows = conn.execute("SELECT id, pin_hash FROM staff_users").fetchall()
+    for r in rows:
+        if exclude_staff_id and str(r["id"]) == str(exclude_staff_id):
+            continue
+        if verify_pin(str(r["pin_hash"] or ""), raw_pin):
+            return True
+    return False
+
+
+@app.route("/api/staff", methods=["GET", "POST"])
+@admin_required
+def api_staff():
+    if request.method == "GET":
+        maybe_pull_cloud(min_interval=3.0)
+        with get_db() as conn:
+            rows = conn.execute("SELECT * FROM staff_users ORDER BY created_at DESC, name ASC").fetchall()
+        return jsonify([row_to_staff(r) for r in rows])
+
+    data = request.get_json(silent=True) or {}
+    name = normalize_text(data.get("name") or "", 60)
+    pin = re.sub(r"\D", "", str(data.get("pin") or ""))
+    notes = normalize_text(data.get("notes") or "", 200)
+    raw_perms = data.get("perms") if isinstance(data.get("perms"), list) else []
+    perms = [p for p in raw_perms if p in ALL_WORKER_PERMS]
+    active = bool(data.get("active", True))
+
+    if len(name) < 2:
+        return jsonify({"success": False, "error": "Ingresa un nombre o etiqueta para el trabajador (ej. Cocina, Mozo 1, Contador)."}), 400
+    if not (4 <= len(pin) <= 8):
+        return jsonify({"success": False, "error": "El PIN debe tener entre 4 y 8 dígitos numéricos."}), 400
+    if not perms:
+        return jsonify({"success": False, "error": "Activa al menos 1 módulo o permiso para este trabajador."}), 400
+
+    staff_id = f"wrk_{int(time.time())}_{uuid.uuid4().hex[:4]}"
+    now_txt = time.strftime("%d/%m/%Y %H:%M")
+    pin_h = hash_pin(pin)
+
+    with get_db(write=True) as conn:
+        if _pin_collides(conn, pin):
+            return jsonify({"success": False, "error": "Ese PIN ya está en uso por el Administrador u otro trabajador. Elige un PIN distinto."}), 409
+        conn.execute(
+            """
+            INSERT INTO staff_users (id, name, role, pin_hash, perms, notes, active, created_at)
+            VALUES (?, ?, 'worker', ?, ?, ?, ?, ?)
+            """,
+            (staff_id, name, pin_h, json.dumps(perms, ensure_ascii=False), notes, 1 if active else 0, now_txt),
+        )
+        saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (staff_id,)).fetchone())
+
+    if is_cloud_enabled():
+        push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
+
+    return jsonify({"success": True, "staff": row_to_staff(saved_row)})
+
+
+@app.route("/api/staff/<staff_id>", methods=["PATCH", "DELETE"])
+@admin_required
+def api_staff_detail(staff_id):
+    if request.method == "DELETE":
+        with get_db(write=True) as conn:
+            conn.execute("DELETE FROM staff_users WHERE id = ?", (str(staff_id),))
+        if is_cloud_enabled():
+            delete_entity_from_cloud("staff_users", "id", str(staff_id))
+        return jsonify({"success": True})
+
+    data = request.get_json(silent=True) or {}
+    with get_db(write=True) as conn:
+        cur = conn.execute("SELECT * FROM staff_users WHERE id = ?", (str(staff_id),)).fetchone()
+        if not cur:
+            return jsonify({"success": False, "error": "Trabajador no encontrado."}), 404
+
+        name = normalize_text(data.get("name", cur["name"]), 60)
+        notes = normalize_text(data.get("notes", cur["notes"]), 200)
+        active = bool(data["active"]) if "active" in data else bool(cur["active"])
+        if "perms" in data and isinstance(data["perms"], list):
+            perms = [p for p in data["perms"] if p in ALL_WORKER_PERMS]
+            if not perms:
+                return jsonify({"success": False, "error": "Activa al menos 1 módulo o permiso para este trabajador."}), 400
+            perms_json = json.dumps(perms, ensure_ascii=False)
+        else:
+            perms_json = cur["perms"]
+
+        pin_h = cur["pin_hash"]
+        raw_new_pin = re.sub(r"\D", "", str(data.get("pin") or ""))
+        if raw_new_pin:
+            if not (4 <= len(raw_new_pin) <= 8):
+                return jsonify({"success": False, "error": "El nuevo PIN debe tener entre 4 y 8 dígitos numéricos."}), 400
+            if _pin_collides(conn, raw_new_pin, exclude_staff_id=str(staff_id)):
+                return jsonify({"success": False, "error": "Ese PIN ya está en uso. Elige un PIN distinto."}), 409
+            pin_h = hash_pin(raw_new_pin)
+
+        conn.execute(
+            """
+            UPDATE staff_users
+            SET name = ?, pin_hash = ?, perms = ?, notes = ?, active = ?
+            WHERE id = ?
+            """,
+            (name, pin_h, perms_json, notes, 1 if active else 0, str(staff_id)),
+        )
+        saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (str(staff_id),)).fetchone())
+
+    if is_cloud_enabled():
+        push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
+
+    return jsonify({"success": True, "staff": row_to_staff(saved_row)})
+
+
+@app.route("/api/reports/export.csv", methods=["GET"])
+@perm_required("reports")
+def api_reports_export_csv():
+    """Exporta reporte CSV (compatible con Excel) de ventas, comandas y comprobantes."""
+    import csv
+
+    maybe_pull_cloud(min_interval=3.0)
+    with get_db() as conn:
+        orders = [row_to_order(r) for r in conn.execute("SELECT * FROM orders ORDER BY timestamp DESC").fetchall()]
+        receipts = [row_to_receipt(r) for r in conn.execute("SELECT * FROM receipts ORDER BY seq DESC").fetchall()]
+
+    buf = io.StringIO()
+    buf.write("\ufeff")  # BOM UTF-8 para tildes en Excel
+    w = csv.writer(buf)
+    w.writerow(["TIPO", "ID / NUMERO", "MESA / MODALIDAD", "HORA / FECHA", "ESTADO", "COBRADO", "METODO PAGO", "CLIENTE", "DNI / RUC", "TOTAL (S/)", "DETALLE"])
+    for o in orders:
+        items_txt = "; ".join(f"{it.get('qty', 1)}x {it.get('name', '')}" for it in (o.get("items") or []))
+        w.writerow([
+            "COMANDA",
+            o["id"],
+            f"{o['table_name']} ({o['service_mode']})",
+            o["time"],
+            o["status"],
+            "SI" if o["paid"] else "NO",
+            "",
+            "",
+            "",
+            f"{float(o['total']):.2f}",
+            items_txt,
+        ])
+    for r in receipts:
+        items_txt = "; ".join(f"{it.get('qty', 1)}x {it.get('name', '')}" for it in (r.get("items") or []))
+        w.writerow([
+            "TICKET",
+            r["number"],
+            r["table_name"],
+            r["issued_at"],
+            "EMITIDO",
+            "SI",
+            r["payment_method"],
+            r["customer_name"],
+            r["customer_doc"],
+            f"{float(r['total']):.2f}",
+            items_txt,
+        ])
+
+    raw_bytes = buf.getvalue().encode("utf-8")
+    fname = f"Reporte_Ventas_Espadazo_{time.strftime('%Y%m%d_%H%M')}.csv"
+    return send_file(io.BytesIO(raw_bytes), mimetype="text/csv; charset=utf-8", as_attachment=True, download_name=fname)
 
 
 def _daily_backup_loop():

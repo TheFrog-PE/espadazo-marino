@@ -181,6 +181,18 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             created_at TEXT DEFAULT ''
         )
         """,
+        """
+        CREATE TABLE IF NOT EXISTS staff_users (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'worker',
+            pin_hash TEXT NOT NULL,
+            perms TEXT NOT NULL DEFAULT '[]',
+            notes TEXT DEFAULT '',
+            active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT DEFAULT ''
+        )
+        """,
     ]
     for stmt in statements:
         conn.execute(stmt)
@@ -560,4 +572,22 @@ def row_to_contact(row: sqlite3.Row) -> dict:
         "doc": row["doc"] or "",
         "track_token": row["track_token"],
         "created_at": float(row["created_at"] or 0),
+    }
+
+
+def row_to_staff(row: sqlite3.Row) -> dict:
+    try:
+        perms = json.loads(row["perms"] or "[]")
+        if not isinstance(perms, list):
+            perms = []
+    except Exception:
+        perms = []
+    return {
+        "id": row["id"],
+        "name": row["name"] or "",
+        "role": row["role"] or "worker",
+        "perms": perms,
+        "notes": row["notes"] or "",
+        "active": bool(row["active"]),
+        "created_at": row["created_at"] or "",
     }

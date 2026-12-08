@@ -3387,6 +3387,140 @@
     [data-theme="dark"] .table-card.is-editing {
       background: #1D2B40;
     }
+
+    /* ========================================================
+       SISTEMA DE 2 ROLES (ADMINISTRADOR / TRABAJADOR)
+       ======================================================== */
+    .badge-user-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .badge-user-role.is-worker {
+      background: rgba(43, 122, 155, 0.12);
+      border-color: rgba(43, 122, 155, 0.32);
+      color: var(--accent-blue);
+    }
+    [data-theme="dark"] .badge-user-role {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #2B3B54;
+      color: #F1F5F9;
+    }
+
+    /* Adaptacion automatica del Bento cuando un trabajador solo ve 1 o 2 modulos */
+    .bento-viewport.layout-single {
+      grid-template-columns: 1fr !important;
+      grid-template-rows: 1fr !important;
+    }
+    .bento-viewport.layout-single > .bento-box:not([style*="display: none"]) {
+      grid-column: 1 / -1 !important;
+      grid-row: 1 / -1 !important;
+    }
+    .bento-viewport.layout-single .orders-grid-3col {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+    .bento-viewport.layout-single .tables-grid-4col {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    }
+    .bento-viewport.layout-single .dishes-grid-4col {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+    .bento-viewport.layout-two {
+      grid-template-columns: 1fr 1fr !important;
+      grid-template-rows: 1fr !important;
+    }
+    .bento-viewport.layout-two > .bento-box:not([style*="display: none"]) {
+      grid-column: auto !important;
+      grid-row: 1 / -1 !important;
+    }
+
+    /* MODAL DE PERSONAL Y PERMISOS */
+    .perm-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .perm-check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .perm-check-card:hover {
+      border-color: var(--accent-blue);
+    }
+    .perm-check-card input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .perm-check-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+    .perm-check-desc {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+    .staff-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    .staff-row-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .staff-row-card.is-paused {
+      opacity: 0.65;
+      background: var(--surface-subtle);
+    }
+    .staff-perms-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .staff-perm-pill {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(43, 122, 155, 0.1);
+      color: var(--accent-blue);
+      border: 1px solid rgba(43, 122, 155, 0.22);
+    }
   </style>
 </head>
 <body>
@@ -3395,8 +3529,8 @@
   <div class="login-overlay" id="adminLoginOverlay">
     <form class="login-card" onsubmit="submitAdminLogin(event)">
       <img src="/assets/logo.svg" alt="Espadazo Marino" id="loginLogoImg">
-      <h2>Panel Bento Admin</h2>
-      <p>Ingresa tu PIN de administrador para acceder a cocina, caja y clientes.</p>
+      <h2>Acceso Espadazo Marino</h2>
+      <p>Ingresa tu PIN de Administrador o Trabajador para entrar a tus módulos habilitados.</p>
       <div class="login-err" id="loginErrorMsg"></div>
       <input type="password" inputmode="numeric" class="login-pin-input" id="loginPinInput" placeholder="••••" autocomplete="current-password" required>
       <button type="submit" class="btn-action primary" id="btnLoginSubmit" style="width:100%; justify-content:center; padding:10px 14px; font-size:0.88rem;">
@@ -3416,6 +3550,7 @@
         <span class="badge-status">
           <span class="status-dot"></span> Sistema Activo • PC Local
         </span>
+        <span class="badge-user-role" id="activeUserBadge" style="display:none;">Administrador</span>
       </div>
       <div class="nav-actions">
         <button class="btn-action" id="cloudStatusBadge" onclick="openSettingsModal()" title="Configurar o verificar sincronización con Supabase Cloud" style="border-color: rgba(245, 158, 11, 0.45); color: #D97706; background: rgba(245, 158, 11, 0.1);">
@@ -3431,11 +3566,19 @@
           </span>
           <span id="themeStatusText">Modo Noche</span>
         </button>
-        <button class="btn-action" style="color:var(--accent-blue); font-weight:700; border-color:rgba(2,132,199,0.35); background:rgba(2,132,199,0.08);" onclick="openCustomersModal()">
+        <button class="btn-action" id="btnOpenStaffModal" style="display:none; color:#6D28D9; font-weight:700; border-color:rgba(109,40,217,0.3); background:rgba(109,40,217,0.08);" onclick="openStaffModal()" title="Crear trabajadores y activar sus módulos">
+          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Personal
+        </button>
+        <button class="btn-action" id="btnExportReportsCsv" style="display:none; color:#047857; font-weight:700; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.09);" onclick="exportReportsCsv()" title="Descargar reporte de ventas en Excel / CSV">
+          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Reporte CSV
+        </button>
+        <button class="btn-action" id="btnNavCustomers" style="color:var(--accent-blue); font-weight:700; border-color:rgba(2,132,199,0.35); background:rgba(2,132,199,0.08);" onclick="openCustomersModal()">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Clientes (DNI/RUC)
         </button>
-        <button class="btn-action" style="color:var(--primary); font-weight:700; border-color:rgba(201,83,50,0.35); background:var(--primary-light);" onclick="openBoxModal()">
+        <button class="btn-action" id="btnNavBox" style="color:var(--primary); font-weight:700; border-color:rgba(201,83,50,0.35); background:var(--primary-light);" onclick="openBoxModal()">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
           Gestión de Caja
         </button>
@@ -3443,7 +3586,7 @@
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <span id="audioStatusText">Alerta Sonora: ON</span>
         </button>
-        <button class="btn-action" onclick="openSettingsModal()">
+        <button class="btn-action" id="btnNavSettings" onclick="openSettingsModal()">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Ajustes & Red
         </button>
@@ -3451,6 +3594,10 @@
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ver Carta
         </a>
+        <button class="btn-action" id="btnSwitchUser" onclick="logoutAdminSession()" title="Cerrar sesión o cambiar de usuario (PIN)">
+          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Salir
+        </button>
       </div>
     </div>
   </header>
@@ -3471,7 +3618,7 @@
           <span>MESAS OCUPADAS:</span>
           <strong id="kpiTablesOccupied">0/0</strong>
         </div>
-        <div class="pill-metric sales">
+        <div class="pill-metric sales" id="kpiSalesPill">
           <span>VENTAS TOTALES:</span>
           <strong id="kpiTotalSales">S/ 0.00</strong>
         </div>
@@ -4039,6 +4186,95 @@
       };
     })();
 
+    let currentUser = { id: 'admin', name: 'Administrador', role: 'admin', perms: [] };
+    const PERM_LABELS = {
+      mod1_kitchen: 'Cocina (Mód. 1)',
+      mod2_tables: 'Mesas y QR (Mód. 2)',
+      cashier: 'Cobrar / Tickets',
+      mod3_catalog: 'Catálogo (Mód. 3)',
+      customers: 'Clientes DNI/RUC',
+      reports: 'Ventas / Reportes',
+      box_manage: 'Gestión de Caja'
+    };
+
+    function isAdminUser() {
+      return !!(currentUser && currentUser.role === 'admin');
+    }
+    function hasPerm(perm) {
+      if (!currentUser) return false;
+      if (currentUser.role === 'admin') return true;
+      return Array.isArray(currentUser.perms) && currentUser.perms.includes(perm);
+    }
+
+    function applyUserPermissions(user) {
+      currentUser = user || { id: 'admin', name: 'Administrador', role: 'admin', perms: Object.keys(PERM_LABELS) };
+      const isAdm = isAdminUser();
+
+      const badge = document.getElementById('activeUserBadge');
+      if (badge) {
+        badge.style.display = 'inline-flex';
+        badge.classList.toggle('is-worker', !isAdm);
+        badge.textContent = isAdm ? 'Administrador' : `Trabajador: ${currentUser.name || 'Equipo'}`;
+      }
+
+      const showEl = (id, cond) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = cond ? '' : 'none';
+      };
+
+      showEl('btnOpenStaffModal', isAdm);
+      showEl('btnNavSettings', isAdm);
+      showEl('cloudStatusBadge', isAdm);
+      showEl('btnExportReportsCsv', hasPerm('reports'));
+      showEl('btnNavCustomers', hasPerm('customers') || hasPerm('cashier') || hasPerm('reports'));
+      showEl('btnNavBox', hasPerm('box_manage'));
+      showEl('btnAudioToggle', hasPerm('mod1_kitchen'));
+      showEl('kpiSalesPill', hasPerm('reports'));
+
+      const canMod1 = hasPerm('mod1_kitchen') || hasPerm('reports');
+      const canMod2 = hasPerm('mod2_tables') || hasPerm('cashier');
+      const canMod3 = hasPerm('mod3_catalog');
+
+      const m1 = document.getElementById('mod-1');
+      const m2 = document.getElementById('mod-2');
+      const m3 = document.getElementById('mod-3');
+      if (m1) m1.style.display = canMod1 ? '' : 'none';
+      if (m2) m2.style.display = canMod2 ? '' : 'none';
+      if (m3) m3.style.display = canMod3 ? '' : 'none';
+
+      // Ocultar boton Crear Mesa si solo tiene Cobrar y no gestion de mesas
+      const createTableCta = document.querySelector('#mod-2 .btn-module-cta');
+      if (createTableCta) createTableCta.style.display = hasPerm('mod2_tables') ? '' : 'none';
+
+      const visibleCount = [canMod1, canMod2, canMod3].filter(Boolean).length;
+      const vp = document.querySelector('.bento-viewport');
+      if (vp) {
+        vp.classList.remove('layout-single', 'layout-two');
+        if (visibleCount === 1) vp.classList.add('layout-single');
+        else if (visibleCount === 2) vp.classList.add('layout-two');
+      }
+
+      // Si el trabajador solo tiene Reportes (Contador) sin Cocina, enfocar en Finalizadas
+      if (!hasPerm('mod1_kitchen') && hasPerm('reports')) {
+        activeFilter = 'finalizado';
+        document.querySelectorAll('.btn-filter-pill').forEach(p => {
+          p.classList.toggle('active', (p.getAttribute('onclick') || '').includes("'finalizado'"));
+        });
+      }
+    }
+
+    function logoutAdminSession() {
+      collapseAllModules();
+      if (typeof closeQuickEditorModal === 'function') closeQuickEditorModal();
+      setAdminToken('');
+      currentUser = null;
+      showLoginOverlay('');
+    }
+
+    function exportReportsCsv() {
+      window.location.href = `/api/reports/export.csv?t=${encodeURIComponent(getAdminToken())}`;
+    }
+
     async function submitAdminLogin(ev) {
       ev.preventDefault();
       const pinInp = document.getElementById('loginPinInput');
@@ -4065,6 +4301,7 @@
         }
         setAdminToken(data.token);
         if (pinInp) pinInp.value = '';
+        applyUserPermissions(data.user);
         hideLoginOverlay();
         startDashboardAfterAuth();
       } catch (e) {
@@ -4564,7 +4801,12 @@
         document.getElementById("kpiActiveOrders").innerText = data.active_orders_count || 0;
         document.getElementById("kpiDeliveredOrders").innerText = data.delivered_orders_count || 0;
         document.getElementById("kpiTablesOccupied").innerText = `${data.tables_occupied || 0}/${data.tables_total || 0}`;
-        document.getElementById("kpiTotalSales").innerText = `S/ ${(data.total_sales_today || 0).toFixed(2)}`;
+        const salesEl = document.getElementById("kpiTotalSales");
+        if (salesEl) {
+          salesEl.innerText = data.total_sales_today === null || data.total_sales_today === undefined
+            ? "—"
+            : `S/ ${(data.total_sales_today || 0).toFixed(2)}`;
+        }
         document.getElementById("countPillsPending").innerText = data.active_orders_count || 0;
         const elDelivOpen = document.getElementById("countPillsDeliveredOpen");
         if (elDelivOpen) elDelivOpen.innerText = data.delivered_open_count || 0;
@@ -4584,7 +4826,13 @@
 
         const cloudBadge = document.getElementById("cloudStatusBadge");
         if (cloudBadge) {
-          if (data.cloud_enabled) {
+          if (data.cloud_enabled && data.cloud_reachable === false) {
+            cloudBadge.innerHTML = `${ICO.alert} Supabase Pausada (Reanudar)`;
+            cloudBadge.title = "Supabase está pausada o inaccesible. Reanúdala en tu panel de Vercel para sincronizar pedidos.";
+            cloudBadge.style.borderColor = 'rgba(225, 29, 72, 0.45)';
+            cloudBadge.style.color = '#E11D48';
+            cloudBadge.style.background = 'rgba(225, 29, 72, 0.1)';
+          } else if (data.cloud_enabled) {
             cloudBadge.innerHTML = `${ICO.cloudCheck} Nube Supabase Activa`;
             cloudBadge.style.borderColor = 'rgba(16, 185, 129, 0.45)';
             cloudBadge.style.color = '#10B981';
@@ -4708,7 +4956,9 @@
           }).join('');
 
           let footBtnHtml = '';
-          if (isTracked && nextStage) {
+          if (!hasPerm('mod1_kitchen')) {
+            footBtnHtml = `<span class="order-id-label" style="font-weight:700;">Solo lectura</span>`;
+          } else if (isTracked && nextStage) {
             footBtnHtml = `
               <button class="btn-status-toggle is-pedido" onclick="event.stopPropagation(); setOrderStage('${ord.id}', '${nextStage}')" title="Avanzar estado: ${STAGE_TEXT[nextStage] || nextStage}">
                 ${STAGE_LABELS[curStage] || curStage} →
@@ -5384,18 +5634,20 @@
                 <a href="/?mesa=${encodeURIComponent(t.id)}" target="_blank" class="btn-table-qr" style="text-decoration:none;" title="Abrir vista de la carta vinculada a ${escHtml(t.name)}">
                   Carta
                 </a>
-                ${isOccupied ? `
+                ${isOccupied && hasPerm('cashier') ? `
                   <button class="btn-table-settle" onclick="openTableSettleModal('${t.id}')" title="Cobrar cuenta y liberar mesa">
                     <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Cobrar
                   </button>
                 ` : ''}
-                <button class="btn-edit-pencil" onclick="editTable('${t.id}')" title="Editar nombre o sillas de la mesa">
-                  <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                </button>
-                <button class="btn-table-del" onclick="deleteTable('${t.id}')" title="Eliminar mesa">
-                  <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                </button>
+                ${hasPerm('mod2_tables') ? `
+                  <button class="btn-edit-pencil" onclick="editTable('${t.id}')" title="Editar nombre o sillas de la mesa">
+                    <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  </button>
+                  <button class="btn-table-del" onclick="deleteTable('${t.id}')" title="Eliminar mesa">
+                    <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                ` : ''}
               </div>
             </div>
           `;
@@ -6438,26 +6690,163 @@
       await loadCustomers();
     }
 
+    // ========================================================
+    // GESTION DE PERSONAL / TRABAJADORES (SOLO ADMINISTRADOR)
+    // ========================================================
+    let allStaffCache = [];
+    let editingStaffId = null;
+
+    async function openStaffModal() {
+      if (!isAdminUser()) return;
+      resetStaffForm();
+      document.getElementById('staffModal').classList.add('active');
+      await loadStaffUsers();
+    }
+    function closeStaffModal() {
+      document.getElementById('staffModal').classList.remove('active');
+    }
+    function resetStaffForm() {
+      editingStaffId = null;
+      const n = document.getElementById('staffNameInput');
+      const p = document.getElementById('staffPinInput');
+      const d = document.getElementById('staffNotesInput');
+      if (n) n.value = '';
+      if (p) { p.value = ''; p.placeholder = 'Ej: 2468'; }
+      if (d) d.value = '';
+      document.querySelectorAll('#staffPermsGrid input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+      const saveSpan = document.querySelector('#btnStaffSave span');
+      if (saveSpan) saveSpan.textContent = 'Crear Acceso de Trabajador';
+      const cancelBtn = document.getElementById('btnStaffCancelEdit');
+      if (cancelBtn) cancelBtn.style.display = 'none';
+    }
+    async function loadStaffUsers() {
+      try {
+        const res = await fetch('/api/staff', { cache: 'no-store' });
+        if (!res.ok) return;
+        allStaffCache = await res.json();
+        renderStaffList();
+      } catch (e) {}
+    }
+    function renderStaffList() {
+      const box = document.getElementById('staffListContainer');
+      const cnt = document.getElementById('staffTotalCount');
+      if (cnt) cnt.textContent = `${(allStaffCache || []).length} acceso(s)`;
+      if (!box) return;
+      if (!allStaffCache || allStaffCache.length === 0) {
+        box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de trabajadores. Usa el formulario superior para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
+        return;
+      }
+      box.innerHTML = allStaffCache.map(u => {
+        const pills = (u.perms || []).map(k => `<span class="staff-perm-pill">${escHtml(PERM_LABELS[k] || k)}</span>`).join('');
+        return `
+          <div class="staff-row-card ${u.active ? '' : 'is-paused'}">
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <strong style="font-size:0.88rem; color:var(--text-main);">${escHtml(u.name)}</strong>
+                <span class="table-state-badge ${u.active ? 'state-libre' : 'state-ocupada'}">${u.active ? 'Activo' : 'Pausado'}</span>
+              </div>
+              ${u.notes ? `<div style="font-size:0.71rem; color:var(--text-muted); margin-top:2px;">${escHtml(u.notes)}</div>` : ''}
+              <div class="staff-perms-row">${pills}</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" class="btn-action" style="padding:4px 8px; font-size:0.68rem;" onclick="editStaffUser('${escHtml(u.id)}')">Editar</button>
+              <button type="button" class="btn-action" style="padding:4px 8px; font-size:0.68rem;" onclick="toggleStaffActive('${escHtml(u.id)}', ${u.active ? 'false' : 'true'})">${u.active ? 'Pausar' : 'Activar'}</button>
+              <button type="button" class="btn-action" style="padding:4px 8px; font-size:0.68rem; color:#E11D48;" onclick="deleteStaffUser('${escHtml(u.id)}')">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function editStaffUser(id) {
+      const u = (allStaffCache || []).find(x => x.id === id);
+      if (!u) return;
+      editingStaffId = u.id;
+      document.getElementById('staffNameInput').value = u.name || '';
+      const pinEl = document.getElementById('staffPinInput');
+      pinEl.value = '';
+      pinEl.placeholder = 'Dejar vacío para conservar PIN';
+      document.getElementById('staffNotesInput').value = u.notes || '';
+      const pset = new Set(u.perms || []);
+      document.querySelectorAll('#staffPermsGrid input[type="checkbox"]').forEach(cb => {
+        cb.checked = pset.has(cb.value);
+      });
+      const saveSpan = document.querySelector('#btnStaffSave span');
+      if (saveSpan) saveSpan.textContent = 'Actualizar Trabajador';
+      document.getElementById('btnStaffCancelEdit').style.display = 'inline-flex';
+      document.getElementById('staffNameInput').focus();
+    }
+    async function saveStaffUser() {
+      const name = (document.getElementById('staffNameInput').value || '').trim();
+      const pin = (document.getElementById('staffPinInput').value || '').replace(/\D/g, '').trim();
+      const notes = (document.getElementById('staffNotesInput').value || '').trim();
+      const perms = Array.from(document.querySelectorAll('#staffPermsGrid input[type="checkbox"]:checked')).map(cb => cb.value);
+
+      if (name.length < 2) { alert('Ingresa un nombre o puesto para el trabajador.'); return; }
+      if (!editingStaffId && (pin.length < 4 || pin.length > 8)) { alert('El PIN debe tener entre 4 y 8 dígitos.'); return; }
+      if (editingStaffId && pin && (pin.length < 4 || pin.length > 8)) { alert('El nuevo PIN debe tener entre 4 y 8 dígitos.'); return; }
+      if (perms.length === 0) { alert('Activa al menos 1 módulo o permiso para este trabajador.'); return; }
+
+      const isEdit = !!editingStaffId;
+      const url = isEdit ? `/api/staff/${encodeURIComponent(editingStaffId)}` : '/api/staff';
+      const payload = { name, notes, perms };
+      if (pin) payload.pin = pin;
+
+      const res = await fetch(url, {
+        method: isEdit ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.error || 'No se pudo guardar el acceso.');
+        return;
+      }
+      resetStaffForm();
+      await loadStaffUsers();
+    }
+    async function toggleStaffActive(id, active) {
+      await fetch(`/api/staff/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active })
+      });
+      await loadStaffUsers();
+    }
+    async function deleteStaffUser(id) {
+      if (!confirm('¿Eliminar este acceso de trabajador?')) return;
+      await fetch(`/api/staff/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (editingStaffId === id) resetStaffForm();
+      await loadStaffUsers();
+    }
+
     // INICIALIZACION PROTEGIDA POR PIN
     initTheme();
     renderDishPhotoSlots();
 
     function startDashboardAfterAuth() {
       loadStats();
-      loadOrders();
-      loadTables();
+      if (hasPerm('mod1_kitchen') || hasPerm('reports') || hasPerm('mod2_tables') || hasPerm('cashier')) {
+        loadOrders();
+      }
+      if (hasPerm('mod2_tables') || hasPerm('cashier') || hasPerm('mod1_kitchen')) {
+        loadTables();
+      }
       loadDishes();
       if (!adminPollingStarted) {
         adminPollingStarted = true;
         setInterval(() => {
           if (document.hidden || !adminUnlocked) return;
           loadStats();
-          loadOrders();
+          if (hasPerm('mod1_kitchen') || hasPerm('reports') || hasPerm('mod2_tables') || hasPerm('cashier')) {
+            loadOrders();
+          }
         }, 3000);
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden && adminUnlocked) {
             loadStats();
-            loadOrders();
+            if (hasPerm('mod1_kitchen') || hasPerm('reports') || hasPerm('mod2_tables') || hasPerm('cashier')) {
+              loadOrders();
+            }
           }
         });
       }
@@ -6473,6 +6862,7 @@
           });
           const data = await res.json();
           if (res.ok && data.ok) {
+            applyUserPermissions(data.user);
             hideLoginOverlay();
             startDashboardAfterAuth();
             return;
@@ -6842,6 +7232,112 @@
       </div>
       <div class="modal-foot">
         <button class="btn-action" onclick="closeCustomersModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERSONAL Y PERMISOS (SOLO ADMINISTRADOR — 2 ROLES: ADMIN / TRABAJADOR) -->
+  <div class="modal-backdrop" id="staffModal">
+    <div class="modal-card" style="max-width: 780px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="display:flex; align-items:center; gap:7px;">
+            <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:#6D28D9;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            Accesos de Personal (Trabajadores)
+          </h3>
+          <span style="font-size:0.72rem; color:var(--text-muted);">Crea accesos con PIN para tu equipo y activa únicamente los módulos que cada persona puede ver.</span>
+        </div>
+        <button class="modal-close" onclick="closeStaffModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="gap:14px;">
+        <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:11px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:grid; grid-template-columns: 1.3fr 0.8fr; gap:8px;">
+            <div class="form-group">
+              <label for="staffNameInput">Nombre o Puesto del Trabajador</label>
+              <input type="text" id="staffNameInput" maxlength="60" placeholder="Ej: Cocina Principal, Mozo Juan, Contador...">
+            </div>
+            <div class="form-group">
+              <label for="staffPinInput">PIN de Acceso (4 a 8 dígitos)</label>
+              <input type="text" inputmode="numeric" id="staffPinInput" maxlength="8" placeholder="Ej: 2468">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="staffNotesInput">Detalles / Observaciones (Opcional)</label>
+            <input type="text" id="staffNotesInput" maxlength="200" placeholder="Ej: Turno mañana, tablet de cocina, estudio contable externo...">
+          </div>
+          <div class="form-group">
+            <label>Módulos y Permisos Habilitados</label>
+            <div class="perm-check-grid" id="staffPermsGrid">
+              <label class="perm-check-card">
+                <input type="checkbox" value="mod1_kitchen">
+                <div>
+                  <div class="perm-check-title">Módulo 1 — Pedidos en Cocina</div>
+                  <div class="perm-check-desc">Ver comandas, fotos, alerta sonora y marcar listo / etapas.</div>
+                </div>
+              </label>
+              <label class="perm-check-card">
+                <input type="checkbox" value="mod2_tables">
+                <div>
+                  <div class="perm-check-title">Módulo 2 — Mesas y QR</div>
+                  <div class="perm-check-desc">Ver mesas ocupadas/libres, QR, carta y crear/editar mesas.</div>
+                </div>
+              </label>
+              <label class="perm-check-card">
+                <input type="checkbox" value="cashier">
+                <div>
+                  <div class="perm-check-title">Cobrar Mesas y Emitir Tickets</div>
+                  <div class="perm-check-desc">Botón Cobrar, generar Ticket PDF y enviar por WhatsApp.</div>
+                </div>
+              </label>
+              <label class="perm-check-card">
+                <input type="checkbox" value="mod3_catalog">
+                <div>
+                  <div class="perm-check-title">Módulo 3 — Catálogo de Platillos</div>
+                  <div class="perm-check-desc">Crear, editar precios, fotos y pausar/publicar platos.</div>
+                </div>
+              </label>
+              <label class="perm-check-card">
+                <input type="checkbox" value="customers">
+                <div>
+                  <div class="perm-check-title">Clientes (DNI / RUC)</div>
+                  <div class="perm-check-desc">Consultar, registrar y corregir clientes memorizados.</div>
+                </div>
+              </label>
+              <label class="perm-check-card">
+                <input type="checkbox" value="reports">
+                <div>
+                  <div class="perm-check-title">Ventas y Reportes (Contador)</div>
+                  <div class="perm-check-desc">Ver Ventas Totales, comandas finalizadas y exportar CSV.</div>
+                </div>
+              </label>
+              <label class="perm-check-card" style="grid-column: 1 / -1;">
+                <input type="checkbox" value="box_manage">
+                <div>
+                  <div class="perm-check-title">Gestión de Caja</div>
+                  <div class="perm-check-desc">Exportar/importar respaldo (.caja) y realizar cierre diario de turno.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
+            <button type="button" class="btn-action" id="btnStaffCancelEdit" style="display:none;" onclick="resetStaffForm()">Cancelar edición</button>
+            <button type="button" class="btn-action primary" id="btnStaffSave" onclick="saveStaffUser()">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Crear Acceso de Trabajador</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Trabajadores Registrados</strong>
+            <span id="staffTotalCount" style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">0 accesos</span>
+          </div>
+          <div class="staff-list-wrap" id="staffListContainer"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-action" onclick="closeStaffModal()">Cerrar</button>
       </div>
     </div>
   </div>

@@ -58,21 +58,65 @@ def _sign(msg: str) -> str:
     return _b64(hmac.new(get_secret(), msg.encode("utf-8"), hashlib.sha256).digest())
 
 
-def issue_token(ttl: int = SESSION_TTL) -> str:
-    payload = json.dumps({"exp": int(time.time() + ttl), "n": secrets.token_hex(4)}, separators=(",", ":"))
+ALL_WORKER_PERMS = (
+    "mod1_kitchen",
+    "mod2_tables",
+    "cashier",
+    "mod3_catalog",
+    "customers",
+    "reports",
+    "box_manage",
+)
+
+
+def issue_token(
+    ttl: int = SESSION_TTL,
+    role: str = "admin",
+    user_id: str = "admin",
+    user_name: str = "Administrador",
+    perms=None,
+) -> str:
+    clean_role = "admin" if role == "admin" else "worker"
+    clean_perms = list(ALL_WORKER_PERMS) if clean_role == "admin" else [p for p in (perms or []) if p in ALL_WORKER_PERMS]
+    payload = json.dumps(
+        {
+            "exp": int(time.time() + ttl),
+            "r": clean_role,
+            "uid": str(user_id or clean_role),
+            "un": str(user_name or ("Administrador" if clean_role == "admin" else "Trabajador"))[:60],
+            "p": clean_perms,
+            "n": secrets.token_hex(4),
+        },
+        separators=(",", ":"),
+    )
     body = _b64(payload.encode("utf-8"))
     return f"{body}.{_sign(body)}"
 
 
-def verify_token(token: str) -> bool:
+def parse_token(token: str):
+    """Devuelve dict de sesion si es valido o None si expiró / firma invalida."""
     try:
         body, sig = str(token or "").split(".", 1)
         if not hmac.compare_digest(sig, _sign(body)):
-            return False
+            return None
         payload = json.loads(_b64d(body).decode("utf-8"))
-        return int(payload.get("exp", 0)) > time.time()
+        if int(payload.get("exp", 0)) <= time.time():
+            return None
+        role = "worker" if payload.get("r") == "worker" else "admin"
+        perms = list(ALL_WORKER_PERMS) if role == "admin" else [p for p in (payload.get("p") or []) if p in ALL_WORKER_PERMS]
+        return {
+            "role": role,
+            "user_id": str(payload.get("uid") or role),
+            "user_name": str(payload.get("un") or ("Administrador" if role == "admin" else "Trabajador")),
+            "perms": perms,
+            "exp": int(payload.get("exp", 0)),
+        }
     except Exception:
-        return False
+        return None
+
+
+def verify_token(token: str) -> bool:
+    return parse_token(token) is not None
 
 
 def sign_receipt(receipt_id: str) -> str:
