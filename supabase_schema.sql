@@ -103,11 +103,13 @@ CREATE TABLE IF NOT EXISTS public.staff_users (
     name TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'worker',
     pin_hash TEXT NOT NULL,
+    pin_plain TEXT DEFAULT '',
     perms JSONB NOT NULL DEFAULT '[]'::jsonb,
     notes TEXT DEFAULT '',
     active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TEXT DEFAULT ''
 );
+ALTER TABLE public.staff_users ADD COLUMN IF NOT EXISTS pin_plain TEXT DEFAULT '';
 
 -- Indices para rendimiento de consultas KDS y mesas
 CREATE INDEX IF NOT EXISTS idx_orders_table_paid ON public.orders(table_id, paid);

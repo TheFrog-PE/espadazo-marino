@@ -1313,18 +1313,206 @@
       flex: 1;
       min-height: 0;
       max-height: none;
-      background: var(--surface);
+      background: transparent;
+      border: none;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding-right: 2px;
     }
+    .customers-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .bento-box.mod-4.expanded-module .customers-cards-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1280px) {
+      .customers-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .cust-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .cust-card:hover {
+      border-color: var(--accent-blue);
+      box-shadow: 0 4px 12px rgba(43, 122, 155, 0.1);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .cust-card {
+      background: #172233;
+      border-color: #27374D;
+    }
+    .cust-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .cust-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(43, 122, 155, 0.12);
+      color: var(--accent-blue);
+      font-family: var(--font-heading);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .cust-name {
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cust-doc-chip {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .cust-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .cust-spent-pill {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 0.76rem;
+      color: var(--primary);
+    }
+    .cust-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
     .mod-4 .staff-list-wrap {
       flex: 1;
       min-height: 0;
       max-height: none;
       overflow-y: auto;
       scrollbar-width: thin;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
       gap: 7px;
       padding-right: 2px;
+    }
+    .bento-box.mod-4.expanded-module .staff-list-wrap {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1280px) {
+      .mod-4 .staff-list-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+    .staff-pin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .staff-pin-card:hover {
+      border-color: #7C3AED;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.1);
+      transform: translateY(-1px);
+    }
+    .staff-pin-card.is-paused {
+      opacity: 0.68;
+    }
+    [data-theme="dark"] .staff-pin-card {
+      background: #172233;
+      border-color: #27374D;
+    }
+    .staff-pin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: rgba(109, 40, 217, 0.08);
+      border: 1px solid rgba(109, 40, 217, 0.22);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #6D28D9;
+      width: fit-content;
+    }
+    [data-theme="dark"] .staff-pin-chip {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(139, 92, 246, 0.35);
+      color: #C4B5FD;
+    }
+    .btn-pin-eye {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      opacity: 0.8;
+    }
+    .btn-pin-eye:hover { opacity: 1; }
+    .pin-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pin-input-wrap input {
+      width: 100%;
+      padding-right: 34px !important;
+    }
+    .pin-input-eye {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+    .pin-input-eye:hover {
+      color: var(--text-main);
+      background: var(--surface-subtle);
     }
     .mod4-search-row {
       display: flex;
@@ -1702,14 +1890,86 @@
     [data-theme="dark"] .box-action-card:hover {
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
-    .box-action-card.export {
-      border-left: 4px solid #0284C7;
+    .box-action-card.export,
+    .box-action-card.import,
+    .box-action-card.shift,
+    .box-action-card.danger {
+      border-left: 1px solid var(--border);
     }
-    .box-action-card.import {
-      border-left: 4px solid #10B981;
+    .box-icon-pill.red {
+      background: rgba(225, 29, 72, 0.11);
+      color: #E11D48;
     }
-    .box-action-card.shift {
-      border-left: 4px solid #F59E0B;
+    [data-theme="dark"] .box-icon-pill.red {
+      background: rgba(244, 63, 94, 0.18);
+      color: #FB7185;
+    }
+    .mod5-box-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mod5-box-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .mod5-box-card:hover {
+      border-color: var(--border-focus);
+      box-shadow: 0 4px 12px rgba(20, 25, 32, 0.06);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .mod5-box-card {
+      background: #172233;
+      border-color: #27374D;
+    }
+    .mod5-box-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mod5-box-card-title {
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .mod5-box-card-sub {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .mod5-box-card-foot {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mod5-box-card-foot .btn-box-cta,
+    .mod5-box-card-foot .btn-box-shift-primary,
+    .mod5-box-card-foot .btn-box-shift-danger {
+      width: 100%;
+      justify-content: center;
+      padding: 6px 8px;
+      font-size: 0.69rem;
+    }
+    .mod5-box-card-foot .custom-file-button {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 7px;
+      font-size: 0.65rem;
+      overflow: hidden;
+    }
+    .mod5-box-card-foot .custom-file-button span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .box-card-header {
@@ -4414,19 +4674,7 @@
               <span id="custTotalCount" style="font-size:0.7rem; font-weight:700; color:var(--text-muted); white-space:nowrap;">0 clientes</span>
             </div>
             <div class="customers-table-wrap">
-              <table class="customers-table">
-                <thead>
-                  <tr>
-                    <th>Documento</th>
-                    <th>Nombre / Razón Social</th>
-                    <th>WhatsApp</th>
-                    <th>Visitas</th>
-                    <th>Consumo</th>
-                    <th style="text-align:right;">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="customersTableBody"></tbody>
-              </table>
+              <div class="customers-cards-grid" id="customersTableBody"></div>
             </div>
           </div>
         </div>
@@ -4458,7 +4706,12 @@
                 </div>
                 <div class="form-group">
                   <label for="staffPinInput">PIN (4 a 8 dígitos)</label>
-                  <input type="text" inputmode="numeric" id="staffPinInput" maxlength="8" placeholder="Ej: 2468">
+                  <div class="pin-input-wrap">
+                    <input type="text" inputmode="numeric" id="staffPinInput" maxlength="8" placeholder="Ej: 2468" autocomplete="off">
+                    <button type="button" class="pin-input-eye" id="btnToggleStaffPinInput" onclick="toggleStaffInputPinVisibility()" title="Mostrar u ocultar PIN">
+                      <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="form-group">
@@ -4608,73 +4861,83 @@
           </div>
         </div>
 
-        <!-- PESTAÑA 2: GESTION Y MIGRACION DE CAJA -->
+        <!-- PESTAÑA 2: GESTION Y MIGRACION DE CAJA (CARDS EN FILAS DE 2, SIN FRANJAS LATERALES) -->
         <div class="mod-5-tab-pane" id="mod5BoxView">
-          <!-- EXPORTAR -->
-          <div class="box-action-card export">
-            <div class="box-card-header">
-              <div class="box-card-title-group">
+          <div class="mod5-box-grid">
+            <!-- CARD 1: EXPORTAR -->
+            <div class="mod5-box-card">
+              <div class="mod5-box-card-top">
                 <span class="box-icon-pill blue">
-                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 </span>
                 <div>
-                  <h4 class="box-card-title">1. Exportar Caja (.caja)</h4>
-                  <span class="box-card-badge">Respaldo Seguro</span>
+                  <div class="mod5-box-card-title">Exportar Caja</div>
+                  <div class="mod5-box-card-sub">Respaldo seguro (.caja)</div>
                 </div>
               </div>
-              <button type="button" class="btn-box-cta blue" onclick="exportBoxPackage()">
-                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Descargar
-              </button>
+              <div class="mod5-box-card-foot">
+                <button type="button" class="btn-box-cta blue" onclick="exportBoxPackage()">
+                  <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Descargar
+                </button>
+              </div>
             </div>
-            <p class="box-card-desc">Descarga un paquete con menú, fotos, mesas, ajustes y ventas para llevar a otra PC.</p>
-          </div>
 
-          <!-- IMPORTAR -->
-          <div class="box-action-card import">
-            <div class="box-card-header">
-              <div class="box-card-title-group">
+            <!-- CARD 2: IMPORTAR -->
+            <div class="mod5-box-card">
+              <div class="mod5-box-card-top">
                 <span class="box-icon-pill green">
-                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 </span>
                 <div>
-                  <h4 class="box-card-title">2. Importar Caja (.caja / .zip)</h4>
-                  <span class="box-card-badge green">Con Respaldo Previo</span>
+                  <div class="mod5-box-card-title">Importar Caja</div>
+                  <div class="mod5-box-card-sub">Restaurar .caja / .zip</div>
                 </div>
               </div>
+              <div class="mod5-box-card-foot">
+                <label class="custom-file-button" for="boxImportFileInput" title="Elegir archivo .caja o .zip">
+                  <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  <span id="boxFileLabelText">Archivo...</span>
+                </label>
+                <input type="file" id="boxImportFileInput" accept=".caja,.zip" style="display:none;" onchange="handleBoxFileSelected(this)">
+                <button type="button" class="btn-box-cta green" style="width:auto; flex-shrink:0;" onclick="importBoxPackage()">Subir</button>
+              </div>
             </div>
-            <div class="box-import-row">
-              <label class="custom-file-button" for="boxImportFileInput">
-                <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                <span id="boxFileLabelText">Elegir archivo .caja o .zip...</span>
-              </label>
-              <input type="file" id="boxImportFileInput" accept=".caja,.zip" style="display:none;" onchange="handleBoxFileSelected(this)">
-              <button type="button" class="btn-box-cta green" onclick="importBoxPackage()">Restaurar</button>
-            </div>
-          </div>
 
-          <!-- CIERRE / NUEVO TURNO -->
-          <div class="box-action-card shift">
-            <div class="box-card-header">
-              <div class="box-card-title-group">
+            <!-- CARD 3: NUEVO TURNO -->
+            <div class="mod5-box-card">
+              <div class="mod5-box-card-top">
                 <span class="box-icon-pill amber">
-                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
                 </span>
                 <div>
-                  <h4 class="box-card-title">3. Cierre Diario / Nuevo Turno</h4>
-                  <span class="box-card-badge amber">Archiva Ventas</span>
+                  <div class="mod5-box-card-title">Nuevo Turno</div>
+                  <div class="mod5-box-card-sub">Cierre diario • conserva carta</div>
                 </div>
               </div>
+              <div class="mod5-box-card-foot">
+                <button type="button" class="btn-box-shift-primary" onclick="startNewBox('new_shift')">
+                  Cerrar Turno
+                </button>
+              </div>
             </div>
-            <div class="box-shift-actions">
-              <button type="button" class="btn-box-shift-primary" onclick="startNewBox('new_shift')">
-                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                Nuevo Turno (Conservar Carta)
-              </button>
-              <button type="button" class="btn-box-shift-danger" onclick="startNewBox('clean_start')">
-                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                Restaurante en Blanco
-              </button>
+
+            <!-- CARD 4: RESTAURANTE EN BLANCO -->
+            <div class="mod5-box-card">
+              <div class="mod5-box-card-top">
+                <span class="box-icon-pill red">
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </span>
+                <div>
+                  <div class="mod5-box-card-title">Caja en Blanco</div>
+                  <div class="mod5-box-card-sub">Limpia mesas y ventas</div>
+                </div>
+              </div>
+              <div class="mod5-box-card-foot">
+                <button type="button" class="btn-box-shift-danger" onclick="startNewBox('clean_start')">
+                  Reiniciar
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -7490,24 +7753,33 @@
       if (!tbody) return;
       const canWriteCust = hasPerm('customers');
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">No hay clientes memorizados aún.</td></tr>`;
+        tbody.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--text-muted); font-size:0.76rem; border:1px dashed var(--border); border-radius:10px;">No hay clientes memorizados aún.</div>`;
         return;
       }
-      tbody.innerHTML = rows.map(c => `
-        <tr>
-          <td><strong>${escHtml(c.doc_type)}</strong><br><span style="font-family:var(--font-mono); font-size:0.74rem;">${escHtml(c.doc)}</span></td>
-          <td style="font-weight:700;">${escHtml(c.name)}</td>
-          <td>${escHtml(c.phone || '—')}</td>
-          <td>${c.visits || 0}</td>
-          <td style="font-weight:700; color:var(--primary);">S/ ${Number(c.total_spent || 0).toFixed(2)}</td>
-          <td style="text-align:right; white-space:nowrap;">
-            ${canWriteCust ? `
-              <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem;" onclick="editCustomerRow('${escHtml(c.doc)}')">Editar</button>
-              <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem; color:#E11D48;" onclick="deleteCustomerRow('${escHtml(c.doc)}')">×</button>
-            ` : `<span style="font-size:0.66rem; color:var(--text-muted);">Solo lectura</span>`}
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = rows.map(c => {
+        const initials = (c.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+        return `
+          <div class="cust-card">
+            <div class="cust-card-top">
+              <span class="cust-avatar">${escHtml(initials)}</span>
+              <div style="min-width:0; flex:1;">
+                <div class="cust-name" title="${escHtml(c.name)}">${escHtml(c.name)}</div>
+                <div class="cust-doc-chip">${escHtml(c.doc_type)} • ${escHtml(c.doc)}</div>
+              </div>
+              <span class="cust-spent-pill">S/ ${Number(c.total_spent || 0).toFixed(2)}</span>
+            </div>
+            <div class="cust-card-meta">
+              <span>${c.phone ? `WA: ${escHtml(c.phone)}` : 'Sin WhatsApp'} • <strong>${c.visits || 0}</strong> vis.</span>
+              <div class="cust-card-actions">
+                ${canWriteCust ? `
+                  <button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.65rem;" onclick="editCustomerRow('${escHtml(c.doc)}')">Editar</button>
+                  <button type="button" class="btn-action" style="height:24px; padding:0 7px; font-size:0.68rem; color:#E11D48;" onclick="deleteCustomerRow('${escHtml(c.doc)}')" title="Eliminar">×</button>
+                ` : `<span style="font-size:0.64rem; color:var(--text-muted);">Solo lectura</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
     function resetCustomerForm(shouldFocus) {
       editingCustomerDoc = null;
@@ -7629,6 +7901,20 @@
         renderStaffList();
       } catch (e) {}
     }
+    const _revealedStaffPins = new Set();
+
+    function toggleStaffPinReveal(id) {
+      if (_revealedStaffPins.has(id)) _revealedStaffPins.delete(id);
+      else _revealedStaffPins.add(id);
+      renderStaffList();
+    }
+
+    function toggleStaffInputPinVisibility() {
+      const inp = document.getElementById('staffPinInput');
+      if (!inp) return;
+      inp.type = (inp.type === 'password') ? 'text' : 'password';
+    }
+
     function renderStaffList() {
       const box = document.getElementById('staffListContainer');
       const cnt = document.getElementById('staffTotalCount');
@@ -7638,25 +7924,37 @@
       if (tabCnt) tabCnt.textContent = String(total);
       if (!box) return;
       if (!allStaffCache || allStaffCache.length === 0) {
-        box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de personal. Usa el panel <strong>Nuevo Rol</strong> para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
+        box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de personal. Usa el panel <strong>Nuevo Rol</strong> para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
         return;
       }
+      const eyeSvg = '<svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
       box.innerHTML = allStaffCache.map(u => {
         const pills = (u.perms || []).map(k => `<span class="staff-perm-pill">${escHtml(PERM_LABELS[k] || k)}</span>`).join('');
+        const isShown = _revealedStaffPins.has(u.id);
+        const hasPin = !!(u.pin_plain && String(u.pin_plain).trim());
+        const pinLabel = hasPin
+          ? (isShown ? escHtml(u.pin_plain) : '•'.repeat(Math.max(4, String(u.pin_plain).length)))
+          : 'Sin guardar';
         return `
-          <div class="staff-row-card ${u.active ? '' : 'is-paused'}">
-            <div style="min-width:0; flex:1;">
-              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                <strong style="font-size:0.86rem; color:var(--text-main);">${escHtml(u.name)}</strong>
-                <span class="table-state-badge ${u.active ? 'state-libre' : 'state-ocupada'}">${u.active ? 'Activo' : 'Pausado'}</span>
+          <div class="staff-pin-card ${u.active ? '' : 'is-paused'}">
+            <div style="display:flex; flex-direction:column; gap:5px; min-width:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:5px;">
+                <strong style="font-size:0.8rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escHtml(u.name)}">${escHtml(u.name)}</strong>
+                <span class="table-state-badge ${u.active ? 'state-libre' : 'state-ocupada'}" style="flex-shrink:0;">${u.active ? 'Activo' : 'Pausado'}</span>
               </div>
-              ${u.notes ? `<div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${escHtml(u.notes)}</div>` : ''}
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                <span class="staff-pin-chip">
+                  <span>PIN: ${pinLabel}</span>
+                  ${hasPin ? `<button type="button" class="btn-pin-eye" onclick="toggleStaffPinReveal('${escHtml(u.id)}')" title="${isShown ? 'Ocultar PIN' : 'Ver PIN'}">${eyeSvg}</button>` : ''}
+                </span>
+              </div>
+              ${u.notes ? `<div style="font-size:0.66rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escHtml(u.notes)}">${escHtml(u.notes)}</div>` : ''}
               <div class="staff-perms-row">${pills}</div>
             </div>
-            <div style="display:flex; gap:5px; flex-shrink:0;">
-              <button type="button" class="btn-action" style="padding:4px 8px; font-size:0.68rem;" onclick="editStaffUser('${escHtml(u.id)}')">Editar</button>
-              <button type="button" class="btn-action" style="padding:4px 8px; font-size:0.68rem;" onclick="toggleStaffActive('${escHtml(u.id)}', ${u.active ? 'false' : 'true'})">${u.active ? 'Pausar' : 'Activar'}</button>
-              <button type="button" class="btn-action" style="padding:4px 8px; font-size:0.68rem; color:#E11D48;" onclick="deleteStaffUser('${escHtml(u.id)}')">×</button>
+            <div style="display:flex; justify-content:flex-end; gap:4px; padding-top:5px; border-top:1px dashed var(--border);">
+              <button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.65rem;" onclick="editStaffUser('${escHtml(u.id)}')">Editar</button>
+              <button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.65rem;" onclick="toggleStaffActive('${escHtml(u.id)}', ${u.active ? 'false' : 'true'})">${u.active ? 'Pausar' : 'Activar'}</button>
+              <button type="button" class="btn-action" style="height:24px; padding:0 7px; font-size:0.68rem; color:#E11D48;" onclick="deleteStaffUser('${escHtml(u.id)}')" title="Eliminar">×</button>
             </div>
           </div>
         `;
@@ -7669,8 +7967,9 @@
       editingStaffId = u.id;
       document.getElementById('staffNameInput').value = u.name || '';
       const pinEl = document.getElementById('staffPinInput');
-      pinEl.value = '';
-      pinEl.placeholder = 'Vacío para conservar PIN';
+      pinEl.type = 'text';
+      pinEl.value = u.pin_plain || '';
+      pinEl.placeholder = u.pin_plain ? 'PIN actual guardado' : 'Ingresa nuevo PIN para guardarlo';
       document.getElementById('staffNotesInput').value = u.notes || '';
       const pset = new Set(u.perms || []);
       document.querySelectorAll('#staffPermsGrid input[type="checkbox"]').forEach(cb => {

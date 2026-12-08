@@ -1843,7 +1843,7 @@ def api_staff():
         maybe_pull_cloud(min_interval=3.0)
         with get_db() as conn:
             rows = conn.execute("SELECT * FROM staff_users ORDER BY created_at DESC, name ASC").fetchall()
-        return jsonify([row_to_staff(r) for r in rows])
+        return jsonify([row_to_staff(r, include_pin=True) for r in rows])
 
     data = request.get_json(silent=True) or {}
     name = normalize_text(data.get("name") or "", 60)
@@ -1869,17 +1869,17 @@ def api_staff():
             return jsonify({"success": False, "error": "Ese PIN ya está en uso por el Administrador u otro trabajador. Elige un PIN distinto."}), 409
         conn.execute(
             """
-            INSERT INTO staff_users (id, name, role, pin_hash, perms, notes, active, created_at)
-            VALUES (?, ?, 'worker', ?, ?, ?, ?, ?)
+            INSERT INTO staff_users (id, name, role, pin_hash, pin_plain, perms, notes, active, created_at)
+            VALUES (?, ?, 'worker', ?, ?, ?, ?, ?, ?)
             """,
-            (staff_id, name, pin_h, json.dumps(perms, ensure_ascii=False), notes, 1 if active else 0, now_txt),
+            (staff_id, name, pin_h, pin, json.dumps(perms, ensure_ascii=False), notes, 1 if active else 0, now_txt),
         )
         saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (staff_id,)).fetchone())
 
     if is_cloud_enabled():
         push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
 
-    return jsonify({"success": True, "staff": row_to_staff(saved_row)})
+    return jsonify({"success": True, "staff": row_to_staff(saved_row, include_pin=True)})
 
 
 @app.route("/api/staff/<staff_id>", methods=["PATCH", "DELETE"])
@@ -1910,6 +1910,7 @@ def api_staff_detail(staff_id):
             perms_json = cur["perms"]
 
         pin_h = cur["pin_hash"]
+        pin_p = cur["pin_plain"] if "pin_plain" in cur.keys() else ""
         raw_new_pin = re.sub(r"\D", "", str(data.get("pin") or ""))
         if raw_new_pin:
             if not (4 <= len(raw_new_pin) <= 8):
@@ -1917,21 +1918,22 @@ def api_staff_detail(staff_id):
             if _pin_collides(conn, raw_new_pin, exclude_staff_id=str(staff_id)):
                 return jsonify({"success": False, "error": "Ese PIN ya está en uso. Elige un PIN distinto."}), 409
             pin_h = hash_pin(raw_new_pin)
+            pin_p = raw_new_pin
 
         conn.execute(
             """
             UPDATE staff_users
-            SET name = ?, pin_hash = ?, perms = ?, notes = ?, active = ?
+            SET name = ?, pin_hash = ?, pin_plain = ?, perms = ?, notes = ?, active = ?
             WHERE id = ?
             """,
-            (name, pin_h, perms_json, notes, 1 if active else 0, str(staff_id)),
+            (name, pin_h, pin_p, perms_json, notes, 1 if active else 0, str(staff_id)),
         )
         saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (str(staff_id),)).fetchone())
 
     if is_cloud_enabled():
         push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
 
-    return jsonify({"success": True, "staff": row_to_staff(saved_row)})
+    return jsonify({"success": True, "staff": row_to_staff(saved_row, include_pin=True)})
 
 
 @app.route("/api/reports/export.csv", methods=["GET"])

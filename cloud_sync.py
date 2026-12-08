@@ -713,6 +713,7 @@ def _staff_to_cloud(row: dict) -> dict:
         "name": str(row.get("name") or ""),
         "role": str(row.get("role") or "worker"),
         "pin_hash": str(row.get("pin_hash") or ""),
+        "pin_plain": str(row.get("pin_plain") or ""),
         "perms": perms_list,
         "notes": str(row.get("notes") or ""),
         "active": bool(row.get("active", True)),
@@ -725,14 +726,15 @@ def _upsert_local_staff(conn, u: dict) -> None:
     conn.execute(
         """
         INSERT OR REPLACE INTO staff_users
-        (id, name, role, pin_hash, perms, notes, active, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        (id, name, role, pin_hash, pin_plain, perms, notes, active, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             str(u["id"]),
             str(u.get("name") or ""),
             str(u.get("role") or "worker"),
             str(u.get("pin_hash") or ""),
+            str(u.get("pin_plain") or ""),
             json.dumps(perms, ensure_ascii=False),
             str(u.get("notes") or ""),
             1 if u.get("active", True) else 0,
