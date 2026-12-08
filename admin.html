@@ -6469,7 +6469,7 @@
     // MODAL DE RESUMEN DETALLADO DE COMANDA
     function openOrderDetailModal(orderId) {
       currentSelectedOrderId = orderId;
-      const ord = (allOrdersCache || []).find(o => o.id === orderId);
+      const ord = (allOrdersCache || []).find(o => o.id === orderId) || (allOrdersFullCache || []).find(o => o.id === orderId);
       if (!ord) return;
 
       document.getElementById("modalOrderTitle").innerText = `Comanda #${ord.id}`;
@@ -6964,6 +6964,7 @@
         setTimeout(() => {
           loadTables();
           if (allDishesCache && allDishesCache.length > 0) renderDishesGrid();
+          if (typeof loadReceipts === 'function') loadReceipts();
         }, 50);
 
         if (isHoldingConfirm) return;
@@ -8682,14 +8683,18 @@
 
     let activeMod5Tab = 'reports';
     let allReceiptsCache = [];
+    let allOrdersFullCache = [];
     let currentTaxRate = 18;
 
     async function loadReceipts() {
       if (!hasPerm('reports') && !hasPerm('cashier')) return;
       try {
-        const res = await fetch('/api/receipts', { cache: 'no-store' });
-        if (!res.ok) return;
-        allReceiptsCache = await res.json();
+        const [resRcp, resAll] = await Promise.all([
+          fetch('/api/receipts', { cache: 'no-store' }),
+          fetch('/api/orders', { cache: 'no-store' })
+        ]);
+        if (resRcp.ok) allReceiptsCache = await resRcp.json();
+        if (resAll.ok) allOrdersFullCache = await resAll.json();
         renderMod5Analytics();
       } catch (e) {}
     }
@@ -8726,7 +8731,7 @@
     }
 
     function renderMod5Analytics() {
-      const orders = allOrdersCache || [];
+      const orders = (allOrdersFullCache && allOrdersFullCache.length > 0) ? allOrdersFullCache : (allOrdersCache || []);
       const receipts = allReceiptsCache || [];
       const rate = Number(currentTaxRate) || 0;
       const divisor = 1 + (rate / 100);
