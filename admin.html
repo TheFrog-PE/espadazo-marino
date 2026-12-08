@@ -5418,6 +5418,72 @@
     .csel-option.is-selected .csel-check {
       opacity: 1;
     }
+    .csel-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .csel-add-footer {
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    [data-theme="dark"] .csel-add-footer {
+      border-top-color: rgba(148, 163, 184, 0.18);
+    }
+    .csel-add-input {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .csel-add-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .csel-add-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(201, 83, 50, 0.18);
+    }
+    [data-theme="dark"] .csel-add-input {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #F8FAFC;
+    }
+    .csel-add-btn {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: filter 0.14s, transform 0.12s;
+    }
+    .csel-add-btn:hover {
+      filter: brightness(1.08);
+    }
+    .csel-add-btn:active {
+      transform: scale(0.95);
+    }
     @keyframes cselPopIn {
       from { opacity: 0; transform: translateY(-4px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -5695,7 +5761,7 @@
             <div class="editor-two-col">
               <div class="form-group">
                 <label for="dishCategoryInput">Categoría</label>
-                <select id="dishCategoryInput">
+                <select id="dishCategoryInput" data-allow-add-category="1">
                   <option value="combos">Combos & Dúos</option>
                   <option value="ceviches">Ceviches al Paso</option>
                   <option value="chicharrones">Chicharrones</option>
@@ -5782,7 +5848,7 @@
 
         <!-- PANEL DERECHO: FILTROS + GRILLA DE PLATILLOS -->
         <div class="inline-catalog-pane">
-          <div class="category-filter-bar">
+          <div class="category-filter-bar" id="adminCategoryFilterBar">
             <button class="btn-cat-pill active" onclick="filterDishes('all', this)">Todos los Platillos</button>
             <button class="btn-cat-pill" onclick="filterDishes('combos', this)">Combos & Dúos</button>
             <button class="btn-cat-pill" onclick="filterDishes('ceviches', this)">Ceviches al Paso</button>
@@ -7216,14 +7282,134 @@
     let prevOrdersCount = 0;
     let allDishesCache = [];
 
+    const DEFAULT_CATEGORIES = [
+      { id: "combos", label: "Combos & Dúos" },
+      { id: "ceviches", label: "Ceviches al Paso" },
+      { id: "chicharrones", label: "Chicharrones" },
+      { id: "wok", label: "Wok & Arroces" },
+      { id: "fuentes", label: "Fuentes" },
+      { id: "bebidas", label: "Bebidas" }
+    ];
+    let customCategories = [];
     const CATEGORY_NAMES = {
       combos: "Combos & Dúos",
+      duos: "Combos & Dúos",
       ceviches: "Ceviches al Paso",
       chicharrones: "Chicharrones",
       wok: "Wok & Arroces",
+      arroces: "Wok & Arroces",
       fuentes: "Fuentes",
       bebidas: "Bebidas"
     };
+
+    function _slugifyCategory(label) {
+      return String(label || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 36);
+    }
+
+    function getAllCategories() {
+      const merged = [];
+      const seen = new Set();
+      const addItem = (id, label) => {
+        const cleanId = String(id || "").trim().toLowerCase();
+        if (!cleanId) return;
+        const normId = cleanId === "duos" ? "combos" : (cleanId === "arroces" ? "wok" : cleanId);
+        if (seen.has(normId)) return;
+        seen.add(normId);
+        const finalLabel = String(label || CATEGORY_NAMES[normId] || normId).trim();
+        CATEGORY_NAMES[normId] = finalLabel;
+        merged.push({ id: normId, label: finalLabel });
+      };
+      DEFAULT_CATEGORIES.forEach(c => addItem(c.id, c.label));
+      (customCategories || []).forEach(c => {
+        if (c && c.id && c.label) addItem(c.id, c.label);
+      });
+      (allDishesCache || []).forEach(d => {
+        if (d && d.category) {
+          const pretty = d.category.replace(/-/g, " ").replace(/\b\w/g, ch => ch.toUpperCase());
+          addItem(d.category, CATEGORY_NAMES[d.category] || pretty);
+        }
+      });
+      return merged;
+    }
+
+    function syncCategoryUI() {
+      const cats = getAllCategories();
+      const sel = document.getElementById("dishCategoryInput");
+      if (sel) {
+        const currentVal = sel.value || "combos";
+        sel.innerHTML = cats.map(c => `<option value="${escHtml(c.id)}">${escHtml(c.label)}</option>`).join("");
+        const hasCurrent = cats.some(c => c.id === currentVal);
+        sel.value = hasCurrent ? currentVal : (cats[0]?.id || "combos");
+      }
+      const bar = document.getElementById("adminCategoryFilterBar");
+      if (bar) {
+        const pills = [
+          `<button class="btn-cat-pill ${activeCategoryFilter === 'all' ? 'active' : ''}" onclick="filterDishes('all', this)">Todos los Platillos</button>`,
+          ...cats.map(c => `<button class="btn-cat-pill ${activeCategoryFilter === c.id ? 'active' : ''}" onclick="filterDishes('${escHtml(c.id)}', this)">${escHtml(c.label)}</button>`)
+        ];
+        bar.innerHTML = pills.join("");
+      }
+    }
+
+    async function loadCustomCategories() {
+      try {
+        const res = await fetch('/api/public/config?_=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const cfg = await res.json();
+          if (Array.isArray(cfg.custom_categories)) {
+            customCategories = cfg.custom_categories;
+          }
+        }
+      } catch (e) {}
+      syncCategoryUI();
+    }
+
+    async function addCustomCategory(rawLabel) {
+      const label = String(rawLabel || "").trim().replace(/\s+/g, " ");
+      if (label.length < 2) {
+        showAppToast("Escribe un nombre de categoría (mín. 2 letras)", "warn");
+        return null;
+      }
+      const slug = _slugifyCategory(label);
+      if (!slug) {
+        showAppToast("Nombre de categoría inválido", "warn");
+        return null;
+      }
+      const existing = getAllCategories().find(c => c.id === slug || c.label.toLowerCase() === label.toLowerCase());
+      const sel = document.getElementById("dishCategoryInput");
+      if (existing) {
+        if (sel) {
+          sel.value = existing.id;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        showAppToast(`Categoría "${existing.label}" seleccionada`, "info");
+        return existing;
+      }
+      const newCat = { id: slug, label };
+      customCategories.push(newCat);
+      CATEGORY_NAMES[slug] = label;
+      syncCategoryUI();
+      if (sel) {
+        sel.value = slug;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      showAppToast(`Categoría "${label}" agregada a la carta`, "ok");
+      try {
+        await fetch('/api/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ categories: customCategories })
+        });
+      } catch (e) {
+        console.error("Error guardando categoría:", e);
+      }
+      return newCat;
+    }
 
     async function loadStats() {
       try {
@@ -8265,6 +8451,7 @@
       try {
         const res = await fetch('/api/dishes');
         allDishesCache = await res.json();
+        syncCategoryUI();
         renderDishesGrid();
       } catch (e) {
         console.error("Error loading dishes:", e);
@@ -8276,7 +8463,13 @@
       let list = allDishesCache;
 
       if (activeCategoryFilter !== 'all') {
-        list = list.filter(d => { const dc = (d.category || '').toLowerCase(); const af = activeCategoryFilter.toLowerCase(); return (af === 'combos' || af === 'duos') ? (dc === 'combos' || dc === 'duos') : dc === af; });
+        list = list.filter(d => {
+          const dc = (d.category || '').toLowerCase();
+          const af = activeCategoryFilter.toLowerCase();
+          if (af === 'combos' || af === 'duos') return dc === 'combos' || dc === 'duos';
+          if (af === 'wok' || af === 'arroces') return dc === 'wok' || dc === 'arroces';
+          return dc === af;
+        });
       }
 
       if (list.length === 0) {
@@ -10225,8 +10418,12 @@
           const menu = document.createElement('div');
           menu.className = 'csel-menu';
           menu.setAttribute('role', 'listbox');
-          menu.style.width = `${Math.max(rect.width, 160)}px`;
-          menu.style.left = `${Math.min(rect.left, window.innerWidth - Math.max(rect.width, 160) - 8)}px`;
+          const menuW = Math.max(rect.width, sel.dataset.allowAddCategory === '1' ? 215 : 160);
+          menu.style.width = `${menuW}px`;
+          menu.style.left = `${Math.min(rect.left, window.innerWidth - menuW - 8)}px`;
+
+          const listWrap = document.createElement('div');
+          listWrap.className = 'csel-options-list';
 
           Array.from(sel.options).forEach((opt) => {
             const item = document.createElement('button');
@@ -10245,11 +10442,56 @@
               closeAllCustomSelects();
               trigger.focus();
             });
-            menu.appendChild(item);
+            listWrap.appendChild(item);
           });
+          menu.appendChild(listWrap);
+
+          if (sel.dataset.allowAddCategory === '1') {
+            const footer = document.createElement('div');
+            footer.className = 'csel-add-footer';
+            footer.addEventListener('click', (ev) => ev.stopPropagation());
+            const addInput = document.createElement('input');
+            addInput.type = 'text';
+            addInput.className = 'csel-add-input';
+            addInput.placeholder = '+ Nueva categoría...';
+            addInput.maxLength = 40;
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'csel-add-btn';
+            addBtn.title = 'Agregar categoría';
+            addBtn.innerHTML = `<svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+
+            const submitNewCat = async () => {
+              const created = await addCustomCategory(addInput.value);
+              if (created) {
+                syncLabel();
+                closeAllCustomSelects();
+                trigger.focus();
+              } else {
+                addInput.focus();
+              }
+            };
+            addBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              submitNewCat();
+            });
+            addInput.addEventListener('keydown', (ev) => {
+              ev.stopPropagation();
+              if (ev.key === 'Enter') {
+                ev.preventDefault();
+                submitNewCat();
+              } else if (ev.key === 'Escape') {
+                closeAllCustomSelects();
+                trigger.focus();
+              }
+            });
+            footer.appendChild(addInput);
+            footer.appendChild(addBtn);
+            menu.appendChild(footer);
+          }
 
           document.body.appendChild(menu);
-          const menuH = Math.min(240, menu.scrollHeight + 10);
+          const menuH = Math.min(290, menu.scrollHeight + 10);
           const spaceBelow = window.innerHeight - rect.bottom - 10;
           if (spaceBelow < menuH && rect.top > menuH + 10) {
             menu.style.top = `${Math.max(8, rect.top - menuH - 6)}px`;
@@ -10284,13 +10526,13 @@
       });
       window.addEventListener('resize', closeAllCustomSelects);
       window.addEventListener('scroll', (e) => {
-        if (openMenuEl && e.target !== openMenuEl) closeAllCustomSelects();
+        if (openMenuEl && !openMenuEl.contains(e.target)) closeAllCustomSelects();
       }, true);
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', enhanceAll);
+        document.addEventListener('DOMContentLoaded', () => { enhanceAll(); loadCustomCategories(); });
       } else {
-        setTimeout(enhanceAll, 0);
+        setTimeout(() => { enhanceAll(); loadCustomCategories(); }, 0);
       }
       window.refreshCustomSelects = enhanceAll;
     })();

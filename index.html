@@ -2198,7 +2198,49 @@
 
     // WhatsApp Phone (sincronizado desde el servidor)
     let waPhone = "51987654321";
+    let customCategories = [];
     document.getElementById('footerPhoneDisplay').innerText = `+${waPhone}`;
+
+    function renderCategoryTabs() {
+      const wrap = document.getElementById('categoriesScroll');
+      if (!wrap) return;
+      const baseTabs = [
+        { id: 'todos', label: 'Todos los Platillos' },
+        { id: 'duos', label: 'Combos & Dúos' },
+        { id: 'ceviches', label: 'Ceviches al Paso' },
+        { id: 'chicharrones', label: 'Chicharrones' },
+        { id: 'arroces', label: 'Wok & Arroces' },
+        { id: 'fuentes', label: 'Fuentes para Compartir' },
+        { id: 'bebidas', label: 'Bebidas Caseras' }
+      ];
+      const norm = (id) => {
+        const s = String(id || '').trim().toLowerCase();
+        if (s === 'combos') return 'duos';
+        if (s === 'wok') return 'arroces';
+        return s;
+      };
+      const seen = new Set(baseTabs.map(t => t.id));
+      const allTabs = [...baseTabs];
+      (customCategories || []).forEach(c => {
+        if (!c || !c.id || !c.label) return;
+        const nid = norm(c.id);
+        if (!nid || seen.has(nid)) return;
+        seen.add(nid);
+        allTabs.push({ id: nid, label: String(c.label).trim() });
+      });
+      (dishes || []).forEach(d => {
+        const nid = norm(d && d.category);
+        if (!nid || seen.has(nid)) return;
+        seen.add(nid);
+        const pretty = nid.replace(/-/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+        allTabs.push({ id: nid, label: pretty });
+      });
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const curNorm = norm(currentCategory);
+      wrap.innerHTML = allTabs.map(t =>
+        `<button class="tab-btn ${curNorm === t.id ? 'active' : ''}" onclick="filterCategory('${esc(t.id)}', this)">${esc(t.label)}</button>`
+      ).join('');
+    }
 
     async function loadPublicConfig() {
       try {
@@ -2209,6 +2251,10 @@
             waPhone = String(cfg.phone).replace(/\D/g, '') || waPhone;
             const fp = document.getElementById('footerPhoneDisplay');
             if (fp) fp.innerText = `+${waPhone}`;
+          }
+          if (Array.isArray(cfg.custom_categories)) {
+            customCategories = cfg.custom_categories;
+            renderCategoryTabs();
           }
         }
       } catch (e) {}
@@ -2522,6 +2568,7 @@
         list = list.filter(d => {
           const dc = (d.category || '').toLowerCase();
           if (cat === 'duos' || cat === 'combos') return dc === 'duos' || dc === 'combos';
+          if (cat === 'arroces' || cat === 'wok') return dc === 'arroces' || dc === 'wok';
           return dc === cat;
         });
       }
@@ -2969,6 +3016,7 @@
           const apiDishes = await res.json();
           if (apiDishes && apiDishes.length > 0) {
             dishes = apiDishes;
+            renderCategoryTabs();
             applyFilters();
           }
         }

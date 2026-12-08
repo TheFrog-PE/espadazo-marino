@@ -576,18 +576,53 @@ def api_login():
 
 @app.route("/api/public/config", methods=["GET"])
 def api_public_config():
-    """Configuracion publica no sensible para la carta (WhatsApp, nombre, aviso)."""
+    """Configuracion publica no sensible para la carta (WhatsApp, nombre, aviso, categorias)."""
     maybe_pull_cloud(min_interval=5.0)
     with get_db() as conn:
         s = get_all_settings(conn)
+    raw_cats = s.get("custom_categories", [])
+    if not isinstance(raw_cats, list):
+        raw_cats = []
     return jsonify(
         {
             "restaurant_name": s.get("restaurant_name", "Espadazo Marino"),
             "phone": s.get("phone", "51987654321"),
             "broadcast_msg": s.get("broadcast_msg", ""),
             "public_url": _resolve_base_url(s),
+            "custom_categories": raw_cats,
         }
     )
+
+
+@app.route("/api/categories", methods=["POST"])
+@perm_required("mod3_catalog")
+def api_save_categories():
+    """Guarda lista de categorias personalizadas y sincroniza con Supabase."""
+    data = request.get_json(silent=True) or {}
+    raw = data.get("categories")
+    if not isinstance(raw, list):
+        return jsonify({"success": False, "error": "Formato de categorías inválido."}), 400
+    clean = []
+    seen = set()
+    for item in raw[:40]:
+        if not isinstance(item, dict):
+            continue
+        cid = str(item.get("id") or "").strip().lower()[:40]
+        lbl = str(item.get("label") or "").strip()[:50]
+        if not cid or not lbl or cid in seen:
+            continue
+        seen.add(cid)
+        clean.append({"id": cid, "label": lbl})
+    with get_db(write=True) as conn:
+        set_setting(conn, "custom_categories", clean)
+        cloud_on = is_cloud_enabled(conn)
+    if cloud_on:
+        push_entity_to_cloud(
+            "settings",
+            [{"key": "custom_categories", "value": json.dumps(clean, ensure_ascii=False)}],
+            on_conflict="key",
+        )
+    return jsonify({"success": True, "categories": clean})
 
 
 @app.route("/api/stats", methods=["GET"])
