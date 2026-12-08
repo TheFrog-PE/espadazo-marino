@@ -1221,13 +1221,215 @@
     .mod-5 .btn-box-shift-primary,
     .mod-5 .btn-box-shift-danger { padding: 7px 10px; font-size: 0.72rem; }
     .bento-box.mod-5.expanded-module .mod-5-tab-pane.active {
-      max-width: 920px;
+      max-width: 1280px;
       width: 100%;
       margin: 0 auto;
       gap: 14px;
     }
     .bento-box.mod-5.expanded-module .mod5-kpi-val {
       font-size: 1.4rem;
+    }
+    .mod5-compact-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .mod5-compact-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .mod5-compact-chip span {
+      font-size: 0.58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .mod5-compact-chip strong {
+      font-family: var(--font-heading);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .bento-box.mod-5.expanded-module .mod5-compact-strip {
+      display: none;
+    }
+    .mod5-expanded-only {
+      display: none;
+    }
+    .bento-box.mod-5.expanded-module .mod5-expanded-only {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mod5-analytics-3col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mod5-analytics-2col {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 1080px) {
+      .mod5-analytics-3col,
+      .mod5-analytics-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+    .mod5-panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    [data-theme="dark"] .mod5-panel-card,
+    [data-theme="dark"] .mod5-compact-chip {
+      background: #172233;
+      border-color: #27374D;
+    }
+    .mod5-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .mod5-panel-title {
+      font-family: var(--font-heading);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mod5-tax-pills {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .mod5-tax-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 0.64rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mod5-tax-pill.active {
+      background: #059669;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+    .mod5-kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .mod5-kv-row strong {
+      font-family: var(--font-heading);
+      color: var(--text-main);
+      font-weight: 800;
+    }
+    .mod5-kv-row.total {
+      border-top: 1px dashed var(--border);
+      padding-top: 7px;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+    .mod5-kv-row.total strong {
+      color: #059669;
+      font-size: 0.96rem;
+    }
+    .mod5-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mod5-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+    .mod5-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .mod5-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      transition: width 0.3s ease;
+    }
+    .mod5-bar-fill.green { background: #10B981; }
+    .mod5-bar-fill.amber { background: #F59E0B; }
+    .mod5-bar-fill.purple { background: #7C3AED; }
+    .mod5-bar-fill.primary { background: var(--primary); }
+    .mod5-top-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .mod5-top-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mod5-shift-alert {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.09);
+      color: #047857;
+    }
+    .mod5-shift-alert.has-open {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.11);
+      color: #B45309;
+    }
+    [data-theme="dark"] .mod5-shift-alert {
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+    [data-theme="dark"] .mod5-shift-alert.has-open {
+      color: #FBBF24;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .mod5-legal-note {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border-radius: 8px;
+      padding: 6px 8px;
+      line-height: 1.35;
     }
     .mod-4-body {
       display: flex;
@@ -4835,7 +5037,7 @@
           <span id="mod5TabHint" style="font-size:0.64rem; color:var(--text-muted); font-weight:600;">Ventas y exportación</span>
         </div>
 
-        <!-- PESTAÑA 1: REPORTES Y VENTAS (4 COLUMNAS: 3 KPIS + BOTON CUADRADO EXPORTAR CSV) -->
+        <!-- PESTAÑA 1: REPORTES Y VENTAS (4 COLUMNAS + PANEL FINANCIERO EXPANDIDO) -->
         <div class="mod-5-tab-pane active" id="mod5ReportsView">
           <div class="mod5-kpi-grid">
             <div class="mod5-kpi-card">
@@ -4850,16 +5052,137 @@
               <span class="mod5-kpi-label">Pendientes</span>
               <strong class="mod5-kpi-val pending" id="mod5PendingVal">0</strong>
             </div>
-            <button type="button" class="mod5-btn-csv-square" id="btnExportReportsCsv" onclick="exportReportsCsv()" title="Descargar historial completo de ventas en formato Excel / CSV">
+            <button type="button" class="mod5-btn-csv-square" id="btnExportReportsCsv" onclick="exportReportsCsv()" title="Descargar reporte contable completo en formato Excel / CSV">
               <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Exportar CSV</span>
               <span class="sub">Reporte Excel</span>
             </button>
           </div>
+
+          <!-- FRANJA COMPACTA (SOLO EN VISTA GENERAL) -->
+          <div class="mod5-compact-strip">
+            <div class="mod5-compact-chip">
+              <span>Op. Gravada</span>
+              <strong id="mod5CompactOp">S/ 0.00</strong>
+            </div>
+            <div class="mod5-compact-chip">
+              <span id="mod5CompactIgvLbl">IGV (18%)</span>
+              <strong id="mod5CompactIgv">S/ 0.00</strong>
+            </div>
+            <div class="mod5-compact-chip">
+              <span>Ticket Prom.</span>
+              <strong id="mod5CompactAvg">S/ 0.00</strong>
+            </div>
+          </div>
+
+          <!-- DASHBOARD FINANCIERO EXPANDIDO (MULTI-RUBRO) -->
+          <div class="mod5-expanded-only">
+            <div class="mod5-analytics-3col">
+              <!-- 1. RESUMEN TRIBUTARIO & TICKET PROMEDIO -->
+              <div class="mod5-panel-card">
+                <div class="mod5-panel-head">
+                  <span class="mod5-panel-title">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#059669;"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    Resumen Tributario
+                  </span>
+                  <div class="mod5-tax-pills" id="mod5TaxPills" title="Configurar tasa de impuesto / IGV">
+                    <button type="button" class="mod5-tax-pill active" data-rate="18" onclick="setTaxRate(18)">18%</button>
+                    <button type="button" class="mod5-tax-pill" data-rate="10" onclick="setTaxRate(10)">10%</button>
+                    <button type="button" class="mod5-tax-pill" data-rate="0" onclick="setTaxRate(0)">0%</button>
+                  </div>
+                </div>
+                <div class="mod5-kv-row"><span>Operación Gravada / Base</span><strong id="mod5TaxOp">S/ 0.00</strong></div>
+                <div class="mod5-kv-row"><span id="mod5TaxRateLabel">Impuesto / IGV (18%)</span><strong id="mod5TaxIgv">S/ 0.00</strong></div>
+                <div class="mod5-kv-row"><span>Ticket Promedio</span><strong id="mod5AvgTicket">S/ 0.00</strong></div>
+                <div class="mod5-kv-row total"><span>Total Recaudado</span><strong id="mod5TaxTotal">S/ 0.00</strong></div>
+                <div class="mod5-legal-note">Control interno contable. Los comprobantes emitidos son notas de control (listo para integrar PSE/OSE SUNAT).</div>
+              </div>
+
+              <!-- 2. ARQUEO POR MEDIO DE PAGO -->
+              <div class="mod5-panel-card">
+                <div class="mod5-panel-head">
+                  <span class="mod5-panel-title">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--accent-blue);"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Arqueo por Medio de Pago
+                  </span>
+                  <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;" id="mod5PayTotalCount">0 tickets</span>
+                </div>
+                <div id="mod5PaymentBreakdown" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+
+              <!-- 3. DESGLOSE POR CANAL DE VENTA -->
+              <div class="mod5-panel-card">
+                <div class="mod5-panel-head">
+                  <span class="mod5-panel-title">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#7C3AED;"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    Canales de Venta
+                  </span>
+                  <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;" id="mod5ChannelCount">0 órdenes</span>
+                </div>
+                <div id="mod5ChannelBreakdown" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+            </div>
+
+            <div class="mod5-analytics-2col">
+              <!-- 4. TOP 5 ITEMS MAS VENDIDOS -->
+              <div class="mod5-panel-card">
+                <div class="mod5-panel-head">
+                  <span class="mod5-panel-title">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--primary);"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Top 5 Ítems Más Vendidos
+                  </span>
+                  <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;">Productos / Servicios</span>
+                </div>
+                <div id="mod5TopItemsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+
+              <!-- 5. VENTAS POR HORA (HORAS PICO) -->
+              <div class="mod5-panel-card">
+                <div class="mod5-panel-head">
+                  <span class="mod5-panel-title">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#D97706;"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                    Ventas por Hora (Horas Pico)
+                  </span>
+                  <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;" id="mod5PeakHourLbl">—</span>
+                </div>
+                <div id="mod5HourlyChart" style="min-height:160px; display:flex; align-items:center; justify-content:center;"></div>
+              </div>
+            </div>
+
+            <!-- 6. HISTORIAL DE VENTAS COBRADAS -->
+            <div class="mod5-panel-card">
+              <div class="mod5-panel-head">
+                <span class="mod5-panel-title">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#059669;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  Historial de Ventas Cobradas
+                </span>
+                <span style="font-size:0.68rem; color:var(--text-muted); font-weight:700;" id="mod5HistoryCount">0 registros</span>
+              </div>
+              <div class="customers-table-wrap" style="max-height:240px;">
+                <table class="customers-table">
+                  <thead>
+                    <tr>
+                      <th>Orden</th>
+                      <th>Origen / Canal</th>
+                      <th>Hora</th>
+                      <th>Ítems</th>
+                      <th style="text-align:right;">Total</th>
+                      <th style="text-align:right;">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mod5HistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- PESTAÑA 2: GESTION Y MIGRACION DE CAJA (CARDS EN FILAS DE 2, SIN FRANJAS LATERALES) -->
         <div class="mod-5-tab-pane" id="mod5BoxView">
+          <div class="mod5-shift-alert" id="mod5ShiftAlert">
+            <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Sin órdenes pendientes — listo para cierre de turno.</span>
+          </div>
           <div class="mod5-box-grid">
             <!-- CARD 1: EXPORTAR -->
             <div class="mod5-box-card">
@@ -5647,6 +5970,7 @@
         if (btnText) btnText.innerText = "Contraer";
         const h = document.getElementById('mod1ColHint');
         if (h) h.innerText = (modId === 'mod-1') ? '5 columnas de comandas' : '2 columnas de comandas';
+        if (modId === 'mod-5' && typeof loadReceipts === 'function') { loadReceipts(); renderMod5Analytics(); }
       }
     }
 
@@ -5799,6 +6123,9 @@
           document.getElementById("networkModeLabel").innerText = `Red Wi-Fi: ${data.detected_ip || '192.168.0.100'}:8080`;
         }
 
+        if (typeof data.tax_rate === "number" && !Number.isNaN(data.tax_rate)) {
+          currentTaxRate = data.tax_rate;
+        }
         const mod5Sales = document.getElementById("mod5SalesVal");
         if (mod5Sales && data.total_sales_today !== null && data.total_sales_today !== undefined) {
           mod5Sales.innerText = `S/ ${Number(data.total_sales_today || 0).toFixed(2)}`;
@@ -5807,6 +6134,7 @@
         if (mod5Fin) mod5Fin.innerText = String(data.finalized_orders_count || 0);
         const mod5Pend = document.getElementById("mod5PendingVal");
         if (mod5Pend) mod5Pend.innerText = String(data.active_orders_count || 0);
+        if (typeof renderMod5Analytics === "function") renderMod5Analytics();
 
         window._lastCloudState = {
           configured: !!data.cloud_configured,
@@ -7466,6 +7794,259 @@
     }
 
     let activeMod5Tab = 'reports';
+    let allReceiptsCache = [];
+    let currentTaxRate = 18;
+
+    async function loadReceipts() {
+      if (!hasPerm('reports') && !hasPerm('cashier')) return;
+      try {
+        const res = await fetch('/api/receipts', { cache: 'no-store' });
+        if (!res.ok) return;
+        allReceiptsCache = await res.json();
+        renderMod5Analytics();
+      } catch (e) {}
+    }
+
+    async function setTaxRate(rate) {
+      if (!isAdminUser()) {
+        alert('Solo el Administrador puede cambiar la tasa de impuesto / IGV.');
+        return;
+      }
+      currentTaxRate = Number(rate) || 0;
+      renderMod5Analytics();
+      try {
+        await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tax_rate: currentTaxRate })
+        });
+      } catch (e) {}
+    }
+
+    function _parseOrderHour(ord) {
+      const ts = Number(ord.timestamp || 0);
+      if (ts > 1000000000) {
+        const d = new Date(ts * 1000);
+        return d.getHours();
+      }
+      const m = String(ord.time || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      const ap = (m[3] || '').toUpperCase();
+      if (ap === 'PM' && h < 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      return (h >= 0 && h <= 23) ? h : null;
+    }
+
+    function renderMod5Analytics() {
+      const orders = allOrdersCache || [];
+      const receipts = allReceiptsCache || [];
+      const rate = Number(currentTaxRate) || 0;
+      const divisor = 1 + (rate / 100);
+
+      const totalSales = orders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const paidOrders = orders.filter(o => !!o.paid);
+      const openOrders = orders.filter(o => !o.paid);
+      const opGravada = (totalSales > 0 && rate > 0) ? (totalSales / divisor) : totalSales;
+      const igvVal = rate > 0 ? (totalSales - opGravada) : 0;
+      const avgTicket = orders.length > 0 ? (totalSales / orders.length) : 0;
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt('mod5CompactOp', `S/ ${opGravada.toFixed(2)}`);
+      setTxt('mod5CompactIgvLbl', rate > 0 ? `IGV (${rate}%)` : 'Exonerado (0%)');
+      setTxt('mod5CompactIgv', `S/ ${igvVal.toFixed(2)}`);
+      setTxt('mod5CompactAvg', `S/ ${avgTicket.toFixed(2)}`);
+
+      setTxt('mod5TaxOp', `S/ ${opGravada.toFixed(2)}`);
+      setTxt('mod5TaxRateLabel', rate > 0 ? `Impuesto / IGV (${rate}%)` : 'Impuesto / Exonerado (0%)');
+      setTxt('mod5TaxIgv', `S/ ${igvVal.toFixed(2)}`);
+      setTxt('mod5AvgTicket', `S/ ${avgTicket.toFixed(2)}`);
+      setTxt('mod5TaxTotal', `S/ ${totalSales.toFixed(2)}`);
+
+      document.querySelectorAll('#mod5TaxPills .mod5-tax-pill').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.getAttribute('data-rate')) === rate);
+        btn.style.display = isAdminUser() ? '' : (Number(btn.getAttribute('data-rate')) === rate ? '' : 'none');
+      });
+
+      // 2. ARQUEO POR MEDIO DE PAGO
+      const payEl = document.getElementById('mod5PaymentBreakdown');
+      setTxt('mod5PayTotalCount', `${receipts.length} comprobante(s)`);
+      if (payEl) {
+        if (receipts.length === 0) {
+          payEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:14px 0; text-align:center;">Aún no hay comprobantes cobrados en este turno.</div>`;
+        } else {
+          const payMap = {};
+          let payTotal = 0;
+          receipts.forEach(r => {
+            const m = String(r.payment_method || 'OTRO').trim().toUpperCase();
+            const amt = Number(r.total || 0);
+            payMap[m] = (payMap[m] || 0) + amt;
+            payTotal += amt;
+          });
+          const payRows = Object.entries(payMap).sort((a, b) => b[1] - a[1]);
+          payEl.innerHTML = payRows.map(([method, amt]) => {
+            const pct = payTotal > 0 ? Math.round((amt / payTotal) * 100) : 0;
+            const cls = method.includes('EFECTIVO') ? 'amber' : (method.includes('YAPE') || method.includes('PLIN') ? 'purple' : 'green');
+            return `
+              <div class="mod5-bar-item">
+                <div class="mod5-bar-top">
+                  <strong style="color:var(--text-main);">${escHtml(method)}</strong>
+                  <span><strong>S/ ${amt.toFixed(2)}</strong> <span style="color:var(--text-muted);">(${pct}%)</span></span>
+                </div>
+                <div class="mod5-bar-track"><div class="mod5-bar-fill ${cls}" style="width:${Math.max(4, pct)}%;"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 3. CANALES DE VENTA (DINAMICO MULTI-RUBRO)
+      const chEl = document.getElementById('mod5ChannelBreakdown');
+      setTxt('mod5ChannelCount', `${orders.length} orden(es)`);
+      if (chEl) {
+        if (orders.length === 0) {
+          chEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:14px 0; text-align:center;">Sin ventas registradas en este turno.</div>`;
+        } else {
+          const chMap = {};
+          orders.forEach(o => {
+            const mode = String(o.service_mode || 'En Local').trim();
+            if (!chMap[mode]) chMap[mode] = { count: 0, total: 0 };
+            chMap[mode].count += 1;
+            chMap[mode].total += Number(o.total || 0);
+          });
+          const chRows = Object.entries(chMap).sort((a, b) => b[1].total - a[1].total);
+          const chCols = ['green', 'amber', 'primary', 'purple'];
+          chEl.innerHTML = chRows.map(([mode, info], i) => {
+            const pct = totalSales > 0 ? Math.round((info.total / totalSales) * 100) : 0;
+            return `
+              <div class="mod5-bar-item">
+                <div class="mod5-bar-top">
+                  <strong style="color:var(--text-main);">${escHtml(mode)} <span style="font-weight:600; color:var(--text-muted);">(${info.count})</span></strong>
+                  <span><strong>S/ ${info.total.toFixed(2)}</strong> <span style="color:var(--text-muted);">(${pct}%)</span></span>
+                </div>
+                <div class="mod5-bar-track"><div class="mod5-bar-fill ${chCols[i % chCols.length]}" style="width:${Math.max(4, pct)}%;"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 4. TOP 5 ITEMS MAS VENDIDOS
+      const topEl = document.getElementById('mod5TopItemsList');
+      if (topEl) {
+        const itemMap = {};
+        orders.forEach(o => {
+          (o.items || []).forEach(it => {
+            const nm = String(it.name || 'Ítem').trim();
+            const q = Number(it.qty || 1);
+            const rev = Number(it.price || 0) * q;
+            if (!itemMap[nm]) itemMap[nm] = { name: nm, qty: 0, rev: 0, sample: it };
+            itemMap[nm].qty += q;
+            itemMap[nm].rev += rev;
+          });
+        });
+        const top5 = Object.values(itemMap).sort((a, b) => b.rev - a.rev).slice(0, 5);
+        if (top5.length === 0) {
+          topEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:18px 0; text-align:center;">Aún no hay productos o servicios vendidos hoy.</div>`;
+        } else {
+          const maxRev = Math.max(...top5.map(x => x.rev), 1);
+          topEl.innerHTML = top5.map(it => {
+            const pct = Math.round((it.rev / maxRev) * 100);
+            const photo = getDishPhotoForItem(it.sample);
+            return `
+              <div class="mod5-top-item">
+                <img src="${photo}" alt="${escHtml(it.name)}" class="mod5-top-thumb" onerror="this.src='/assets/logo.svg'">
+                <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
+                  <div class="mod5-bar-top">
+                    <strong style="color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(it.name)}</strong>
+                    <span style="white-space:nowrap;"><strong>${it.qty}x</strong> • <strong style="color:var(--primary);">S/ ${it.rev.toFixed(2)}</strong></span>
+                  </div>
+                  <div class="mod5-bar-track"><div class="mod5-bar-fill primary" style="width:${Math.max(6, pct)}%;"></div></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 5. VENTAS POR HORA (SVG BAR CHART)
+      const chartEl = document.getElementById('mod5HourlyChart');
+      if (chartEl) {
+        const hourMap = {};
+        orders.forEach(o => {
+          const h = _parseOrderHour(o);
+          if (h !== null) hourMap[h] = (hourMap[h] || 0) + Number(o.total || 0);
+        });
+        const hours = Object.keys(hourMap).map(Number).sort((a, b) => a - b);
+        if (hours.length === 0) {
+          setTxt('mod5PeakHourLbl', 'Sin datos aún');
+          chartEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center;">Las barras de ventas por hora aparecerán en cuanto ingresen pedidos.</div>`;
+        } else {
+          let peakH = hours[0], peakV = hourMap[hours[0]];
+          hours.forEach(h => { if (hourMap[h] > peakV) { peakV = hourMap[h]; peakH = h; } });
+          const fmtH = h => (h === 0 ? '12a' : (h < 12 ? `${h}a` : (h === 12 ? '12p' : `${h - 12}p`)));
+          setTxt('mod5PeakHourLbl', `Pico: ${fmtH(peakH)} (S/ ${peakV.toFixed(2)})`);
+          const w = 420, hSvg = 155, padB = 24, padT = 18;
+          const barW = Math.min(36, Math.max(16, Math.floor((w - 24) / hours.length) - 8));
+          const gap = Math.max(8, Math.floor((w - 24 - barW * hours.length) / Math.max(1, hours.length - 1)));
+          const totalW = hours.length * barW + Math.max(0, hours.length - 1) * gap;
+          const startX = Math.max(12, Math.floor((w - totalW) / 2));
+          const barsSvg = hours.map((hr, idx) => {
+            const val = hourMap[hr];
+            const barH = Math.max(8, Math.round((val / Math.max(peakV, 1)) * (hSvg - padB - padT)));
+            const x = startX + idx * (barW + gap);
+            const y = hSvg - padB - barH;
+            const isPeak = hr === peakH;
+            return `
+              <g>
+                <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${isPeak ? '#059669' : '#2B7A9B'}" opacity="${isPeak ? '1' : '0.78'}">
+                  <title>${fmtH(hr)}: S/ ${val.toFixed(2)}</title>
+                </rect>
+                <text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.75">S/${Math.round(val)}</text>
+                <text x="${x + barW / 2}" y="${hSvg - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity="0.7">${fmtH(hr)}</text>
+              </g>
+            `;
+          }).join('');
+          chartEl.innerHTML = `<svg viewBox="0 0 ${w} ${hSvg}" style="width:100%; height:155px; color:var(--text-main);">${barsSvg}</svg>`;
+        }
+      }
+
+      // 6. HISTORIAL DE VENTAS COBRADAS
+      const histBody = document.getElementById('mod5HistoryBody');
+      setTxt('mod5HistoryCount', `${paidOrders.length} cobrada(s)`);
+      if (histBody) {
+        if (paidOrders.length === 0) {
+          histBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--text-muted);">Aún no hay ventas cobradas en este turno.</td></tr>`;
+        } else {
+          histBody.innerHTML = paidOrders.slice(0, 30).map(o => {
+            const cntItems = (o.items || []).reduce((s, it) => s + Number(it.qty || 1), 0);
+            return `
+              <tr>
+                <td><strong style="font-family:var(--font-mono); font-size:0.72rem;">${escHtml(o.id)}</strong></td>
+                <td><strong>${escHtml(o.table_name || 'Local')}</strong> <span style="color:var(--text-muted); font-size:0.68rem;">(${escHtml(o.service_mode || 'Local')})</span></td>
+                <td style="font-size:0.72rem; color:var(--text-muted);">${escHtml(o.paid_at || o.time || '--')}</td>
+                <td>${cntItems} ítem(s)</td>
+                <td style="text-align:right; font-weight:800; color:#059669;">S/ ${Number(o.total || 0).toFixed(2)}</td>
+                <td style="text-align:right;"><button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.66rem;" onclick="openOrderDetailModal('${escHtml(o.id)}')">Ver</button></td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // 7. ALERTA DE CIERRE DE TURNO (GESTION DE CAJA)
+      const shiftAlert = document.getElementById('mod5ShiftAlert');
+      if (shiftAlert) {
+        if (openOrders.length > 0) {
+          shiftAlert.classList.add('has-open');
+          shiftAlert.innerHTML = `${ICO.alert} <span>Atención: hay <strong>${openOrders.length} orden(es) abierta(s) sin cobrar</strong> antes de realizar el cierre diario.</span>`;
+        } else {
+          shiftAlert.classList.remove('has-open');
+          shiftAlert.innerHTML = `${ICO.check} <span>Todo cobrado — caja lista para respaldo o cierre de turno.</span>`;
+        }
+      }
+    }
+
     function switchMod5Tab(tab) {
       if (tab === 'reports' && !hasPerm('reports') && hasPerm('box_manage')) tab = 'box';
       if (tab === 'box' && !hasPerm('box_manage') && hasPerm('reports')) tab = 'reports';
@@ -8050,6 +8631,9 @@
       loadDishes();
       if (hasPerm('customers') || hasPerm('cashier') || hasPerm('reports')) {
         loadCustomers();
+      }
+      if (hasPerm('reports') || hasPerm('cashier')) {
+        loadReceipts();
       }
       if (isAdminUser()) {
         loadStaffUsers();

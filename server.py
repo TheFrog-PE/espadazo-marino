@@ -635,6 +635,7 @@ def api_stats():
             "tables_total": int(tables_total or 0),
             "broadcast_msg": settings.get("broadcast_msg", ""),
             "phone": settings.get("phone", "51987654321"),
+            "tax_rate": float(settings.get("tax_rate", 18.0)) if settings.get("tax_rate", 18.0) is not None else 18.0,
             "public_url": settings.get("public_url", ""),
             "detected_ip": get_local_ip(),
             "cloud_configured": cloud_configured,
@@ -1360,9 +1361,18 @@ def api_track_order(token):
 # --- TICKETS DE CONTROL INTERNO / PRE-CUENTA ---
 
 
-@app.route("/api/receipts", methods=["POST"])
-@perm_required("cashier")
+@app.route("/api/receipts", methods=["GET", "POST"])
+@perm_required("reports", "cashier")
 def api_receipts():
+    if request.method == "GET":
+        maybe_pull_cloud(min_interval=3.0)
+        with get_db() as conn:
+            rows = conn.execute("SELECT * FROM receipts ORDER BY seq DESC LIMIT 200").fetchall()
+        return jsonify([row_to_receipt(r) for r in rows])
+
+    if not has_any_perm("cashier"):
+        return jsonify({"success": False, "error": "No tienes permiso para emitir comprobantes."}), 403
+
     payload = request.get_json(silent=True) or {}
     ok_doc, doc_type, clean_doc, doc_err = validate_doc(payload.get("customer_doc") or "")
     if not ok_doc:
@@ -1383,12 +1393,21 @@ def api_receipts():
         else:
             cust_name = raw_name or GENERIC_NAME
 
+        settings = get_all_settings(conn)
+        try:
+            tax_rate = float(settings.get("tax_rate", 18.0))
+        except Exception:
+            tax_rate = 18.0
+        if tax_rate < 0 or tax_rate > 40:
+            tax_rate = 18.0
+
         seq = next_sequence(conn, "receipt", initial=4812)
         series_num = f"T001 - {seq:08d}"
         rec_id = f"TCK-{seq}"
         total = round(float(payload.get("total", 0.0)), 2)
-        op_gravada = round(total / 1.18, 2) if total > 0 else 0.0
-        igv = round(total - op_gravada, 2)
+        divisor = 1.0 + (tax_rate / 100.0)
+        op_gravada = round(total / divisor, 2) if (total > 0 and tax_rate > 0) else total
+        igv = round(total - op_gravada, 2) if tax_rate > 0 else 0.0
         op_num = f"#OP-{secrets.randbelow(900000) + 100000}"
         hash_code = secrets.token_hex(5)
 
@@ -1950,51 +1969,74 @@ def api_staff_detail(staff_id):
 @app.route("/api/reports/export.csv", methods=["GET"])
 @perm_required("reports")
 def api_reports_export_csv():
-    """Exporta reporte CSV (compatible con Excel) de ventas, comandas y comprobantes."""
+    """Exporta reporte CSV contable universal (compatible con Excel)."""
     import csv
 
     maybe_pull_cloud(min_interval=3.0)
     with get_db() as conn:
+        settings = get_all_settings(conn)
+        try:
+            tax_rate = float(settings.get("tax_rate", 18.0))
+        except Exception:
+            tax_rate = 18.0
         orders = [row_to_order(r) for r in conn.execute("SELECT * FROM orders ORDER BY timestamp DESC").fetchall()]
         receipts = [row_to_receipt(r) for r in conn.execute("SELECT * FROM receipts ORDER BY seq DESC").fetchall()]
 
+    divisor = 1.0 + (tax_rate / 100.0)
     buf = io.StringIO()
     buf.write("\ufeff")  # BOM UTF-8 para tildes en Excel
     w = csv.writer(buf)
-    w.writerow(["TIPO", "ID / NUMERO", "MESA / MODALIDAD", "HORA / FECHA", "ESTADO", "COBRADO", "METODO PAGO", "CLIENTE", "DNI / RUC", "TOTAL (S/)", "DETALLE"])
+    w.writerow([
+        "TIPO", "ID / COMPROBANTE", "FECHA / HORA", "CANAL / ORIGEN",
+        "ESTADO", "COBRADO", "TIPO DOC", "NRO DOC", "CLIENTE",
+        "MEDIO PAGO", "NRO OPERACION", "OP. GRAVADA (S/)", f"IGV {tax_rate:g}% (S/)", "TOTAL (S/)", "DETALLE"
+    ])
+    for r in receipts:
+        items_txt = "; ".join(f"{it.get('qty', 1)}x {it.get('name', '')}" for it in (r.get("items") or []))
+        doc_val = str(r.get("customer_doc") or "")
+        doc_t = "RUC" if len(doc_val) == 11 else ("DNI" if len(doc_val) == 8 and doc_val != "00000000" else "GEN")
+        w.writerow([
+            "COMPROBANTE",
+            r["number"],
+            r["issued_at"],
+            r["table_name"],
+            "EMITIDO",
+            "SI",
+            doc_t,
+            doc_val,
+            r["customer_name"],
+            r["payment_method"],
+            r.get("op_number") or "",
+            f"{float(r.get('op_gravada') or 0):.2f}",
+            f"{float(r.get('igv') or 0):.2f}",
+            f"{float(r['total']):.2f}",
+            items_txt,
+        ])
     for o in orders:
         items_txt = "; ".join(f"{it.get('qty', 1)}x {it.get('name', '')}" for it in (o.get("items") or []))
+        tot = float(o["total"] or 0.0)
+        op_g = round(tot / divisor, 2) if (tot > 0 and tax_rate > 0) else tot
+        igv_v = round(tot - op_g, 2) if tax_rate > 0 else 0.0
         w.writerow([
-            "COMANDA",
+            "ORDEN",
             o["id"],
-            f"{o['table_name']} ({o['service_mode']})",
             o["time"],
+            f"{o['table_name']} ({o['service_mode']})",
             o["status"],
             "SI" if o["paid"] else "NO",
             "",
             "",
             "",
-            f"{float(o['total']):.2f}",
-            items_txt,
-        ])
-    for r in receipts:
-        items_txt = "; ".join(f"{it.get('qty', 1)}x {it.get('name', '')}" for it in (r.get("items") or []))
-        w.writerow([
-            "TICKET",
-            r["number"],
-            r["table_name"],
-            r["issued_at"],
-            "EMITIDO",
-            "SI",
-            r["payment_method"],
-            r["customer_name"],
-            r["customer_doc"],
-            f"{float(r['total']):.2f}",
+            "",
+            "",
+            f"{op_g:.2f}",
+            f"{igv_v:.2f}",
+            f"{tot:.2f}",
             items_txt,
         ])
 
     raw_bytes = buf.getvalue().encode("utf-8")
-    fname = f"Reporte_Ventas_Espadazo_{time.strftime('%Y%m%d_%H%M')}.csv"
+    fname = f"Reporte_Contable_{time.strftime('%Y%m%d_%H%M')}.csv"
     return send_file(io.BytesIO(raw_bytes), mimetype="text/csv; charset=utf-8", as_attachment=True, download_name=fname)
 
 
