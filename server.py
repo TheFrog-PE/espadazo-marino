@@ -783,7 +783,11 @@ def api_table_settle(table_id):
             "UPDATE orders SET paid = 1, status = 'entregado', paid_at = ? WHERE table_id = ? AND paid = 0",
             (paid_time, str(table_id)),
         )
-        conn.execute("UPDATE tables SET status = 'libre' WHERE id = ?", (str(table_id),))
+        is_extra_takeaway = str(table_id).startswith("llevar_")
+        if is_extra_takeaway:
+            conn.execute("DELETE FROM tables WHERE id = ?", (str(table_id),))
+        else:
+            conn.execute("UPDATE tables SET status = 'libre' WHERE id = ?", (str(table_id),))
 
         if unpaid_rows:
             ids = [str(r["id"]) for r in unpaid_rows]
@@ -798,7 +802,9 @@ def api_table_settle(table_id):
     if is_cloud_enabled():
         if settled_order_rows:
             push_entity_to_cloud("orders", [_order_to_cloud(r) for r in settled_order_rows])
-        if updated_table_row:
+        if is_extra_takeaway:
+            delete_entity_from_cloud("tables", "id", str(table_id))
+        elif updated_table_row:
             push_entity_to_cloud("tables", _table_to_cloud(updated_table_row))
 
     return jsonify(
@@ -982,6 +988,49 @@ def api_orders():
 
             final_tid = str(resolved_table["id"]) if resolved_table else (req_tid or "1")
             final_tname = resolved_table["name"] if resolved_table else (req_tname or f"Mesa {final_tid}")
+
+            # Logica Para Llevar en local: funciona como una mesa; si ya esta ocupada por otro cliente,
+            # se crea automaticamente una nueva mesa "Para Llevar 2", "Para Llevar 3", etc.
+            if final_tid.lower() == "llevar" or final_tname.lower() == "para llevar":
+                service_mode = "Para Llevar"
+                occupied_cnt = int(
+                    conn.execute(
+                        "SELECT COUNT(*) FROM orders WHERE table_id = ? AND paid = 0",
+                        (final_tid,),
+                    ).fetchone()[0]
+                )
+                if occupied_cnt > 0:
+                    existing_ids = {str(t["id"]) for t in tables_list}
+                    n = 2
+                    chosen_tid = None
+                    chosen_tname = None
+                    while n <= 50:
+                        cand_id = f"llevar_{n}"
+                        cand_name = f"Para Llevar {n}"
+                        if cand_id in existing_ids:
+                            cand_occ = int(
+                                conn.execute(
+                                    "SELECT COUNT(*) FROM orders WHERE table_id = ? AND paid = 0",
+                                    (cand_id,),
+                                ).fetchone()[0]
+                            )
+                            if cand_occ == 0:
+                                chosen_tid, chosen_tname = cand_id, cand_name
+                                break
+                        else:
+                            next_sort = int(
+                                conn.execute("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM tables").fetchone()[0]
+                            )
+                            conn.execute(
+                                "INSERT INTO tables (id, name, capacity, status, sort_order) VALUES (?, ?, ?, 'ocupada', ?)",
+                                (cand_id, cand_name, 1, next_sort),
+                            )
+                            chosen_tid, chosen_tname = cand_id, cand_name
+                            break
+                        n += 1
+                    if chosen_tid:
+                        final_tid = chosen_tid
+                        final_tname = chosen_tname
 
         seq = next_sequence(conn, "order", initial=100)
         order_id = f"ORD-{seq:04d}"

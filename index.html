@@ -1564,8 +1564,10 @@
         </button>
 
         <div class="service-switch" id="publicServiceSwitch">
-          <button class="service-btn active" id="btnNavDelivery" onclick="setServiceMode('Delivery')">Delivery</button>
-          <button class="service-btn" id="btnNavLlevar" onclick="setServiceMode('Para Llevar')">Para Llevar</button>
+          <span class="service-btn active" id="btnNavDelivery" style="cursor:default; display:inline-flex; align-items:center; gap:5px;">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            Delivery Online
+          </span>
         </div>
         <div class="service-qr-badge" id="qrHeaderBadge" style="display:none;">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -2274,19 +2276,20 @@
     }
 
     function addHeroPromo() {
-      addItemToCart('Dúo Espadazo Popular', 55.00, `Ají: ${heroAji} • Chicha Gratis`);
+      addItemToCart('Dúo Espadazo Popular', 55.00, `Ají: ${heroAji} • Chicha Gratis`, 'assets/duo_espadazo.jpg', 'duo_espadazo');
     }
 
     function addQuickItem(name, price) {
-      addItemToCart(name, price, 'Complemento de Barra');
+      addItemToCart(name, price, 'Complemento de Barra', 'assets/logo.svg', '');
     }
 
-    function addItemToCart(name, price, option) {
+    function addItemToCart(name, price, option, img, dishId) {
       const existing = cart.find(it => it.name === name && it.option === option);
       if (existing) {
         existing.qty += 1;
+        if (img && !existing.img) existing.img = img;
       } else {
-        cart.push({ name, price, option, qty: 1 });
+        cart.push({ id: dishId || '', name, price, option, img: img || '', qty: 1 });
       }
       renderCart();
     }
@@ -2436,7 +2439,8 @@
       const d = dishes.find(x => x.id === dishId);
       if (!d) return;
       const defaultOpt = (Array.isArray(d.options) && d.options.length > 0) ? d.options[0] : 'Estándar';
-      addItemToCart(d.name, Number(d.price || 0), defaultOpt);
+      const thumb = (Array.isArray(d.images) && d.images[0]) || d.img || '';
+      addItemToCart(d.name, Number(d.price || 0), defaultOpt, thumb, d.id);
     }
 
     function applyFilters() {
@@ -2618,7 +2622,8 @@
       if (notes) {
         optText += ` (Nota: ${notes})`;
       }
-      addItemToCart(modalSelectedDish.name, modalSelectedDish.price, optText);
+      const thumb = (Array.isArray(modalSelectedDish.images) && modalSelectedDish.images[0]) || modalSelectedDish.img || '';
+      addItemToCart(modalSelectedDish.name, modalSelectedDish.price, optText, thumb, modalSelectedDish.id);
       closeDishModal();
     }
 
@@ -2766,11 +2771,12 @@
           table_name: targetTableName,
           service_mode: urlTableId ? 'En Mesa (QR)' : currentService,
           items: cart.map(it => ({
-            id: it.id,
+            id: it.id || '',
             name: it.name,
             price: it.price,
             qty: it.qty,
-            option: it.option || ''
+            option: it.option || '',
+            img: it.img || ''
           })),
           total: total,
           notes: ''
@@ -2797,17 +2803,18 @@
       }
 
       const orderId = orderData?.order?.id || '';
+      const assignedTableName = orderData?.order?.table_name || qrLockedTableName;
       const trackUrl = orderData?.track_url || '';
 
       if (urlTableId) {
-        // Consumo en local (QR de mesa): directo al sistema Bento, sin WhatsApp
-        const localSub = `Tu comanda llegó directo a cocina para ${qrLockedTableName}. En breve te la llevaremos.`;
+        // Consumo en local (QR de mesa o Para Llevar en local): directo al sistema Bento, sin WhatsApp
+        const localSub = `Tu comanda llegó directo a cocina para ${assignedTableName}. En breve te la entregaremos.`;
         lastSentOrderInfo = { orderId, subtitle: localSub, trackUrl: '', waUrl: '' };
         cart = [];
         renderCart();
         showTrackBanner(orderId, '', '', localSub);
       } else {
-        // Delivery / Para Llevar: directo al sistema Bento + enlace de seguimiento + botón opcional de consulta por WhatsApp
+        // Delivery: directo al sistema Bento + enlace de seguimiento + botón opcional de consulta por WhatsApp
         const waInquiryUrl = buildWaStatusInquiryUrl(orderId, currentService, trackUrl);
         const pubSub = 'Tu pedido ya ingresó a cocina. Sigue su estado en vivo o escríbenos por WhatsApp si deseas saber cómo va.';
         lastSentOrderInfo = { orderId, subtitle: pubSub, trackUrl, waUrl: waInquiryUrl };

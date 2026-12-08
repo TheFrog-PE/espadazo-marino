@@ -3237,6 +3237,126 @@
       box-shadow: 0 0 0 2px rgba(201, 83, 50, 0.2) !important;
       background: #FFFDFB;
     }
+
+    /* COMANDAS LEGIBLES PARA COCINA: FOTOS DE PLATILLOS + NOMBRES GRANDES */
+    .order-table-title {
+      font-size: 0.96rem !important;
+    }
+    .order-items-box {
+      max-height: 210px !important;
+      gap: 6px !important;
+      margin: 6px 0 !important;
+    }
+    .order-item-line {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: 4px 0 !important;
+      border-bottom: 1px dashed #F0ECE4;
+    }
+    .order-item-line:last-child { border-bottom: none; }
+    .order-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .order-item-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #F4F1EB;
+    }
+    .order-item-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+    .order-item-name {
+      font-size: 0.88rem !important;
+      font-weight: 800 !important;
+      color: var(--text-main) !important;
+      line-height: 1.2 !important;
+      white-space: normal !important;
+      max-width: none !important;
+      overflow: visible !important;
+    }
+    .order-item-qty-badge {
+      color: var(--primary);
+      font-weight: 900;
+      margin-right: 3px;
+    }
+    .order-item-opt {
+      font-size: 0.72rem !important;
+      color: var(--text-muted) !important;
+      font-weight: 600 !important;
+    }
+    .order-item-subtotal {
+      font-size: 0.82rem !important;
+      font-weight: 800 !important;
+      color: var(--text-main) !important;
+      white-space: nowrap;
+    }
+    .order-total-amount {
+      font-size: 1.08rem !important;
+    }
+
+    /* MODAL DE COMANDA MAS AMPLIO Y CLARO PARA COCINA */
+    .order-detail-card {
+      max-width: 740px !important;
+      border-radius: 16px !important;
+    }
+    .order-detail-header {
+      padding: 16px 22px !important;
+    }
+    .order-detail-body {
+      padding: 20px 22px !important;
+      gap: 16px !important;
+      max-height: 78vh !important;
+    }
+    .order-detail-table th {
+      font-size: 0.76rem !important;
+      padding: 8px 10px !important;
+    }
+    .order-detail-table td {
+      padding: 10px !important;
+      vertical-align: middle !important;
+    }
+    .modal-dish-row-flex {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-dish-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #F4F1EB;
+    }
+    .modal-dish-name-lg {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+    .modal-dish-opt-lg {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .order-item-line {
+      border-bottom-color: #223044;
+    }
     .table-card.is-editing {
       border-color: var(--accent-blue) !important;
       box-shadow: 0 0 0 2px rgba(43, 122, 155, 0.22) !important;
@@ -4078,6 +4198,25 @@
       };
     }
 
+    function getDishPhotoForItem(it) {
+      if (it && it.img) {
+        return it.img.startsWith('/') || it.img.startsWith('http') ? it.img : '/' + it.img;
+      }
+      const list = allDishesCache || [];
+      const itName = String((it && it.name) || '').trim().toLowerCase();
+      const itId = String((it && it.id) || '').trim();
+      const found = list.find(d =>
+        (itId && d.id === itId) ||
+        (itName && (d.name || '').trim().toLowerCase() === itName) ||
+        (itName && (d.name || '').toLowerCase().includes(itName))
+      );
+      if (found) {
+        const p = (Array.isArray(found.images) && found.images[0]) || found.img || '';
+        if (p) return p.startsWith('/') || p.startsWith('http') ? p : '/' + p;
+      }
+      return '/assets/logo.svg';
+    }
+
     // MODAL DE RESUMEN DETALLADO DE COMANDA
     function openOrderDetailModal(orderId) {
       currentSelectedOrderId = orderId;
@@ -4152,17 +4291,25 @@
       }
 
       const tbody = document.getElementById("modalOrderItemsBody");
-      tbody.innerHTML = (ord.items || []).map(it => `
-        <tr>
-          <td><strong style="color:var(--primary); font-size:0.85rem;">${it.qty || 1}x</strong></td>
-          <td>
-            <div style="font-weight:700; color:var(--text-main);">${escHtml(it.name)}</div>
-            ${it.option ? `<div style="font-size:0.7rem; color:var(--text-muted);">${escHtml(it.option)}</div>` : ''}
-          </td>
-          <td style="text-align: right; color:var(--text-muted);">S/ ${(it.price || 0).toFixed(2)}</td>
-          <td style="text-align: right; font-weight:800; font-family:var(--font-heading);">S/ ${((it.price || 0) * (it.qty || 1)).toFixed(2)}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = (ord.items || []).map(it => {
+        const photoUrl = getDishPhotoForItem(it);
+        return `
+          <tr>
+            <td><strong style="color:var(--primary); font-size:1.05rem; font-weight:900;">${it.qty || 1}x</strong></td>
+            <td>
+              <div class="modal-dish-row-flex">
+                <img src="${photoUrl}" alt="${escHtml(it.name)}" class="modal-dish-thumb" onerror="this.src='/assets/logo.svg'">
+                <div>
+                  <div class="modal-dish-name-lg">${escHtml(it.name)}</div>
+                  ${it.option ? `<div class="modal-dish-opt-lg">${escHtml(it.option)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td style="text-align: right; color:var(--text-muted); font-size:0.9rem; font-weight:600; white-space:nowrap;">S/ ${(it.price || 0).toFixed(2)}</td>
+            <td style="text-align: right; font-weight:800; font-size:0.98rem; font-family:var(--font-heading); white-space:nowrap;">S/ ${((it.price || 0) * (it.qty || 1)).toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
 
       const notesBox = document.getElementById("modalOrderNotesBox");
       if (ord.notes && ord.notes.trim()) {
@@ -4527,8 +4674,8 @@
         let htmlOut = activeOrders.map(ord => {
           const isPending = ord.status === 'pedido';
           const isDelivery = ord.service_mode === 'Delivery' || ord.table_id === 'delivery';
-          const isTakeaway = ord.service_mode === 'Para Llevar';
-          const isTracked = isDelivery || isTakeaway || !!ord.stage;
+          const isTakeaway = ord.service_mode === 'Para Llevar' || String(ord.table_id || '').startsWith('llevar');
+          const isTracked = isDelivery || !!ord.stage;
           const curStage = ord.stage || (ord.status === 'entregado' ? 'entregado' : 'espera');
           const nextStage = isDelivery ? NEXT_STAGE_DELIVERY[curStage] : NEXT_STAGE_LLEVAR[curStage];
           const cardStateClass = isPending ? 'status-pedido' : 'status-entregado';
@@ -4544,12 +4691,21 @@
             </div>
           ` : '';
 
-          const itemsHtml = (ord.items || []).map(it => `
-            <li class="order-item-line">
-              <span class="order-item-name">${it.qty || 1}x ${escHtml(it.name)} ${it.option ? `<span class="order-item-opt">(${escHtml(it.option)})</span>` : ''}</span>
-              <span class="order-item-subtotal">S/ ${((it.price || 0) * (it.qty || 1)).toFixed(2)}</span>
-            </li>
-          `).join('');
+          const itemsHtml = (ord.items || []).map(it => {
+            const photoUrl = getDishPhotoForItem(it);
+            return `
+              <li class="order-item-line">
+                <div class="order-item-left">
+                  <img src="${photoUrl}" alt="${escHtml(it.name)}" class="order-item-thumb" onerror="this.src='/assets/logo.svg'">
+                  <div class="order-item-text">
+                    <span class="order-item-name"><span class="order-item-qty-badge">${it.qty || 1}x</span>${escHtml(it.name)}</span>
+                    ${it.option ? `<span class="order-item-opt">${escHtml(it.option)}</span>` : ''}
+                  </div>
+                </div>
+                <span class="order-item-subtotal">S/ ${((it.price || 0) * (it.qty || 1)).toFixed(2)}</span>
+              </li>
+            `;
+          }).join('');
 
           let footBtnHtml = '';
           if (isTracked && nextStage) {
@@ -6333,16 +6489,16 @@
     <div class="order-detail-card">
       <div class="order-detail-header">
         <div>
-          <h3 id="modalOrderTitle" style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800;">Comanda</h3>
-          <span id="modalOrderSub" style="font-size: 0.72rem; color: var(--text-muted);">Mesa 1 • ORD-0000</span>
+          <h3 id="modalOrderTitle" style="font-family: var(--font-heading); font-size: 1.32rem; font-weight: 900;">Comanda</h3>
+          <span id="modalOrderSub" style="font-size: 0.84rem; color: var(--text-muted); font-weight: 600;">Mesa 1 • ORD-0000</span>
         </div>
         <button class="modal-close" onclick="closeOrderDetailModal()">&times;</button>
       </div>
       <div class="order-detail-body">
-        <div id="modalOrderBadge" class="order-detail-badge pedido">● EN PREPARACIÓN</div>
+        <div id="modalOrderBadge" class="order-detail-badge pedido" style="font-size:0.82rem; padding:6px 14px;">● EN PREPARACIÓN</div>
         
         <div>
-          <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Platillos Ordenados</h4>
+          <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.04em;">Platillos Ordenados</h4>
           <table class="order-detail-table">
             <thead>
               <tr>
@@ -6358,32 +6514,32 @@
           </table>
         </div>
 
-        <div id="modalOrderContactBox" style="display:none; background: rgba(2,132,199,0.08); border: 1px solid rgba(2,132,199,0.28); padding: 10px 12px; border-radius: 8px; font-size: 0.76rem; line-height: 1.5;">
-          <div style="font-weight:800; color:var(--accent-blue); margin-bottom:3px;" id="modalOrderContactTitle">Datos de Entrega</div>
+        <div id="modalOrderContactBox" style="display:none; background: rgba(2,132,199,0.08); border: 1px solid rgba(2,132,199,0.28); padding: 12px 14px; border-radius: 10px; font-size: 0.84rem; line-height: 1.55;">
+          <div style="font-weight:800; color:var(--accent-blue); margin-bottom:4px; font-size:0.9rem;" id="modalOrderContactTitle">Datos de Entrega</div>
           <div id="modalOrderContactLines"></div>
         </div>
 
         <div id="modalOrderStageBox" style="display:none;">
-          <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Seguimiento en Vivo del Comensal</h4>
+          <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Seguimiento en Vivo del Comensal</h4>
           <div class="stage-pills-row" id="modalOrderStagePills"></div>
           <div id="modalOrderTrackRow" style="display:none; margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <a id="modalOrderTrackOpen" href="#" target="_blank" rel="noopener" class="btn-action" style="text-decoration:none; font-size:0.72rem;">Ver Seguimiento</a>
-            <button type="button" class="btn-action" onclick="copyOrderTrackUrl()" style="font-size:0.72rem;">Copiar Enlace</button>
+            <a id="modalOrderTrackOpen" href="#" target="_blank" rel="noopener" class="btn-action" style="text-decoration:none; font-size:0.76rem;">Ver Seguimiento</a>
+            <button type="button" class="btn-action" onclick="copyOrderTrackUrl()" style="font-size:0.76rem;">Copiar Enlace</button>
           </div>
         </div>
 
-        <div id="modalOrderNotesBox" style="display:none; background: #FFFBEB; border: 1px dashed #FDE68A; color: #B45309; padding: 8px 12px; border-radius: 6px; font-size: 0.75rem;">
+        <div id="modalOrderNotesBox" style="display:none; background: #FFFBEB; border: 1px dashed #FDE68A; color: #B45309; padding: 10px 14px; border-radius: 8px; font-size: 0.84rem;">
           <strong>Nota especial:</strong> <span id="modalOrderNotesText"></span>
         </div>
 
-        <div style="background: var(--surface-subtle); padding: 12px 14px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="background: var(--surface-subtle); padding: 14px 18px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <div style="font-size: 0.72rem; color: var(--text-muted);">MODALIDAD DE SERVICIO</div>
-            <strong id="modalOrderServiceMode" style="font-size: 0.85rem;">En Barra</strong>
+            <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 700;">MODALIDAD DE SERVICIO</div>
+            <strong id="modalOrderServiceMode" style="font-size: 0.98rem;">En Barra</strong>
           </div>
           <div style="text-align: right;">
-            <div style="font-size: 0.72rem; color: var(--text-muted);">TOTAL A COBRAR</div>
-            <strong id="modalOrderTotal" style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--primary);">S/ 0.00</strong>
+            <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 700;">TOTAL A COBRAR</div>
+            <strong id="modalOrderTotal" style="font-family: var(--font-heading); font-size: 1.58rem; color: var(--primary);">S/ 0.00</strong>
           </div>
         </div>
       </div>
