@@ -4296,7 +4296,81 @@
       max-width: 430px;
     }
     .quick-editor-dialog.staff-dialog {
-      max-width: 560px;
+      max-width: 600px;
+    }
+    #staffEditorPane.in-modal .inline-editor-body {
+      padding: 16px 18px;
+      gap: 12px;
+    }
+    #staffEditorPane.in-modal .inline-row-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 10px;
+    }
+    .staff-presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .staff-preset-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .staff-preset-chip:hover {
+      border-color: #7C3AED;
+      color: #7C3AED;
+      background: rgba(124, 58, 237, 0.08);
+    }
+    [data-theme="dark"] .staff-preset-chip {
+      background: #1B273B;
+      border-color: #2D3E57;
+      color: #CBD5E1;
+    }
+    [data-theme="dark"] .staff-preset-chip:hover {
+      color: #C4B5FD;
+      border-color: #8B5CF6;
+      background: rgba(139, 92, 246, 0.16);
+    }
+    .perm-check-card {
+      padding: 9px 11px !important;
+      border-radius: 10px !important;
+      transition: border-color 0.16s, background 0.16s, box-shadow 0.16s !important;
+    }
+    .perm-check-card:has(input:checked) {
+      border-color: #7C3AED !important;
+      background: rgba(124, 58, 237, 0.07) !important;
+      box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.2);
+    }
+    [data-theme="dark"] .perm-check-card:has(input:checked) {
+      border-color: #8B5CF6 !important;
+      background: rgba(139, 92, 246, 0.15) !important;
+    }
+    .perm-check-card input[type="checkbox"] {
+      accent-color: #7C3AED !important;
+    }
+    .perm-check-title {
+      font-size: 0.74rem !important;
+      font-weight: 800 !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      color: var(--text-main) !important;
+    }
+    .perm-check-desc {
+      font-size: 0.65rem !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      line-height: 1.32 !important;
+      color: var(--text-muted) !important;
+      margin-top: 2px;
     }
     .inline-editor-pane.in-modal {
       display: flex !important;
@@ -5494,6 +5568,13 @@
               </div>
               <div class="form-group">
                 <label>Módulos y Permisos Habilitados</label>
+                <div class="staff-presets-bar">
+                  <span style="font-size:0.63rem; color:var(--text-muted); font-weight:700;">Plantillas:</span>
+                  <button type="button" class="staff-preset-chip" onclick="applyStaffPreset(['mod1_kitchen'])">Cocina</button>
+                  <button type="button" class="staff-preset-chip" onclick="applyStaffPreset(['mod1_kitchen','mod2_tables','cashier','customers'])">Mozo / Caja</button>
+                  <button type="button" class="staff-preset-chip" onclick="applyStaffPreset(['reports','customers'])">Contador</button>
+                  <button type="button" class="staff-preset-chip" onclick="applyStaffPreset([])">Limpiar</button>
+                </div>
                 <div class="perm-check-grid" id="staffPermsGrid">
                   <label class="perm-check-card">
                     <input type="checkbox" value="mod1_kitchen">
@@ -7621,7 +7702,7 @@
                     Cobrar
                   </button>
                 ` : ''}
-                <button type="button" class="btn-table-more" onclick="openTableMoreMenu(event, '${escHtml(t.id)}', '${escHtml(t.name)}')" title="Más opciones">
+                <button type="button" class="btn-table-more" onclick="openTableMoreMenu(event, '${escHtml(t.id)}', '${escHtml(t.name)}', ${isOccupied ? 'true' : 'false'})" title="Más opciones" style="${(!hasPerm('mod2_tables') && !isOccupied) ? 'display:none;' : ''}">
                   <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
                 </button>
               </div>
@@ -7633,7 +7714,7 @@
       }
     }
 
-    function openTableMoreMenu(ev, tableId, tableName) {
+    function openTableMoreMenu(ev, tableId, tableName, isOccupied) {
       ev.stopPropagation();
       let pop = document.getElementById('tableMorePopover');
       if (!pop) {
@@ -7646,16 +7727,19 @@
         });
       }
       const canManage = hasPerm('mod2_tables');
-      pop.innerHTML = `
-        <button type="button" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open'); viewTableQr('${escHtml(tableId)}', '${escHtml(tableName)}')">
-          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
-          Ver Código QR
-        </button>
-        <a href="/?mesa=${encodeURIComponent(tableId)}" target="_blank" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open')">
-          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Abrir Carta
-        </a>
-        ${canManage ? `
+      const isExpanded = isModuleExpanded('mod-2');
+      // Solo mostrar acciones que NO estan visibles directamente en la tarjeta
+      const itemsHtml = [];
+      if (isOccupied && !isExpanded) {
+        itemsHtml.push(`
+          <button type="button" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open'); viewTableQr('${escHtml(tableId)}', '${escHtml(tableName)}')">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+            Ver Código QR
+          </button>
+        `);
+      }
+      if (canManage) {
+        itemsHtml.push(`
           <button type="button" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open'); editTable('${escHtml(tableId)}')">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
             Editar Mesa
@@ -7664,8 +7748,10 @@
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             Eliminar Mesa
           </button>
-        ` : ''}
-      `;
+        `);
+      }
+      if (itemsHtml.length === 0) return;
+      pop.innerHTML = itemsHtml.join('');
       pop.classList.add('open');
       const rect = ev.currentTarget.getBoundingClientRect();
       const pr = pop.getBoundingClientRect();
@@ -7675,6 +7761,13 @@
       if (top + pr.height > window.innerHeight - 10) top = rect.top - pr.height - 6;
       pop.style.left = `${Math.round(left)}px`;
       pop.style.top = `${Math.round(top)}px`;
+    }
+
+    function applyStaffPreset(permsList) {
+      const pset = new Set(permsList || []);
+      document.querySelectorAll('#staffPermsGrid input[type="checkbox"]').forEach(cb => {
+        cb.checked = pset.has(cb.value);
+      });
     }
 
     async function loadDishes() {
