@@ -69,6 +69,7 @@ from cloud_sync import (
     get_cloud_config,
     get_cloud_health,
     get_schema_sql,
+    is_cloud_configured,
     is_cloud_enabled,
     maybe_pull_cloud,
     pull_cloud_updates,
@@ -615,7 +616,9 @@ def api_stats():
         ).fetchone()[0]
         settings = get_all_settings(conn)
         cloud_cfg = get_cloud_config(conn)
+        cloud_configured = is_cloud_configured(conn)
         cloud_on = is_cloud_enabled(conn)
+        cloud_paused_by_user = bool(settings.get("cloud_sync_disabled"))
 
     cloud_ok, cloud_err = get_cloud_health()
     can_see_sales = has_any_perm("reports")
@@ -633,7 +636,9 @@ def api_stats():
             "phone": settings.get("phone", "51987654321"),
             "public_url": settings.get("public_url", ""),
             "detected_ip": get_local_ip(),
+            "cloud_configured": cloud_configured,
             "cloud_enabled": cloud_on,
+            "cloud_paused_by_user": cloud_paused_by_user,
             "cloud_reachable": bool(cloud_on and cloud_ok),
             "cloud_error": cloud_err if cloud_on and not cloud_ok else "",
             "environment": "cloud" if IS_SERVERLESS else "local",

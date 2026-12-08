@@ -31,6 +31,7 @@ SENSITIVE_SETTING_KEYS = {
     "postgres_url",
     "host_ip",
     "session_secret",
+    "cloud_sync_disabled",
 }
 
 
@@ -174,9 +175,16 @@ def get_cloud_config(conn=None) -> dict:
     }
 
 
-def is_cloud_enabled(conn=None) -> bool:
+def is_cloud_configured(conn=None) -> bool:
     cfg = get_cloud_config(conn)
     return bool(cfg["supabase_url"].startswith("http") and len(cfg["supabase_key"]) >= 16)
+
+
+def is_cloud_enabled(conn=None) -> bool:
+    if not is_cloud_configured(conn):
+        return False
+    settings = _read_settings_from_conn(conn)
+    return not bool(settings.get("cloud_sync_disabled"))
 
 
 def get_schema_sql() -> str:

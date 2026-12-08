@@ -395,15 +395,93 @@
     .pill-metric.active-orders strong { color: var(--red-order); }
     .pill-metric.sales strong { color: var(--green-status); }
 
-    /* BENTO VIEWPORT: TODO VISIBLE EN UNA SOLA PANTALLA */
+    /* BENTO VIEWPORT: 5 MODULOS EQUILIBRADOS (2 ARRIBA + 3 ABAJO) */
     .bento-viewport {
       height: calc(100vh - 134px); /* Espacio para el footer con mas aire */
       padding: 8px 16px;
       display: grid;
-      grid-template-columns: 1fr 1fr; /* Mitad izquierda: Mod 01 + Mod 02 | Mitad derecha: Mod 03 */
-      grid-template-rows: 1fr 1fr;    /* Altura balanceada para Comandas arriba y Mesas abajo */
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: 1.06fr 0.94fr;
       gap: 12px;
       overflow: hidden;
+    }
+
+    /* BOTON DOBLE DIVIDIDO: NUBE SUPABASE | ENGRANAJE AJUSTES */
+    .cloud-split-btn {
+      display: inline-flex;
+      align-items: center;
+      height: 31px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+      color: #D97706;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+    .cloud-split-btn.state-ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
+    .cloud-split-btn.state-warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+      color: #D97706;
+    }
+    .cloud-split-btn.state-err {
+      border-color: rgba(225, 29, 72, 0.45);
+      background: rgba(225, 29, 72, 0.1);
+      color: #E11D48;
+    }
+    [data-theme="dark"] .cloud-split-btn.state-ok {
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+    [data-theme="dark"] .cloud-split-btn.state-warn {
+      color: #FBBF24;
+      background: rgba(245, 158, 11, 0.14);
+    }
+    [data-theme="dark"] .cloud-split-btn.state-err {
+      color: #FB7185;
+      background: rgba(225, 29, 72, 0.16);
+    }
+    .cloud-split-main,
+    .cloud-split-gear {
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .cloud-split-main {
+      padding: 0 10px 0 11px;
+      white-space: nowrap;
+    }
+    .cloud-split-gear {
+      padding: 0 10px;
+    }
+    .cloud-split-main:hover,
+    .cloud-split-gear:hover {
+      background: rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .cloud-split-main:hover,
+    [data-theme="dark"] .cloud-split-gear:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .cloud-split-divider {
+      width: 1px;
+      height: 17px;
+      background: currentColor;
+      opacity: 0.28;
+      flex-shrink: 0;
     }
 
     /* BENTO BOX */
@@ -550,10 +628,10 @@
     }
 
     /* ========================================================
-       MODULO 1: COMANDAS EN VIVO (2 COLUMNAS)
+       MODULO 1: COMANDAS EN VIVO (ARRIBA IZQUIERDA — 50%)
        ======================================================== */
     .mod-1 {
-      grid-column: 1 / 2;
+      grid-column: 1 / 4;
       grid-row: 1 / 2;
       height: 100%;
       min-height: 0;
@@ -863,10 +941,10 @@
     }
 
     /* ========================================================
-       MODULO 2: MESAS & QR (4 COLUMNAS)
+       MODULO 2: MESAS & QR (ABAJO IZQUIERDA — 33%)
        ======================================================== */
     .mod-2 {
-      grid-column: 1 / 2;
+      grid-column: 1 / 3;
       grid-row: 2 / 3;
       height: 100%;
       min-height: 0;
@@ -878,11 +956,16 @@
       overflow-y: auto;
       scrollbar-width: thin;
     }
-    /* 4 COLUMNAS PARA MESAS */
+    /* 3 COLUMNAS PARA MESAS EN VISTA COMPACTA */
     .tables-grid-4col {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
+    }
+    @media (max-width: 1360px) {
+      .tables-grid-4col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
         /* TARJETA DE MESA: DISTRIBUCION SOLICITADA */
@@ -1004,10 +1087,10 @@
     }
 
     /* ========================================================
-       MODULO 3: CATALOGO DE PLATILLOS (CUADRANTE SUPERIOR DERECHO)
+       MODULO 3: CATALOGO DE PLATILLOS (ARRIBA DERECHA — 50%)
        ======================================================== */
     .mod-3 {
-      grid-column: 2 / 3;
+      grid-column: 4 / 7;
       grid-row: 1 / 2;
       height: 100%;
       min-height: 0;
@@ -1021,13 +1104,126 @@
     }
 
     /* ========================================================
-       MODULO 4: GESTION HUMANA (CLIENTES DNI/RUC + PERSONAL)
+       MODULO 4: GESTION HUMANA (ABAJO CENTRO — 33%)
        ======================================================== */
     .mod-4 {
-      grid-column: 2 / 3;
+      grid-column: 3 / 5;
       grid-row: 2 / 3;
       height: 100%;
       min-height: 0;
+    }
+
+    /* ========================================================
+       MODULO 5: FINANZAS Y CAJA (ABAJO DERECHA — 33%)
+       ======================================================== */
+    .mod-5 {
+      grid-column: 5 / 7;
+      grid-row: 2 / 3;
+      height: 100%;
+      min-height: 0;
+    }
+    .mod-5-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      padding: 10px 14px;
+      flex: 1;
+      min-height: 0;
+    }
+    .mod-5-tab-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      flex-direction: column;
+      gap: 9px;
+      padding-right: 2px;
+    }
+    .mod-5-tab-pane.active {
+      display: flex;
+    }
+    .mod5-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .mod5-kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mod5-kpi-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+    .mod5-kpi-val {
+      font-family: var(--font-heading);
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .mod5-kpi-val.sales { color: var(--green-status); }
+    .mod5-kpi-val.pending { color: var(--primary); }
+    .mod5-report-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mod5-btn-csv {
+      width: 100%;
+      height: 38px;
+      border-radius: 9px;
+      border: none;
+      background: #059669;
+      color: #FFFFFF;
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .mod5-btn-csv:hover {
+      background: #047857;
+      transform: translateY(-1px);
+    }
+    .mod-5 .box-action-card {
+      padding: 9px 11px;
+      border-radius: 10px;
+    }
+    .mod-5 .box-card-title { font-size: 0.78rem; }
+    .mod-5 .box-card-desc { font-size: 0.69rem; margin-top: 4px; }
+    .mod-5 .btn-box-cta { padding: 5px 10px; font-size: 0.7rem; }
+    .mod-5 .box-import-row { margin-top: 6px; gap: 6px; }
+    .mod-5 .custom-file-button { padding: 6px 9px; font-size: 0.7rem; }
+    .mod-5 .box-shift-actions { margin-top: 6px; gap: 6px; }
+    .mod-5 .btn-box-shift-primary,
+    .mod-5 .btn-box-shift-danger { padding: 7px 10px; font-size: 0.72rem; }
+    .bento-box.mod-5.expanded-module .mod-5-tab-pane.active {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      gap: 14px;
+    }
+    .bento-box.mod-5.expanded-module .mod5-kpi-val {
+      font-size: 1.4rem;
     }
     .mod-4-body {
       display: flex;
@@ -2689,7 +2885,8 @@
     .mod-1-body,
     .mod-2-body,
     .mod-3-body,
-    .mod-4-body {
+    .mod-4-body,
+    .mod-5-body {
       background: #F8F6F2;
       padding: 11px 14px;
     }
@@ -2885,7 +3082,8 @@
     [data-theme="dark"] .mod-1-body,
     [data-theme="dark"] .mod-2-body,
     [data-theme="dark"] .mod-3-body,
-    [data-theme="dark"] .mod-4-body {
+    [data-theme="dark"] .mod-4-body,
+    [data-theme="dark"] .mod-5-body {
       background: #0F1622;
     }
     [data-theme="dark"] .mod4-tab-btn {
@@ -3662,6 +3860,14 @@
       grid-column: 2 / 3 !important;
       grid-row: 1 / 3 !important;
     }
+    .bento-viewport.layout-four {
+      grid-template-columns: 1fr 1fr !important;
+      grid-template-rows: 1fr 1fr !important;
+    }
+    .bento-viewport.layout-four > .bento-box:not([style*="display: none"]) {
+      grid-column: auto !important;
+      grid-row: auto !important;
+    }
 
     /* MODAL DE PERSONAL Y PERMISOS */
     .perm-check-grid {
@@ -3774,10 +3980,16 @@
         <span class="badge-user-role" id="activeUserBadge" style="display:none;">Administrador</span>
       </div>
       <div class="nav-actions">
-        <button class="btn-action" id="cloudStatusBadge" onclick="openSettingsModal()" title="Configurar o verificar sincronización con Supabase Cloud" style="border-color: rgba(245, 158, 11, 0.45); color: #D97706; background: rgba(245, 158, 11, 0.1);">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          Modo Local (Conectar Nube)
-        </button>
+        <div class="cloud-split-btn state-warn" id="cloudSplitBtn">
+          <button type="button" class="cloud-split-main" id="cloudStatusBadge" onclick="toggleCloudSyncFromNav()" title="Activar o desactivar sincronización con Supabase Cloud">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span>Activar Nube Supabase</span>
+          </button>
+          <span class="cloud-split-divider" aria-hidden="true"></span>
+          <button type="button" class="cloud-split-gear" id="btnNavSettings" onclick="openSettingsModal()" title="Ajustes &amp; Red (Configuración avanzada)">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
         <button class="btn-action" id="btnThemeToggleAdmin" onclick="toggleTheme()" title="Cambiar a Modo Noche / Modo Día">
           <span class="icon theme-icon-moon">
             <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -3787,21 +3999,9 @@
           </span>
           <span id="themeStatusText">Modo Noche</span>
         </button>
-        <button class="btn-action" id="btnExportReportsCsv" style="display:none; color:#047857; font-weight:700; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.09);" onclick="exportReportsCsv()" title="Descargar reporte de ventas en Excel / CSV">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Reporte CSV
-        </button>
-        <button class="btn-action" id="btnNavBox" style="color:var(--primary); font-weight:700; border-color:rgba(201,83,50,0.35); background:var(--primary-light);" onclick="openBoxModal()">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-          Gestión de Caja
-        </button>
         <button class="btn-action" id="btnAudioToggle" onclick="toggleAudioAlert()">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           <span id="audioStatusText">Alerta Sonora: ON</span>
-        </button>
-        <button class="btn-action" id="btnNavSettings" onclick="openSettingsModal()">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          Ajustes & Red
         </button>
         <a href="/" target="_blank" class="btn-action">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -4346,6 +4546,141 @@
       </div>
     </section>
 
+    <!-- MODULO 5: FINANZAS Y CAJA (REPORTES CSV + GESTION DE CAJA) -->
+    <section class="bento-box mod-5" id="mod-5">
+      <div class="bento-box-header">
+        <div class="header-left">
+          <span class="bento-tag">Módulo 5</span>
+          <h2 class="bento-title">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:#059669;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+            Finanzas y Caja
+          </h2>
+        </div>
+        <div class="header-right">
+          <button class="btn-expand" onclick="toggleExpandModule('mod-5')" title="Expandir a Pantalla Completa">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span class="expand-text">Expandir</span>
+          </button>
+        </div>
+      </div>
+      <div class="mod-5-body">
+        <div class="mod4-tabs-bar">
+          <div class="mod4-tabs-pills">
+            <button type="button" class="mod4-tab-btn active" id="tabMod5Reports" onclick="switchMod5Tab('reports')">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Reportes</span>
+            </button>
+            <button type="button" class="mod4-tab-btn" id="tabMod5Box" onclick="switchMod5Tab('box')">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+              <span>Gestión de Caja</span>
+            </button>
+          </div>
+          <span id="mod5TabHint" style="font-size:0.64rem; color:var(--text-muted); font-weight:600;">Ventas y exportación</span>
+        </div>
+
+        <!-- PESTAÑA 1: REPORTES Y VENTAS -->
+        <div class="mod-5-tab-pane active" id="mod5ReportsView">
+          <div class="mod5-kpi-grid">
+            <div class="mod5-kpi-card">
+              <span class="mod5-kpi-label">Ventas Hoy</span>
+              <strong class="mod5-kpi-val sales" id="mod5SalesVal">S/ 0.00</strong>
+            </div>
+            <div class="mod5-kpi-card">
+              <span class="mod5-kpi-label">Cobradas</span>
+              <strong class="mod5-kpi-val" id="mod5FinalizedVal">0</strong>
+            </div>
+            <div class="mod5-kpi-card">
+              <span class="mod5-kpi-label">Pendientes</span>
+              <strong class="mod5-kpi-val pending" id="mod5PendingVal">0</strong>
+            </div>
+          </div>
+          <div class="mod5-report-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div>
+                <div style="font-size:0.78rem; font-weight:800; color:var(--text-main);">Exportar Reporte de Ventas</div>
+                <div style="font-size:0.68rem; color:var(--text-muted);">Descarga el historial completo de comandas en formato Excel / CSV.</div>
+              </div>
+            </div>
+            <button type="button" class="mod5-btn-csv" id="btnExportReportsCsv" onclick="exportReportsCsv()">
+              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Descargar Reporte CSV (Excel)
+            </button>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: GESTION Y MIGRACION DE CAJA -->
+        <div class="mod-5-tab-pane" id="mod5BoxView">
+          <!-- EXPORTAR -->
+          <div class="box-action-card export">
+            <div class="box-card-header">
+              <div class="box-card-title-group">
+                <span class="box-icon-pill blue">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </span>
+                <div>
+                  <h4 class="box-card-title">1. Exportar Caja (.caja)</h4>
+                  <span class="box-card-badge">Respaldo Seguro</span>
+                </div>
+              </div>
+              <button type="button" class="btn-box-cta blue" onclick="exportBoxPackage()">
+                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Descargar
+              </button>
+            </div>
+            <p class="box-card-desc">Descarga un paquete con menú, fotos, mesas, ajustes y ventas para llevar a otra PC.</p>
+          </div>
+
+          <!-- IMPORTAR -->
+          <div class="box-action-card import">
+            <div class="box-card-header">
+              <div class="box-card-title-group">
+                <span class="box-icon-pill green">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </span>
+                <div>
+                  <h4 class="box-card-title">2. Importar Caja (.caja / .zip)</h4>
+                  <span class="box-card-badge green">Con Respaldo Previo</span>
+                </div>
+              </div>
+            </div>
+            <div class="box-import-row">
+              <label class="custom-file-button" for="boxImportFileInput">
+                <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <span id="boxFileLabelText">Elegir archivo .caja o .zip...</span>
+              </label>
+              <input type="file" id="boxImportFileInput" accept=".caja,.zip" style="display:none;" onchange="handleBoxFileSelected(this)">
+              <button type="button" class="btn-box-cta green" onclick="importBoxPackage()">Restaurar</button>
+            </div>
+          </div>
+
+          <!-- CIERRE / NUEVO TURNO -->
+          <div class="box-action-card shift">
+            <div class="box-card-header">
+              <div class="box-card-title-group">
+                <span class="box-icon-pill amber">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                </span>
+                <div>
+                  <h4 class="box-card-title">3. Cierre Diario / Nuevo Turno</h4>
+                  <span class="box-card-badge amber">Archiva Ventas</span>
+                </div>
+              </div>
+            </div>
+            <div class="box-shift-actions">
+              <button type="button" class="btn-box-shift-primary" onclick="startNewBox('new_shift')">
+                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                Nuevo Turno (Conservar Carta)
+              </button>
+              <button type="button" class="btn-box-shift-danger" onclick="startNewBox('clean_start')">
+                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                Restaurante en Blanco
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- FOOTER THE FROG S.A.C -->
@@ -4442,105 +4777,6 @@
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
           Guardar Ajustes
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: GESTION & MIGRACION DE CAJA -->
-  <div class="modal-backdrop" id="boxModal">
-    <div class="modal-card" style="max-width: 590px;">
-      <div class="modal-head">
-        <div>
-          <h3 style="font-family: var(--font-heading); font-size: 1.08rem; font-weight: 800; display:flex; align-items:center; gap:7px;">
-            <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
-            Gestión &amp; Migración de Caja
-          </h3>
-          <span style="font-size: 0.73rem; color: var(--text-muted);">Mueve tu restaurante a otra PC, respalda todo o inicia un nuevo turno</span>
-        </div>
-        <button class="modal-close" onclick="closeBoxModal()" title="Cerrar">&times;</button>
-      </div>
-      <div class="modal-body" style="gap: 12px;">
-        <!-- SECCION 1: EXPORTAR -->
-        <div class="box-action-card export">
-          <div class="box-card-header">
-            <div class="box-card-title-group">
-              <span class="box-icon-pill blue">
-                <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              </span>
-              <div>
-                <h4 class="box-card-title">1. Migrar Caja a Otra PC (Exportar)</h4>
-                <span class="box-card-badge">Empaquetado Seguro</span>
-              </div>
-            </div>
-            <button class="btn-box-cta blue" onclick="exportBoxPackage()">
-              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Descargar Paquete (.caja)
-            </button>
-          </div>
-          <p class="box-card-desc">
-            Descarga un único archivo con todo tu restaurante: menú de platillos, fotos subidas, mesas, configuración y ventas. Guárdalo en un USB o envíalo por WhatsApp/Drive para abrirlo en la otra computadora.
-          </p>
-        </div>
-
-        <!-- SECCION 2: IMPORTAR -->
-        <div class="box-action-card import">
-          <div class="box-card-header">
-            <div class="box-card-title-group">
-              <span class="box-icon-pill green">
-                <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              </span>
-              <div>
-                <h4 class="box-card-title">2. Cargar Caja en esta PC (Importar)</h4>
-                <span class="box-card-badge green">Respaldo Automático Previo</span>
-              </div>
-            </div>
-          </div>
-          <p class="box-card-desc">
-            Selecciona un archivo <code>.caja</code> o <code>.zip</code> exportado previamente. El sistema restaurará el menú, las fotos y ventas en esta computadora (se genera un respaldo preventivo automático del estado actual).
-          </p>
-          <div class="box-import-row">
-            <label class="custom-file-button" for="boxImportFileInput">
-              <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-              <span id="boxFileLabelText">Seleccionar archivo .caja o .zip...</span>
-            </label>
-            <input type="file" id="boxImportFileInput" accept=".caja,.zip" style="display:none;" onchange="handleBoxFileSelected(this)">
-            <button class="btn-box-cta green" onclick="importBoxPackage()">
-              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
-              Importar y Restaurar
-            </button>
-          </div>
-        </div>
-
-        <!-- SECCION 3: NUEVA CAJA -->
-        <div class="box-action-card shift">
-          <div class="box-card-header">
-            <div class="box-card-title-group">
-              <span class="box-icon-pill amber">
-                <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              </span>
-              <div>
-                <h4 class="box-card-title">3. Iniciar Nueva Caja / Turno</h4>
-                <span class="box-card-badge amber">Cierre Diario</span>
-              </div>
-            </div>
-          </div>
-          <p class="box-card-desc">
-            Archiva automáticamente las ventas en las copias de seguridad de la PC y limpia la sesión actual de mesas para un nuevo turno.
-          </p>
-          <div class="box-shift-actions">
-            <button class="btn-box-shift-primary" onclick="startNewBox('new_shift')">
-              <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              Iniciar Nuevo Turno (Limpiar Ventas &amp; Mesas, Conservar Carta)
-            </button>
-            <button class="btn-box-shift-danger" onclick="startNewBox('clean_start')">
-              <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              Iniciar Restaurante en Blanco
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-action" onclick="closeBoxModal()">Cerrar</button>
       </div>
     </div>
   </div>
@@ -4664,10 +4900,7 @@
         if (el) el.style.display = cond ? '' : 'none';
       };
 
-      showEl('btnNavSettings', isAdm);
-      showEl('cloudStatusBadge', isAdm);
-      showEl('btnExportReportsCsv', hasPerm('reports'));
-      showEl('btnNavBox', hasPerm('box_manage'));
+      showEl('cloudSplitBtn', isAdm);
       showEl('btnAudioToggle', hasPerm('mod1_kitchen'));
       showEl('kpiSalesPill', hasPerm('reports'));
 
@@ -4677,18 +4910,25 @@
       const canMod4Customers = hasPerm('customers') || hasPerm('cashier') || hasPerm('reports');
       const canMod4Staff = isAdm;
       const canMod4 = canMod4Customers || canMod4Staff;
+      const canMod5Reports = hasPerm('reports');
+      const canMod5Box = hasPerm('box_manage');
+      const canMod5 = canMod5Reports || canMod5Box;
 
       const m1 = document.getElementById('mod-1');
       const m2 = document.getElementById('mod-2');
       const m3 = document.getElementById('mod-3');
       const m4 = document.getElementById('mod-4');
+      const m5 = document.getElementById('mod-5');
       if (m1) m1.style.display = canMod1 ? '' : 'none';
       if (m2) m2.style.display = canMod2 ? '' : 'none';
       if (m3) m3.style.display = canMod3 ? '' : 'none';
       if (m4) m4.style.display = canMod4 ? '' : 'none';
+      if (m5) m5.style.display = canMod5 ? '' : 'none';
 
       showEl('tabMod4Customers', canMod4Customers);
       showEl('tabMod4Staff', canMod4Staff);
+      showEl('tabMod5Reports', canMod5Reports);
+      showEl('tabMod5Box', canMod5Box);
 
       // Ocultar boton Crear Mesa si solo tiene Cobrar y no gestion de mesas
       const createTableCta = document.querySelector('#mod-2 .btn-module-cta');
@@ -4702,24 +4942,31 @@
         canMod1 ? m1 : null,
         canMod2 ? m2 : null,
         canMod3 ? m3 : null,
-        canMod4 ? m4 : null
+        canMod4 ? m4 : null,
+        canMod5 ? m5 : null
       ].filter(Boolean);
       const visibleCount = visibleMods.length;
       const vp = document.querySelector('.bento-viewport');
       if (vp) {
-        vp.classList.remove('layout-single', 'layout-two', 'layout-three');
-        [m1, m2, m3, m4].forEach(el => { if (el) el.classList.remove('mod-3-tall'); });
+        vp.classList.remove('layout-single', 'layout-two', 'layout-three', 'layout-four');
+        [m1, m2, m3, m4, m5].forEach(el => { if (el) el.classList.remove('mod-3-tall'); });
         if (visibleCount === 1) vp.classList.add('layout-single');
         else if (visibleCount === 2) vp.classList.add('layout-two');
         else if (visibleCount === 3) {
           vp.classList.add('layout-three');
           if (visibleMods[2]) visibleMods[2].classList.add('mod-3-tall');
+        } else if (visibleCount === 4) {
+          vp.classList.add('layout-four');
         }
       }
 
       if (typeof switchMod4Tab === 'function') {
         if (canMod4Customers) switchMod4Tab('customers');
         else if (canMod4Staff) switchMod4Tab('staff');
+      }
+      if (typeof switchMod5Tab === 'function') {
+        if (canMod5Reports) switchMod5Tab('reports');
+        else if (canMod5Box) switchMod5Tab('box');
       }
 
       // Si el trabajador solo tiene Reportes (Contador) sin Cocina, enfocar en Finalizadas
@@ -5292,24 +5539,42 @@
           document.getElementById("networkModeLabel").innerText = `Red Wi-Fi: ${data.detected_ip || '192.168.0.100'}:8080`;
         }
 
+        const mod5Sales = document.getElementById("mod5SalesVal");
+        if (mod5Sales && data.total_sales_today !== null && data.total_sales_today !== undefined) {
+          mod5Sales.innerText = `S/ ${Number(data.total_sales_today || 0).toFixed(2)}`;
+        }
+        const mod5Fin = document.getElementById("mod5FinalizedVal");
+        if (mod5Fin) mod5Fin.innerText = String(data.finalized_orders_count || 0);
+        const mod5Pend = document.getElementById("mod5PendingVal");
+        if (mod5Pend) mod5Pend.innerText = String(data.active_orders_count || 0);
+
+        window._lastCloudState = {
+          configured: !!data.cloud_configured,
+          enabled: !!data.cloud_enabled,
+          reachable: data.cloud_reachable !== false,
+          pausedByUser: !!data.cloud_paused_by_user
+        };
+
+        const cloudSplit = document.getElementById("cloudSplitBtn");
         const cloudBadge = document.getElementById("cloudStatusBadge");
-        if (cloudBadge) {
+        if (cloudBadge && cloudSplit) {
+          cloudSplit.classList.remove("state-ok", "state-warn", "state-err");
           if (data.cloud_enabled && data.cloud_reachable === false) {
-            cloudBadge.innerHTML = `${ICO.alert} Supabase Pausada (Reanudar)`;
-            cloudBadge.title = "Supabase está pausada o inaccesible. Reanúdala en tu panel de Vercel para sincronizar pedidos.";
-            cloudBadge.style.borderColor = 'rgba(225, 29, 72, 0.45)';
-            cloudBadge.style.color = '#E11D48';
-            cloudBadge.style.background = 'rgba(225, 29, 72, 0.1)';
+            cloudBadge.innerHTML = `${ICO.alert} <span>Supabase Pausada (Reanudar)</span>`;
+            cloudBadge.title = "Supabase está pausada. Haz clic para reanudarla en Vercel o desactivar la nube.";
+            cloudSplit.classList.add("state-err");
           } else if (data.cloud_enabled) {
-            cloudBadge.innerHTML = `${ICO.cloudCheck} Nube Supabase Activa`;
-            cloudBadge.style.borderColor = 'rgba(16, 185, 129, 0.45)';
-            cloudBadge.style.color = '#10B981';
-            cloudBadge.style.background = 'rgba(16, 185, 129, 0.12)';
+            cloudBadge.innerHTML = `${ICO.cloudCheck} <span>Nube Supabase Activa</span>`;
+            cloudBadge.title = "Nube activa. Haz clic aquí para desactivar la sincronización o en el engranaje para configurar.";
+            cloudSplit.classList.add("state-ok");
+          } else if (data.cloud_configured) {
+            cloudBadge.innerHTML = `${ICO.monitor} <span>Nube Desactivada • Activar</span>`;
+            cloudBadge.title = "Nube desactivada. Haz clic aquí para reactivar la sincronización con Supabase.";
+            cloudSplit.classList.add("state-warn");
           } else {
-            cloudBadge.innerHTML = `${ICO.monitor} Modo Local (Conectar Nube)`;
-            cloudBadge.style.borderColor = 'rgba(245, 158, 11, 0.45)';
-            cloudBadge.style.color = '#D97706';
-            cloudBadge.style.background = 'rgba(245, 158, 11, 0.1)';
+            cloudBadge.innerHTML = `${ICO.monitor} <span>Activar Nube Supabase</span>`;
+            cloudBadge.title = "Configura tus credenciales para activar la sincronización en la nube.";
+            cloudSplit.classList.add("state-warn");
           }
         }
         const envBadge = document.querySelector(".badge-status");
@@ -6894,11 +7159,75 @@
         lbl.parentElement.classList.remove("has-file");
       }
     }
+    async function toggleCloudSyncFromNav() {
+      if (!isAdminUser()) return;
+      const st = window._lastCloudState || {};
+      if (!st.configured) {
+        openSettingsModal();
+        return;
+      }
+      if (st.enabled && !st.reachable) {
+        const openDash = confirm(
+          "Tu base de datos Supabase está pausada por inactividad.\n\n• Pulsa ACEPTAR para abrir Vercel y reanudarla.\n• Pulsa CANCELAR para desactivar la nube temporalmente."
+        );
+        if (openDash) {
+          window.open("https://vercel.com/thefrogpe-2544s-projects/~/stores/integration/store_pE9S2RlSo92glwYT", "_blank");
+          return;
+        }
+        await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cloud_sync_disabled: true })
+        });
+        await loadStats();
+        return;
+      }
+      if (st.enabled) {
+        if (!confirm("¿Desactivar la sincronización con la Nube Supabase temporalmente?\nPodrás reactivarla cuando quieras desde este mismo botón.")) {
+          return;
+        }
+        await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cloud_sync_disabled: true })
+        });
+        await loadStats();
+        return;
+      }
+      // Reactivar nube
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cloud_sync_disabled: false })
+      });
+      try { await fetch("/api/cloud/sync", { method: "POST" }); } catch (e) {}
+      await loadStats();
+      fetchDashboardData();
+    }
+
+    let activeMod5Tab = 'reports';
+    function switchMod5Tab(tab) {
+      if (tab === 'reports' && !hasPerm('reports') && hasPerm('box_manage')) tab = 'box';
+      if (tab === 'box' && !hasPerm('box_manage') && hasPerm('reports')) tab = 'reports';
+      activeMod5Tab = tab;
+      const tRep = document.getElementById('tabMod5Reports');
+      const tBox = document.getElementById('tabMod5Box');
+      const vRep = document.getElementById('mod5ReportsView');
+      const vBox = document.getElementById('mod5BoxView');
+      const hint = document.getElementById('mod5TabHint');
+      if (tRep) tRep.classList.toggle('active', tab === 'reports');
+      if (tBox) tBox.classList.toggle('active', tab === 'box');
+      if (vRep) vRep.classList.toggle('active', tab === 'reports');
+      if (vBox) vBox.classList.toggle('active', tab === 'box');
+      if (hint) hint.textContent = tab === 'box' ? 'Respaldo y cierre diario' : 'Ventas y exportación';
+    }
+
     function openBoxModal() {
-      document.getElementById("boxModal").classList.add("active");
+      switchMod5Tab('box');
+      if (!isModuleExpanded('mod-5')) toggleExpandModule('mod-5');
     }
     function closeBoxModal() {
-      document.getElementById("boxModal").classList.remove("active");
+      if (isModuleExpanded('mod-5')) toggleExpandModule('mod-5');
     }
     function exportBoxPackage() {
       window.location.href = `/api/box/export?t=${encodeURIComponent(getAdminToken())}`;
