@@ -1146,7 +1146,7 @@
     }
     .mod5-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 7px;
       align-items: stretch;
       flex: 1;
@@ -1158,13 +1158,47 @@
     .mod5-kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 9px;
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 54px;
+    }
+    .mod5-kpi-card.is-hero {
+      grid-column: 1 / -1;
+      padding: 11px 13px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, var(--surface) 65%);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+    .bento-box.mod-5.expanded-module .mod5-kpi-card.is-hero {
+      grid-column: auto;
+    }
+    .mod5-kpi-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mod5-kpi-ico.green { background: rgba(16, 185, 129, 0.13); color: #059669; }
+    .mod5-kpi-ico.blue  { background: rgba(43, 122, 155, 0.13); color: var(--accent-blue); }
+    .mod5-kpi-ico.amber { background: rgba(201, 83, 50, 0.12); color: var(--primary); }
+    [data-theme="dark"] .mod5-kpi-card { background: #172233; border-color: #27374D; }
+    [data-theme="dark"] .mod5-kpi-card.is-hero {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, #172233 65%);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    [data-theme="dark"] .mod5-kpi-ico.green { background: rgba(16, 185, 129, 0.2); color: #34D399; }
+    [data-theme="dark"] .mod5-kpi-ico.blue  { background: rgba(56, 189, 248, 0.18); color: #38BDF8; }
+    [data-theme="dark"] .mod5-kpi-ico.amber { background: rgba(249, 115, 22, 0.18); color: #FB923C; }
+    .mod5-kpi-body {
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-      min-height: 54px;
+      gap: 1px;
+      min-width: 0;
     }
     .mod5-kpi-label {
       font-size: 0.58rem;
@@ -1178,12 +1212,53 @@
     }
     .mod5-kpi-val {
       font-family: var(--font-heading);
-      font-size: 0.96rem;
+      font-size: 1.02rem;
       font-weight: 900;
       color: var(--text-main);
+      line-height: 1.15;
+    }
+    .mod5-kpi-card.is-hero .mod5-kpi-val {
+      font-size: 1.28rem;
     }
     .mod5-kpi-val.sales { color: var(--green-status); }
     .mod5-kpi-val.pending { color: var(--primary); }
+
+    /* TAGS SECUNDARIOS COMPACTOS (OP. GRAVADA / IGV / TICKET PROM.) */
+    .mod5-secondary-tags {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .mod5-sec-tag {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .mod5-sec-tag strong {
+      font-family: var(--font-heading);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    [data-theme="dark"] .mod5-sec-tag {
+      background: #141E2E;
+      border-color: #243349;
+    }
+    .bento-box.mod-5.expanded-module .mod5-secondary-tags {
+      display: none;
+    }
     .mod5-btn-csv-bottom {
       grid-column: 1 / -1;
       width: 100%;
@@ -5161,32 +5236,40 @@
           <span id="mod5TabHint" style="font-size:0.64rem; color:var(--text-muted); font-weight:600;">Ventas y exportación</span>
         </div>
 
-        <!-- PESTAÑA 1: REPORTES Y VENTAS (KPIS 3x2 + BOTON EXPORTAR ABAJO EN COMPACTO) -->
+        <!-- PESTAÑA 1: REPORTES Y VENTAS (JERARQUIA: HERO CON ICONOS + TAGS SECUNDARIOS + BOTON CSV ABAJO) -->
         <div class="mod-5-tab-pane active" id="mod5ReportsView">
           <div class="mod5-kpi-grid">
-            <div class="mod5-kpi-card">
-              <span class="mod5-kpi-label">Ventas Hoy</span>
-              <strong class="mod5-kpi-val sales" id="mod5SalesVal">S/ 0.00</strong>
+            <div class="mod5-kpi-card is-hero">
+              <span class="mod5-kpi-ico green">
+                <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+              <div class="mod5-kpi-body">
+                <span class="mod5-kpi-label">Ventas Hoy</span>
+                <strong class="mod5-kpi-val sales" id="mod5SalesVal">S/ 0.00</strong>
+              </div>
             </div>
             <div class="mod5-kpi-card">
-              <span class="mod5-kpi-label">Cobradas</span>
-              <strong class="mod5-kpi-val" id="mod5FinalizedVal">0</strong>
+              <span class="mod5-kpi-ico blue">
+                <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </span>
+              <div class="mod5-kpi-body">
+                <span class="mod5-kpi-label">Cobradas</span>
+                <strong class="mod5-kpi-val" id="mod5FinalizedVal">0</strong>
+              </div>
             </div>
             <div class="mod5-kpi-card">
-              <span class="mod5-kpi-label">Pendientes</span>
-              <strong class="mod5-kpi-val pending" id="mod5PendingVal">0</strong>
+              <span class="mod5-kpi-ico amber">
+                <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              </span>
+              <div class="mod5-kpi-body">
+                <span class="mod5-kpi-label">Pendientes</span>
+                <strong class="mod5-kpi-val pending" id="mod5PendingVal">0</strong>
+              </div>
             </div>
-            <div class="mod5-kpi-card mod5-compact-kpi">
-              <span class="mod5-kpi-label">Op. Gravada</span>
-              <strong class="mod5-kpi-val" id="mod5CompactOp" style="font-size:0.86rem;">S/ 0.00</strong>
-            </div>
-            <div class="mod5-kpi-card mod5-compact-kpi">
-              <span class="mod5-kpi-label" id="mod5CompactIgvLbl">IGV (18%)</span>
-              <strong class="mod5-kpi-val" id="mod5CompactIgv" style="font-size:0.86rem;">S/ 0.00</strong>
-            </div>
-            <div class="mod5-kpi-card mod5-compact-kpi">
-              <span class="mod5-kpi-label">Ticket Prom.</span>
-              <strong class="mod5-kpi-val" id="mod5CompactAvg" style="font-size:0.86rem;">S/ 0.00</strong>
+            <div class="mod5-secondary-tags">
+              <span class="mod5-sec-tag"><span>Op. Grav.</span><strong id="mod5CompactOp">S/ 0.00</strong></span>
+              <span class="mod5-sec-tag"><span id="mod5CompactIgvLbl">IGV 18%</span><strong id="mod5CompactIgv">S/ 0.00</strong></span>
+              <span class="mod5-sec-tag"><span>Prom.</span><strong id="mod5CompactAvg">S/ 0.00</strong></span>
             </div>
             <button type="button" class="mod5-btn-csv-bottom" id="btnExportReportsCsv" onclick="exportReportsCsv()" title="Descargar reporte contable completo en formato Excel / CSV">
               <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
