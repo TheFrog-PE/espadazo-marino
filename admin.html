@@ -1484,24 +1484,38 @@
     }
     .hold-hover-tooltip {
       position: fixed;
-      z-index: 10060;
-      max-width: 310px;
-      padding: 10px 13px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.95);
+      z-index: 20050;
+      max-width: 315px;
+      padding: 11px 14px;
+      border-radius: 15px;
+      background: #141C2B;
       color: #F8FAFC;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
-      font-size: 0.72rem;
-      line-height: 1.4;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.36);
+      font-size: 0.73rem;
+      line-height: 1.42;
       pointer-events: none;
       opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      transform: translateY(6px) scale(0.97);
+      transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+      --tail-x: 50%;
+    }
+    .hold-hover-tooltip::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: var(--tail-x);
+      transform: translateX(-50%) rotate(45deg);
+      width: 13px;
+      height: 13px;
+      background: #141C2B;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 0 0 3px 0;
     }
     .hold-hover-tooltip.show {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
     .hold-hover-tooltip .tip-body {
       color: #E2E8F0;
@@ -5494,7 +5508,7 @@
                 </div>
               </div>
               <div class="mod5-box-card-foot">
-                <button type="button" class="btn-box-cta blue hold-2s hold-solid" data-hold-action="exportBoxPackage" title="Mantén presionado 2 segundos para exportar">
+                <button type="button" class="btn-box-cta blue hold-2s hold-solid" data-hold-action="exportBoxPackage" data-hold-tip="Descarga un archivo .caja con tu catálogo, fotos, puntos de venta, ajustes y ventas actuales." data-hold-warn="Mantén presionado 2 segundos para descargar el respaldo.">
                   <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   Descargar (2s)
                 </button>
@@ -5518,7 +5532,7 @@
                   <span id="boxFileLabelText">Archivo...</span>
                 </label>
                 <input type="file" id="boxImportFileInput" accept=".caja,.zip" style="display:none;" onchange="handleBoxFileSelected(this)">
-                <button type="button" class="btn-box-cta green hold-2s hold-solid" style="width:auto; flex-shrink:0;" data-hold-action="importBoxPackage" title="Mantén presionado 2 segundos para restaurar">Subir (2s)</button>
+                <button type="button" class="btn-box-cta green hold-2s hold-solid" style="width:auto; flex-shrink:0;" data-hold-action="importBoxPackage" data-hold-tip="Restaura el archivo .caja seleccionado reemplazando los datos actuales." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">Subir (2s)</button>
               </div>
             </div>
 
@@ -5534,7 +5548,7 @@
                 </div>
               </div>
               <div class="mod5-box-card-foot">
-                <button type="button" class="btn-box-shift-primary hold-2s hold-solid" data-hold-action="startNewBox" data-hold-arg="new_shift" title="Mantén presionado 2 segundos para cerrar turno">
+                <button type="button" class="btn-box-shift-primary hold-2s hold-solid" data-hold-action="startNewBox" data-hold-arg="new_shift" data-hold-tip="Archiva las ventas actuales, limpia órdenes y libera puntos de venta conservando tu catálogo." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
                   Cerrar Turno (2s)
                 </button>
               </div>
@@ -5552,7 +5566,7 @@
                 </div>
               </div>
               <div class="mod5-box-card-foot">
-                <button type="button" class="btn-box-shift-danger hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" title="Mantén presionado 2 segundos para reiniciar">
+                <button type="button" class="btn-box-shift-danger hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" data-hold-tip="¡ATENCIÓN! Inicia una caja limpia en blanco. Se archivarán y limpiarán todas las ventas y mesas actuales." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
                   Reiniciar (2s)
                 </button>
               </div>
@@ -9015,12 +9029,14 @@
         tipEl.classList.add('show');
         const rect = btn.getBoundingClientRect();
         const tipRect = tipEl.getBoundingClientRect();
-        let left = rect.left + (rect.width - tipRect.width) / 2;
+        const btnCenterX = rect.left + rect.width / 2;
+        let left = btnCenterX - tipRect.width / 2;
         left = Math.max(12, Math.min(window.innerWidth - tipRect.width - 12, left));
-        let top = rect.top - tipRect.height - 10;
-        if (top < 10) top = rect.bottom + 10;
+        const top = Math.max(10, rect.top - tipRect.height - 14);
+        const tailPx = Math.max(22, Math.min(tipRect.width - 22, btnCenterX - left));
         tipEl.style.left = `${Math.round(left)}px`;
         tipEl.style.top = `${Math.round(top)}px`;
+        tipEl.style.setProperty('--tail-x', `${Math.round(tailPx)}px`);
         hoveredTipBtn = btn;
       };
       const hideHoverTip = () => {
