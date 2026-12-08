@@ -1412,11 +1412,11 @@
     .mod-5 .btn-box-shift-primary,
     .mod-5 .btn-box-shift-danger { padding: 7px 10px; font-size: 0.72rem; }
     .bento-box.mod-5.expanded-module .mod-5-tab-pane.active {
-      max-width: 1280px;
+      max-width: none;
       width: 100%;
-      margin: 0 auto;
+      margin: 0;
       gap: 14px;
-      padding-bottom: 96px;
+      padding: 2px 8px 104px;
     }
     .bento-box.mod-5.expanded-module.has-reports-and-box .mod4-tabs-bar {
       display: none !important;
@@ -6219,9 +6219,9 @@
               <span class="mod5-sec-tag"><span id="mod5CompactIgvLbl">IGV 18%</span><strong id="mod5CompactIgv">S/ 0.00</strong></span>
               <span class="mod5-sec-tag"><span>Prom.</span><strong id="mod5CompactAvg">S/ 0.00</strong></span>
             </div>
-            <button type="button" class="mod5-btn-csv-bottom" id="btnExportReportsCsv" onclick="exportReportsCsv()" title="Descargar reporte contable completo en formato Excel / CSV">
+            <button type="button" class="mod5-btn-csv-bottom" id="btnExportReportsCsv" onclick="exportReportsCsv()" title="Descargar Reporte Contable SUNAT 2026 (.xlsx) — Compatible con Excel PC y Google Drive">
               <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Exportar Reporte CSV (Excel)</span>
+              <span>Exportar Reporte Excel (.xlsx)</span>
             </button>
           </div>
 
@@ -6782,7 +6782,7 @@
     }
 
     function exportReportsCsv() {
-      window.location.href = `/api/reports/export.csv?t=${encodeURIComponent(getAdminToken())}`;
+      window.location.href = `/api/reports/export.xlsx?t=${encodeURIComponent(getAdminToken())}`;
     }
 
     async function submitAdminLogin(ev) {

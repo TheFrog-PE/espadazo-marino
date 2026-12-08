@@ -2075,6 +2075,28 @@ def api_reports_export_csv():
     return send_file(io.BytesIO(raw_bytes), mimetype="text/csv; charset=utf-8", as_attachment=True, download_name=fname)
 
 
+@app.route("/api/reports/export.xlsx", methods=["GET"])
+@perm_required("reports")
+def api_reports_export_xlsx():
+    """Exporta Reporte Contable Ejecutivo SUNAT Perú 2026 (.xlsx, 5 hojas, Excel PC + Google Drive)."""
+    from excel_report import build_sunat_2026_xlsx
+
+    maybe_pull_cloud(min_interval=3.0)
+    with get_db() as conn:
+        settings = get_all_settings(conn)
+        orders = [row_to_order(r) for r in conn.execute("SELECT * FROM orders ORDER BY timestamp DESC").fetchall()]
+        receipts = [row_to_receipt(r) for r in conn.execute("SELECT * FROM receipts ORDER BY seq DESC").fetchall()]
+
+    xlsx_bytes = build_sunat_2026_xlsx(receipts, orders, settings)
+    fname = f"Reporte_Contable_SUNAT_2026_{time.strftime('%Y%m%d_%H%M')}.xlsx"
+    return send_file(
+        io.BytesIO(xlsx_bytes),
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        as_attachment=True,
+        download_name=fname,
+    )
+
+
 def _daily_backup_loop():
     while True:
         try:
