@@ -4806,6 +4806,10 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform;
     }
     .dish-preview-topbar {
       position: absolute;
@@ -5276,6 +5280,148 @@
       color: var(--accent-blue);
       border: 1px solid rgba(43, 122, 155, 0.22);
     }
+
+    /* CUSTOM SELECT DROPDOWNS (MODERNO LIGHT + DARK) */
+    select.csel-native-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+    }
+    .csel-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .csel-trigger {
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+    }
+    .csel-trigger:hover {
+      border-color: var(--primary);
+    }
+    .csel-trigger.is-open,
+    .csel-trigger:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(201, 83, 50, 0.18);
+    }
+    .csel-trigger-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .csel-chevron {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.18s ease, color 0.16s;
+    }
+    .csel-trigger.is-open .csel-chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+    .csel-menu {
+      position: fixed;
+      z-index: 10080;
+      padding: 5px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: cselPopIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    [data-theme="dark"] .csel-menu {
+      background: #111A2C;
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+    [data-theme="dark"] .csel-trigger {
+      background: rgba(15, 23, 42, 0.62);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #F1F5F9;
+    }
+    [data-theme="dark"] .csel-trigger:hover,
+    [data-theme="dark"] .csel-trigger.is-open {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: var(--primary);
+    }
+    .csel-option {
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s, color 0.12s;
+    }
+    .csel-option:hover {
+      background: rgba(201, 83, 50, 0.1);
+      color: var(--primary);
+    }
+    [data-theme="dark"] .csel-option {
+      color: #CBD5E1;
+    }
+    [data-theme="dark"] .csel-option:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #FFFFFF;
+    }
+    .csel-option.is-selected {
+      background: rgba(201, 83, 50, 0.14);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    [data-theme="dark"] .csel-option.is-selected {
+      background: rgba(201, 83, 50, 0.22);
+      color: #FF8E6B;
+    }
+    .csel-check {
+      flex-shrink: 0;
+      opacity: 0;
+      color: var(--primary);
+    }
+    [data-theme="dark"] .csel-check {
+      color: #FF8E6B;
+    }
+    .csel-option.is-selected .csel-check {
+      opacity: 1;
+    }
+    @keyframes cselPopIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -5582,10 +5728,11 @@
               </div>
               <!-- VISUALIZADOR CARRUSEL DE FOTOS SUBIDAS -->
               <div class="dish-preview-stage" id="dishPreviewStage"
-                   ondragover="event.preventDefault(); this.classList.add('dragover');"
+                   ondragstart="return false;"
+                   ondragover="if(event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files')){ event.preventDefault(); this.classList.add('dragover'); }"
                    ondragleave="this.classList.remove('dragover');"
-                   ondrop="event.preventDefault(); this.classList.remove('dragover'); handleDishFilesSelect(event.dataTransfer.files);">
-                <img src="" alt="Vista previa del platillo" class="dish-preview-img" id="dishPreviewImg" onerror="this.src='/assets/logo.svg'">
+                   ondrop="event.preventDefault(); this.classList.remove('dragover'); if(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length > 0) handleDishFilesSelect(event.dataTransfer.files);">
+                <img src="" alt="Vista previa del platillo" class="dish-preview-img" id="dishPreviewImg" draggable="false" ondragstart="return false;" crossorigin="anonymous" onerror="this.src='/assets/logo.svg'">
                 <div class="dish-preview-topbar">
                   <span class="dish-preview-badge" id="dishPreviewBadge">Foto 1 / 1</span>
                   <button type="button" class="btn-preview-add" id="btnPreviewAddMore" onclick="triggerDishFilePicker()">
@@ -8160,7 +8307,7 @@
           <div class="dish-card-compact ${editingDishId === d.id ? 'is-editing' : ''}">
             <div class="dish-card-top">
               <div class="dish-thumb-wrap-admin">
-                <img src="/${(d.images && d.images[0]) || d.img || 'assets/duo_espadazo.webp'}" alt="${d.name}" class="dish-thumb" onerror="this.src='/assets/logo.svg'">
+                <img src="${resolveImgUrl((d.images && d.images[0]) || d.img || 'assets/duo_espadazo.webp')}" alt="${d.name}" class="dish-thumb" onerror="this.src='/assets/logo.svg'">
                 ${(d.images && d.images.length > 1) ? `<span class="dish-count-pill">${d.images.length}/5</span>` : ''}
               </div>
               <div class="dish-main-info">
@@ -8258,6 +8405,13 @@
       inp.click();
     }
 
+    function resolveImgUrl(p) {
+      if (!p) return "/assets/logo.svg";
+      const s = String(p).trim();
+      if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("data:") || s.startsWith("/")) return s;
+      return "/" + s;
+    }
+
     function renderDishPhotoSlots() {
       const grid = document.getElementById("dishSlotsGrid");
       const counter = document.getElementById("dishPhotoCounter");
@@ -8281,7 +8435,7 @@
         previewStage.classList.add("active");
         const activePhoto = currentDishPhotos[activeDishPreviewIdx] || currentDishPhotos[0];
         if (previewImg) {
-          previewImg.src = `/${activePhoto.path}`;
+          previewImg.src = resolveImgUrl(activePhoto.path);
           if (typeof resetDishPreviewTransform === "function") resetDishPreviewTransform();
         }
         if (previewBadge) {
@@ -8315,7 +8469,7 @@
           const isActivePrev = i === activeDishPreviewIdx;
           slotsHtml += `
             <div class="dish-photo-slot ${isActivePrev ? 'preview-active' : ''}" onclick="selectDishPreview(${i})" title="Ver foto ${i + 1} en el visualizador">
-              <img src="/${item.path}" alt="Foto ${i + 1}" onerror="this.src='/assets/logo.svg'">
+              <img src="${resolveImgUrl(item.path)}" alt="Foto ${i + 1}" draggable="false" onerror="this.src='/assets/logo.svg'">
               ${i === 0 ? `<span class="slot-badge-main">Principal</span>` : `<button type="button" class="slot-btn-star" onclick="event.stopPropagation(); promoteDishPhoto(${i})" title="Hacer foto principal"><svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`}
               ${item.kb ? `<span class="slot-badge-kb">${item.kb}KB</span>` : ''}
               <button type="button" class="slot-btn-del" onclick="event.stopPropagation(); removeDishPhoto(${i})" title="Quitar foto">&times;</button>
@@ -9864,12 +10018,30 @@
 
     // PAN & ZOOM INTERACTIVO EN VISUALIZADOR DE FOTO DEL PLATILLO
     let _dishZoom = 1, _dishPanX = 0, _dishPanY = 0;
+    function _getDishPanLimits() {
+      const stage = document.getElementById('dishPreviewStage');
+      const img = document.getElementById('dishPreviewImg');
+      if (!stage || !img || !img.naturalWidth) return { maxX: 120, maxY: 120 };
+      const sw = stage.clientWidth || 320, sh = stage.clientHeight || 220;
+      const coverScale = Math.max(sw / img.naturalWidth, sh / img.naturalHeight);
+      const rw = img.naturalWidth * coverScale * _dishZoom;
+      const rh = img.naturalHeight * coverScale * _dishZoom;
+      return {
+        maxX: Math.max(40, Math.round((rw - sw) / 2) + 24),
+        maxY: Math.max(40, Math.round((rh - sh) / 2) + 24)
+      };
+    }
+    function _clampDishPan() {
+      const { maxX, maxY } = _getDishPanLimits();
+      _dishPanX = Math.max(-maxX, Math.min(maxX, _dishPanX));
+      _dishPanY = Math.max(-maxY, Math.min(maxY, _dishPanY));
+    }
     function _applyDishPreviewTransformUI() {
       const img = document.getElementById('dishPreviewImg');
       const rst = document.getElementById('btnDishZoomReset');
       const cropBtn = document.getElementById('btnDishApplyCrop');
       if (img) {
-        img.style.transform = `translate(${_dishPanX}px, ${_dishPanY}px) scale(${_dishZoom})`;
+        img.style.transform = `translate3d(${_dishPanX}px, ${_dishPanY}px, 0) scale(${_dishZoom})`;
         img.style.transformOrigin = 'center center';
       }
       if (rst) rst.textContent = `${Math.round(_dishZoom * 100)}%`;
@@ -9882,7 +10054,7 @@
     }
     function adjustDishPreviewZoom(delta) {
       _dishZoom = Math.max(1, Math.min(2.6, Number((_dishZoom + delta).toFixed(2))));
-      if (_dishZoom <= 1.01) { _dishPanX = 0; _dishPanY = 0; }
+      _clampDishPan();
       _applyDishPreviewTransformUI();
     }
     async function applyDishPreviewCrop() {
@@ -9900,19 +10072,42 @@
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#0E1522';
         ctx.fillRect(0, 0, outW, outH);
-        const coverScale = Math.max(sw / img.naturalWidth, sh / img.naturalHeight);
-        const drawW = img.naturalWidth * coverScale * _dishZoom * (outW / sw);
-        const drawH = img.naturalHeight * coverScale * _dishZoom * (outH / sh);
-        const dx = (outW - drawW) / 2 + _dishPanX * (outW / sw);
-        const dy = (outH - drawH) / 2 + _dishPanY * (outH / sh);
-        ctx.drawImage(img, dx, dy, drawW, drawH);
-        const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.88));
+
+        let drawSource = img;
+        let natW = img.naturalWidth, natH = img.naturalHeight;
+        let blob = null;
+
+        const renderToBlob = async (srcEl, w, h) => {
+          ctx.fillStyle = '#0E1522';
+          ctx.fillRect(0, 0, outW, outH);
+          const coverScale = Math.max(sw / w, sh / h);
+          const drawW = w * coverScale * _dishZoom * (outW / sw);
+          const drawH = h * coverScale * _dishZoom * (outH / sh);
+          const dx = (outW - drawW) / 2 + _dishPanX * (outW / sw);
+          const dy = (outH - drawH) / 2 + _dishPanY * (outH / sh);
+          ctx.drawImage(srcEl, dx, dy, drawW, drawH);
+          return await new Promise(res => canvas.toBlob(res, 'image/webp', 0.88));
+        };
+
+        try {
+          blob = await renderToBlob(drawSource, natW, natH);
+        } catch (corsErr) {
+          const resp = await fetch(img.src);
+          const srcBlob = await resp.blob();
+          const bmp = await createImageBitmap(srcBlob);
+          blob = await renderToBlob(bmp, bmp.width, bmp.height);
+          bmp.close?.();
+        }
+
+        if (!blob) throw new Error('No se pudo generar la imagen recortada');
+
         const fd = new FormData();
         fd.append('file', blob, `encuadre_${Date.now()}.webp`);
         const up = await fetch('/api/upload-image', { method: 'POST', body: fd });
         const data = await up.json();
-        if (up.ok && data.path) {
-          currentDishPhotos[activeDishPreviewIdx] = { path: data.path, kb: data.size_kb || 0 };
+        const savedItem = (Array.isArray(data.uploaded) && data.uploaded[0]) || (data.path ? { path: data.path, optimized_kb: data.size_kb || 0 } : null);
+        if (up.ok && data.success && savedItem && savedItem.path) {
+          currentDishPhotos[activeDishPreviewIdx] = { path: savedItem.path, kb: savedItem.optimized_kb || 0 };
           resetDishPreviewTransform();
           renderDishPhotoSlots();
           showAppToast('Encuadre de fotografía guardado', 'ok');
@@ -9920,6 +10115,7 @@
           showAppToast(data.error || 'No se pudo guardar el encuadre', 'err');
         }
       } catch (e) {
+        console.error('Crop error:', e);
         showAppToast('Error al guardar el encuadre', 'err');
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Guardar encuadre'; }
@@ -9928,29 +10124,175 @@
     (function initDishPreviewPanZoom() {
       const stage = document.getElementById('dishPreviewStage');
       if (!stage) return;
-      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      let dragging = false, activePtrId = null, sx = 0, sy = 0, ox = 0, oy = 0;
       stage.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
+        if (e.button !== 0 || e.target.closest('button') || e.target.closest('.dish-preview-dots')) return;
+        e.preventDefault();
         dragging = true;
+        activePtrId = e.pointerId;
         sx = e.clientX; sy = e.clientY;
         ox = _dishPanX; oy = _dishPanY;
         stage.classList.add('is-panning');
-        stage.setPointerCapture?.(e.pointerId);
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
       });
       stage.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const limit = 140 * _dishZoom;
-        _dishPanX = Math.max(-limit, Math.min(limit, ox + (e.clientX - sx)));
-        _dishPanY = Math.max(-limit, Math.min(limit, oy + (e.clientY - sy)));
+        if (!dragging || e.pointerId !== activePtrId) return;
+        e.preventDefault();
+        _dishPanX = ox + (e.clientX - sx);
+        _dishPanY = oy + (e.clientY - sy);
+        _clampDishPan();
         _applyDishPreviewTransformUI();
       });
-      const stopDrag = () => { dragging = false; stage.classList.remove('is-panning'); };
+      const stopDrag = (e) => {
+        if (!dragging) return;
+        if (e && activePtrId !== null && e.pointerId !== undefined && e.pointerId !== activePtrId) return;
+        dragging = false;
+        if (activePtrId !== null) {
+          try { stage.releasePointerCapture(activePtrId); } catch (_) {}
+        }
+        activePtrId = null;
+        stage.classList.remove('is-panning');
+      };
       stage.addEventListener('pointerup', stopDrag);
       stage.addEventListener('pointercancel', stopDrag);
+      stage.addEventListener('lostpointercapture', () => { dragging = false; activePtrId = null; stage.classList.remove('is-panning'); });
       stage.addEventListener('wheel', (e) => {
         e.preventDefault();
         adjustDishPreviewZoom(e.deltaY < 0 ? 0.15 : -0.15);
       }, { passive: false });
+    })();
+
+    // SELECTS PERSONALIZADOS MODERNOS (LIGHT + DARK)
+    (function initCustomSelectSystem() {
+      let openMenuEl = null;
+      let openTriggerEl = null;
+      const nativeValueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+
+      function closeAllCustomSelects() {
+        if (openMenuEl) { openMenuEl.remove(); openMenuEl = null; }
+        if (openTriggerEl) {
+          openTriggerEl.classList.remove('is-open');
+          openTriggerEl.setAttribute('aria-expanded', 'false');
+          openTriggerEl = null;
+        }
+      }
+
+      function enhanceSelect(sel) {
+        if (!sel || sel.dataset.cselEnhanced === '1') return;
+        sel.dataset.cselEnhanced = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'csel-wrap';
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+        sel.classList.add('csel-native-hidden');
+        sel.tabIndex = -1;
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'csel-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.innerHTML = `<span class="csel-trigger-label"></span><svg class="csel-chevron line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>`;
+        wrap.appendChild(trigger);
+
+        const labelEl = trigger.querySelector('.csel-trigger-label');
+        const syncLabel = () => {
+          const opt = sel.options[sel.selectedIndex] || sel.options[0];
+          labelEl.textContent = opt ? opt.textContent.trim() : '';
+        };
+        syncLabel();
+
+        if (nativeValueDesc && nativeValueDesc.set && nativeValueDesc.get) {
+          Object.defineProperty(sel, 'value', {
+            configurable: true,
+            get() { return nativeValueDesc.get.call(this); },
+            set(v) {
+              nativeValueDesc.set.call(this, v);
+              syncLabel();
+            }
+          });
+        }
+        sel.addEventListener('change', syncLabel);
+
+        const openMenu = () => {
+          if (openTriggerEl === trigger) {
+            closeAllCustomSelects();
+            return;
+          }
+          closeAllCustomSelects();
+          const rect = trigger.getBoundingClientRect();
+          const menu = document.createElement('div');
+          menu.className = 'csel-menu';
+          menu.setAttribute('role', 'listbox');
+          menu.style.width = `${Math.max(rect.width, 160)}px`;
+          menu.style.left = `${Math.min(rect.left, window.innerWidth - Math.max(rect.width, 160) - 8)}px`;
+
+          Array.from(sel.options).forEach((opt) => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'csel-option' + (opt.value === sel.value ? ' is-selected' : '');
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', opt.value === sel.value ? 'true' : 'false');
+            item.innerHTML = `<span>${escHtml(opt.textContent.trim())}</span><svg class="csel-check line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+            item.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (sel.value !== opt.value) {
+                sel.value = opt.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+              syncLabel();
+              closeAllCustomSelects();
+              trigger.focus();
+            });
+            menu.appendChild(item);
+          });
+
+          document.body.appendChild(menu);
+          const menuH = Math.min(240, menu.scrollHeight + 10);
+          const spaceBelow = window.innerHeight - rect.bottom - 10;
+          if (spaceBelow < menuH && rect.top > menuH + 10) {
+            menu.style.top = `${Math.max(8, rect.top - menuH - 6)}px`;
+          } else {
+            menu.style.top = `${rect.bottom + 6}px`;
+          }
+
+          trigger.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+          openMenuEl = menu;
+          openTriggerEl = trigger;
+        };
+
+        trigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openMenu();
+        });
+      }
+
+      function enhanceAll() {
+        document.querySelectorAll('select').forEach(enhanceSelect);
+      }
+
+      document.addEventListener('click', (e) => {
+        if (openMenuEl && !openMenuEl.contains(e.target) && openTriggerEl && !openTriggerEl.contains(e.target)) {
+          closeAllCustomSelects();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && openMenuEl) closeAllCustomSelects();
+      });
+      window.addEventListener('resize', closeAllCustomSelects);
+      window.addEventListener('scroll', (e) => {
+        if (openMenuEl && e.target !== openMenuEl) closeAllCustomSelects();
+      }, true);
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enhanceAll);
+      } else {
+        setTimeout(enhanceAll, 0);
+      }
+      window.refreshCustomSelects = enhanceAll;
     })();
 
     // INICIALIZACION PROTEGIDA POR PIN
