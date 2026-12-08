@@ -1107,7 +1107,7 @@
 
     .btn-confirm-wa {
       width: 100%;
-      background: var(--green-wa);
+      background: var(--primary);
       color: #FFF;
       border: none;
       border-radius: var(--radius-md);
@@ -1121,13 +1121,78 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+      box-shadow: 0 4px 14px rgba(201, 83, 50, 0.3);
       transition: all 0.2s;
     }
-    .btn-confirm-wa:hover {
-      background: var(--green-wa-dark);
+    .btn-confirm-wa:hover:not(:disabled) {
+      background: var(--primary-hover);
       transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(201, 83, 50, 0.38);
     }
+    .btn-confirm-wa:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .cart-sent-card {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .cart-sent-card-title {
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #047857;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    [data-theme="dark"] .cart-sent-card-title { color: #34D399; }
+    .cart-sent-card-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .cart-sent-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .btn-sent-track {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .btn-sent-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--green-wa);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .btn-sent-wa:hover { background: var(--green-wa-dark); }
 
     /* MODAL */
     .modal-overlay {
@@ -1531,7 +1596,7 @@
         </div>
         <div class="track-live-actions">
           <a id="trackBannerLink" href="#" target="_blank" rel="noopener" class="btn-track-open">Ver estado en vivo</a>
-          <a id="trackBannerWa" href="#" target="_blank" rel="noopener" class="btn-track-wa" style="display:none;">Abrir WhatsApp</a>
+          <a id="trackBannerWa" href="#" target="_blank" rel="noopener" class="btn-track-wa" style="display:none;">¿Cómo va mi pedido? (WhatsApp)</a>
           <button type="button" class="btn-track-close" onclick="dismissTrackBanner()" title="Ocultar">&times;</button>
         </div>
       </div>
@@ -1723,17 +1788,17 @@
         <span class="total-val" id="cartTotalVal">S/ 0.00</span>
       </div>
 
-      <button class="btn-confirm-wa" id="btnConfirmWaDesktop" onclick="sendOrderWhatsApp()">
+      <button class="btn-confirm-wa" id="btnConfirmWaDesktop" onclick="sendOrderToSystem()">
         <span class="icon" style="color:#FFFFFF;">
-          <svg class="line-ico" width="19" height="19" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </span>
-        <span>CONFIRMAR POR WHATSAPP</span>
+        <span id="btnConfirmDesktopText">ENVIAR PEDIDO A COCINA</span>
       </button>
       <div style="display:flex; align-items:center; justify-content:center; gap:5px; font-size:0.68rem; color:var(--text-muted); margin-top:8px;">
         <span class="icon" style="color:#64707D;">
           <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         </span>
-        <span>Pedido directo con cocina • Sin comisiones</span>
+        <span>Pedido directo al sistema de cocina • Sin comisiones</span>
       </div>
     </aside>
 
@@ -1745,11 +1810,11 @@
       <div style="font-size:0.75rem; color:var(--text-muted);">Ver Bandeja (<span id="mobileCount">0</span> platos):</div>
       <div style="font-size:1.25rem; font-weight:800; color:var(--primary);" id="mobileTotalVal">S/ 0.00</div>
     </div>
-    <button class="btn-confirm-wa" id="btnConfirmWaMobile" style="width:auto; padding:10px 18px;" onclick="sendOrderWhatsApp()">
+    <button class="btn-confirm-wa" id="btnConfirmWaMobile" style="width:auto; padding:10px 18px;" onclick="sendOrderToSystem()">
       <span class="icon" style="color:#FFFFFF;">
-        <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </span>
-      <span>Pedir al WhatsApp</span>
+      <span id="btnConfirmMobileText">Enviar Pedido</span>
     </button>
   </div>
 
@@ -2143,7 +2208,7 @@
         } else if (!hasItems) {
           msg = 'Dirección lista. Agrega al menos 1 platillo a tu bandeja.';
         } else {
-          msg = 'Listo para enviar a cocina y por WhatsApp.';
+          msg = 'Listo para enviar directo a cocina.';
         }
       } else {
         if (v.name.length < 2) {
@@ -2158,7 +2223,7 @@
         } else if (!hasItems) {
           msg = 'Datos listos. Agrega al menos 1 platillo a tu bandeja.';
         } else {
-          msg = 'Listo para enviar a cocina y por WhatsApp.';
+          msg = 'Listo para enviar directo a cocina.';
         }
       }
 
@@ -2253,12 +2318,39 @@
       mobileTotalVal.innerText = formatted;
 
       if (cart.length === 0) {
-        listEl.innerHTML = `
-          <div class="cart-empty-text">
-            Tu bandeja está vacía.<br>
-            <small>Elige tus platos favoritos para armar tu pedido.</small>
-          </div>
-        `;
+        if (lastSentOrderInfo) {
+          const info = lastSentOrderInfo;
+          listEl.innerHTML = `
+            <div class="cart-sent-card">
+              <div class="cart-sent-card-title">
+                <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                ¡Pedido ${info.orderId} enviado a cocina!
+              </div>
+              <div class="cart-sent-card-sub">${info.subtitle}</div>
+              ${info.trackUrl || info.waUrl ? `
+                <div class="cart-sent-actions">
+                  ${info.trackUrl ? `<a href="${info.trackUrl}" target="_blank" rel="noopener" class="btn-sent-track">Ver estado de mi pedido en vivo</a>` : ''}
+                  ${info.waUrl ? `
+                    <a href="${info.waUrl}" target="_blank" rel="noopener" class="btn-sent-wa">
+                      <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                      ¿Cómo va mi pedido? (WhatsApp)
+                    </a>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <div class="cart-empty-text" style="padding:8px 4px;">
+              <small>¿Deseas agregar algo más? Selecciona platillos de la carta.</small>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = `
+            <div class="cart-empty-text">
+              Tu bandeja está vacía.<br>
+              <small>Elige tus platos favoritos para armar tu pedido.</small>
+            </div>
+          `;
+        }
         updateOrderButtonState();
         return;
       }
@@ -2566,12 +2658,30 @@
       document.getElementById('cartSidebar').classList.toggle('mobile-open');
     }
 
-    function showTrackBanner(orderId, trackUrl, waUrl) {
+    let lastSentOrderInfo = null;
+
+    function buildWaStatusInquiryUrl(orderId, modeLabel, trackUrl) {
+      let msg = `¡Hola Espadazo Marino! Quisiera saber cómo va mi pedido ${orderId || ''} (${modeLabel || 'Delivery'}).`;
+      if (trackUrl) {
+        msg += `\nEnlace de seguimiento: ${trackUrl}`;
+      }
+      return `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function showTrackBanner(orderId, trackUrl, waUrl, customSub) {
       const banner = document.getElementById('activeTrackBanner');
-      if (!banner || !trackUrl) return;
-      document.getElementById('trackBannerTitle').textContent = `Pedido ${orderId} enviado a cocina`;
-      document.getElementById('trackBannerSub').textContent = 'Usa el enlace para ver tu pedido en espera, preparando, en camino o entregado.';
-      document.getElementById('trackBannerLink').href = trackUrl;
+      if (!banner) return;
+      document.getElementById('trackBannerTitle').textContent = `¡Pedido ${orderId} enviado directo a cocina!`;
+      document.getElementById('trackBannerSub').textContent = customSub || 'Tu pedido ya entró al sistema. Puedes ver su estado en vivo o consultarnos por WhatsApp.';
+      const linkBtn = document.getElementById('trackBannerLink');
+      if (linkBtn) {
+        if (trackUrl) {
+          linkBtn.href = trackUrl;
+          linkBtn.style.display = 'inline-block';
+        } else {
+          linkBtn.style.display = 'none';
+        }
+      }
       const waBtn = document.getElementById('trackBannerWa');
       if (waBtn) {
         if (waUrl) {
@@ -2582,9 +2692,11 @@
         }
       }
       banner.classList.add('open');
-      try {
-        localStorage.setItem('espadazo_last_track', JSON.stringify({ order_id: orderId, track_url: trackUrl }));
-      } catch (e) {}
+      if (trackUrl) {
+        try {
+          localStorage.setItem('espadazo_last_track', JSON.stringify({ order_id: orderId, track_url: trackUrl, wa_url: waUrl || '' }));
+        } catch (e) {}
+      }
     }
 
     function dismissTrackBanner() {
@@ -2600,12 +2712,13 @@
         if (!raw) return;
         const info = JSON.parse(raw);
         if (info && info.track_url && info.order_id) {
-          showTrackBanner(info.order_id, info.track_url, '');
+          const waInquiry = info.wa_url || buildWaStatusInquiryUrl(info.order_id, 'Delivery', info.track_url);
+          showTrackBanner(info.order_id, info.track_url, waInquiry);
         }
       } catch (e) {}
     }
 
-    async function sendOrderWhatsApp() {
+    async function sendOrderToSystem() {
       if (cart.length === 0) {
         alert('Por favor selecciona al menos un platillo en tu bandeja.');
         return;
@@ -2686,47 +2799,25 @@
       const orderId = orderData?.order?.id || '';
       const trackUrl = orderData?.track_url || '';
 
-      let text = `🌊 *PEDIDO ${orderId ? orderId + ' ' : ''}— ESPADAZO MARINO*\n`;
-      text += `📍 *Modalidad:* ${urlTableId ? 'Consumo en Local (QR)' : currentService}\n`;
       if (urlTableId) {
-        text += `🏷️ *Mesa:* ${qrLockedTableName}\n`;
+        // Consumo en local (QR de mesa): directo al sistema Bento, sin WhatsApp
+        const localSub = `Tu comanda llegó directo a cocina para ${qrLockedTableName}. En breve te la llevaremos.`;
+        lastSentOrderInfo = { orderId, subtitle: localSub, trackUrl: '', waUrl: '' };
+        cart = [];
+        renderCart();
+        showTrackBanner(orderId, '', '', localSub);
       } else {
-        text += `👤 *Cliente:* ${cust.name}\n`;
-        text += `📱 *WhatsApp:* ${cust.phone}\n`;
-        if (currentService === 'Delivery') {
-          text += `🏠 *Dirección:* ${cust.address}\n`;
-        }
-        if (cust.reference) {
-          text += `📌 *${currentService === 'Delivery' ? 'Referencia' : 'Recojo'}:* ${cust.reference}\n`;
-        }
-        if (cust.doc) {
-          text += `🪪 *DNI/RUC:* ${cust.doc}\n`;
-        }
+        // Delivery / Para Llevar: directo al sistema Bento + enlace de seguimiento + botón opcional de consulta por WhatsApp
+        const waInquiryUrl = buildWaStatusInquiryUrl(orderId, currentService, trackUrl);
+        const pubSub = 'Tu pedido ya ingresó a cocina. Sigue su estado en vivo o escríbenos por WhatsApp si deseas saber cómo va.';
+        lastSentOrderInfo = { orderId, subtitle: pubSub, trackUrl, waUrl: waInquiryUrl };
+        cart = [];
+        renderCart();
+        showTrackBanner(orderId, trackUrl, waInquiryUrl, pubSub);
       }
-      text += `⏱️ *Hora:* ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}\n`;
-      text += `---------------------------------------\n`;
-
-      cart.forEach(it => {
-        text += `▪️ *${it.qty}x* ${it.name}\n   ↳ _${it.option}_ -> *S/ ${(it.price * it.qty).toFixed(2)}*\n`;
-      });
-
-      text += `---------------------------------------\n`;
-      text += `💰 *TOTAL A PAGAR:* S/ ${total.toFixed(2)}\n`;
-      if (trackUrl) {
-        text += `\n📡 *Sigue tu pedido en vivo aquí:*\n${trackUrl}\n`;
-      }
-      text += `\n👋 ¡Hola! Envío mi pedido desde la Carta Virtual. ¡Muchas gracias!`;
-
-      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
-      cart = [];
-      renderCart();
-
-      if (trackUrl) {
-        showTrackBanner(orderId, trackUrl, waUrl);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      window.open(waUrl, '_blank');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    const sendOrderWhatsApp = sendOrderToSystem;
 
     // Detección de parámetro ?mesa= en URL (QR de mesa = solo lectura; sin ?mesa= = Carta Pública Delivery)
     let urlTableId = null;
