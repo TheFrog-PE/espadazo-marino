@@ -1146,20 +1146,23 @@
     }
     .mod5-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
     }
     .mod5-kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 11px;
+      padding: 10px 10px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      justify-content: center;
+      gap: 3px;
+      min-height: 68px;
     }
     .mod5-kpi-label {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--text-muted);
@@ -1173,36 +1176,37 @@
     }
     .mod5-kpi-val.sales { color: var(--green-status); }
     .mod5-kpi-val.pending { color: var(--primary); }
-    .mod5-report-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .mod5-btn-csv-square {
       border-radius: 11px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .mod5-btn-csv {
-      width: 100%;
-      height: 38px;
-      border-radius: 9px;
       border: none;
-      background: #059669;
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
       color: #FFFFFF;
       font-family: var(--font-heading);
-      font-size: 0.8rem;
+      font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22);
-      transition: background 0.15s, transform 0.15s;
+      gap: 4px;
+      padding: 8px 6px;
+      min-height: 68px;
+      text-align: center;
+      line-height: 1.15;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.24);
+      transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
     }
-    .mod5-btn-csv:hover {
-      background: #047857;
+    .mod5-btn-csv-square:hover {
+      filter: brightness(1.06);
       transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32);
+    }
+    .mod5-btn-csv-square span.sub {
+      font-family: var(--font-body);
+      font-size: 0.58rem;
+      font-weight: 600;
+      opacity: 0.88;
     }
     .mod-5 .box-action-card {
       padding: 9px 11px;
@@ -1317,7 +1321,7 @@
       border: none;
       overflow-y: auto;
       scrollbar-width: thin;
-      padding-right: 2px;
+      padding: 3px 3px 4px 1px;
     }
     .customers-cards-grid {
       display: grid;
@@ -1423,7 +1427,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-content: start;
       gap: 7px;
-      padding-right: 2px;
+      padding: 3px 3px 4px 1px;
     }
     .bento-box.mod-4.expanded-module .staff-list-wrap {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4831,7 +4835,7 @@
           <span id="mod5TabHint" style="font-size:0.64rem; color:var(--text-muted); font-weight:600;">Ventas y exportación</span>
         </div>
 
-        <!-- PESTAÑA 1: REPORTES Y VENTAS -->
+        <!-- PESTAÑA 1: REPORTES Y VENTAS (4 COLUMNAS: 3 KPIS + BOTON CUADRADO EXPORTAR CSV) -->
         <div class="mod-5-tab-pane active" id="mod5ReportsView">
           <div class="mod5-kpi-grid">
             <div class="mod5-kpi-card">
@@ -4846,17 +4850,10 @@
               <span class="mod5-kpi-label">Pendientes</span>
               <strong class="mod5-kpi-val pending" id="mod5PendingVal">0</strong>
             </div>
-          </div>
-          <div class="mod5-report-card">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <div>
-                <div style="font-size:0.78rem; font-weight:800; color:var(--text-main);">Exportar Reporte de Ventas</div>
-                <div style="font-size:0.68rem; color:var(--text-muted);">Descarga el historial completo de comandas en formato Excel / CSV.</div>
-              </div>
-            </div>
-            <button type="button" class="mod5-btn-csv" id="btnExportReportsCsv" onclick="exportReportsCsv()">
-              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Descargar Reporte CSV (Excel)
+            <button type="button" class="mod5-btn-csv-square" id="btnExportReportsCsv" onclick="exportReportsCsv()" title="Descargar historial completo de ventas en formato Excel / CSV">
+              <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Exportar CSV</span>
+              <span class="sub">Reporte Excel</span>
             </button>
           </div>
         </div>
