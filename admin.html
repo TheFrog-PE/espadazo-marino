@@ -4451,13 +4451,13 @@
     }
 
     .inline-editor-head {
-      padding: 13px 15px;
+      padding: 11px 13px;
       border-bottom: 1px solid var(--border);
       background: linear-gradient(180deg, #FFF7F4 0%, #FFFFFF 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
     #tableEditorPane .inline-editor-head,
@@ -4600,40 +4600,157 @@
       gap: 8px;
       align-items: stretch;
     }
+    .inline-editor-actions .btn-action {
+      height: 44px !important;
+      padding: 0 15px !important;
+      border-radius: 10px !important;
+      font-size: 0.82rem !important;
+      font-weight: 800 !important;
+      justify-content: center;
+    }
+    #btnCancelDishEdit,
+    #btnCancelTableEdit,
+    #btnCustMgrCancelEdit,
+    #btnStaffCancelEdit {
+      background: rgba(225, 29, 72, 0.1) !important;
+      border: 1px solid rgba(225, 29, 72, 0.34) !important;
+      color: #E11D48 !important;
+    }
+    #btnCancelDishEdit:hover,
+    #btnCancelTableEdit:hover,
+    #btnCustMgrCancelEdit:hover,
+    #btnStaffCancelEdit:hover {
+      background: #E11D48 !important;
+      color: #FFFFFF !important;
+      border-color: #E11D48 !important;
+    }
+    [data-theme="dark"] #btnCancelDishEdit,
+    [data-theme="dark"] #btnCancelTableEdit,
+    [data-theme="dark"] #btnCustMgrCancelEdit,
+    [data-theme="dark"] #btnStaffCancelEdit {
+      background: rgba(244, 63, 94, 0.15) !important;
+      border-color: rgba(244, 63, 94, 0.4) !important;
+      color: #FDA4AF !important;
+    }
     .inline-editor-actions .btn-save-main {
       flex: 1;
       justify-content: center;
-      height: 44px;
-      padding: 0 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
+      height: 44px !important;
+      padding: 0 18px !important;
+      border-radius: 10px !important;
+      font-size: 0.88rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.015em;
+      background: #C95332 !important;
+      border-color: #C95332 !important;
+      color: #FFFFFF !important;
       box-shadow: 0 6px 16px rgba(201, 83, 50, 0.32);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
     }
     .inline-editor-actions .btn-save-main:hover {
       transform: translateY(-1px);
+      filter: brightness(1.06);
       box-shadow: 0 8px 22px rgba(201, 83, 50, 0.42);
     }
-    #btnSaveTableSubmit.btn-save-main {
-      box-shadow: 0 6px 16px rgba(43, 122, 155, 0.3);
+    #btnSaveTableSubmit.btn-save-main,
+    #btnCustMgrSave.btn-save-main {
+      background: #0284C7 !important;
+      border-color: #0284C7 !important;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.32);
     }
-    #btnSaveTableSubmit.btn-save-main:hover {
-      box-shadow: 0 8px 22px rgba(43, 122, 155, 0.4);
+    #btnStaffSave.btn-save-main {
+      background: #7C3AED !important;
+      border-color: #7C3AED !important;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.32);
     }
 
-    /* VISUALIZADOR CARRUSEL DE FOTOS DEL PLATILLO */
+    /* NOTIFICACIONES TOAST ABAJO A LA IZQUIERDA (2 SEGUNDOS) */
+    .app-toast-stack {
+      position: fixed;
+      bottom: 52px;
+      left: 20px;
+      z-index: 20120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 360px;
+    }
+    .app-toast {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
+      pointer-events: auto;
+      animation: toastInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .app-toast.leaving {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+    .app-toast-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34D399;
+    }
+    .app-toast.is-err .app-toast-ico { background: rgba(244, 63, 94, 0.2); color: #FDA4AF; }
+    .app-toast.is-warn .app-toast-ico { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
+    .app-toast.is-info .app-toast-ico { background: rgba(56, 189, 248, 0.2); color: #38BDF8; }
+    .app-toast::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 100%;
+      background: #10B981;
+      animation: toastBar 2s linear forwards;
+    }
+    .app-toast.is-err::after { background: #F43F5E; }
+    .app-toast.is-warn::after { background: #F59E0B; }
+    .app-toast.is-info::after { background: #38BDF8; }
+    @keyframes toastInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes toastBar {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    /* VISUALIZADOR CARRUSEL DE FOTOS DEL PLATILLO (MAS ALTO + PAN & ZOOM) */
     .dish-preview-stage {
       display: none;
       position: relative;
       width: 100%;
-      height: 158px;
-      border-radius: 10px;
+      height: 220px;
+      border-radius: 11px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #14181F;
+      background: #0E1522;
       user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+    .dish-preview-stage.is-panning {
+      cursor: grabbing;
     }
     .dish-preview-stage.active {
       display: block;
@@ -4641,6 +4758,48 @@
     .dish-preview-stage.dragover {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(201, 83, 50, 0.25);
+    }
+    .dish-preview-zoom-bar {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .btn-zoom-ctrl {
+      height: 22px;
+      min-width: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #F8FAFC;
+      font-size: 0.65rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s;
+    }
+    .btn-zoom-ctrl:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .btn-zoom-ctrl.apply-crop {
+      background: #059669;
+      color: #FFFFFF;
+      padding: 0 8px;
+      display: none;
+    }
+    .btn-zoom-ctrl.apply-crop.visible {
+      display: inline-flex;
     }
     .dish-preview-img {
       width: 100%;
@@ -5441,6 +5600,12 @@
                   <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
                 <div class="dish-preview-dots" id="dishPreviewDots"></div>
+                <div class="dish-preview-zoom-bar" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">
+                  <button type="button" class="btn-zoom-ctrl" onclick="adjustDishPreviewZoom(-0.2)" title="Alejar">−</button>
+                  <button type="button" class="btn-zoom-ctrl" id="btnDishZoomReset" onclick="resetDishPreviewTransform()" title="Centrar foto">100%</button>
+                  <button type="button" class="btn-zoom-ctrl" onclick="adjustDishPreviewZoom(0.2)" title="Acercar">+</button>
+                  <button type="button" class="btn-zoom-ctrl apply-crop" id="btnDishApplyCrop" onclick="applyDishPreviewCrop()" title="Guardar este encuadre">Guardar encuadre</button>
+                </div>
               </div>
               <div class="dish-slots-grid" id="dishSlotsGrid"></div>
             </div>
@@ -8115,7 +8280,10 @@
         dropzone.style.display = "none";
         previewStage.classList.add("active");
         const activePhoto = currentDishPhotos[activeDishPreviewIdx] || currentDishPhotos[0];
-        if (previewImg) previewImg.src = `/${activePhoto.path}`;
+        if (previewImg) {
+          previewImg.src = `/${activePhoto.path}`;
+          if (typeof resetDishPreviewTransform === "function") resetDishPreviewTransform();
+        }
         if (previewBadge) {
           previewBadge.innerHTML = `Foto ${activeDishPreviewIdx + 1} / ${count}` + (activeDishPreviewIdx === 0 ? ` <span class="main-dot">Principal</span>` : '');
         }
@@ -9167,9 +9335,9 @@
           alert("Error: " + (data.error || "No se pudo iniciar nueva caja"));
           return;
         }
-        alert(data.message || "Nueva caja iniciada correctamente.");
+        showAppToast(data.message || "Nueva caja iniciada correctamente.", "success");
         closeBoxModal();
-        window.location.reload();
+        setTimeout(() => window.location.reload(), 1800);
       } catch (err) {
         alert("Error de red al reiniciar caja: " + err.message);
       }
@@ -9663,6 +9831,127 @@
       if (editingStaffId === id) resetStaffForm();
       await loadStaffUsers();
     }
+
+    // NOTIFICACIONES TOAST ABAJO A LA IZQUIERDA (2 SEGUNDOS) + PAN/ZOOM EN VISUALIZADOR
+    function showAppToast(message, type) {
+      let stack = document.getElementById('appToastStack');
+      if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'appToastStack';
+        stack.className = 'app-toast-stack';
+        document.body.appendChild(stack);
+      }
+      const txt = String(message || '').trim();
+      if (!txt) return;
+      let kind = type;
+      if (!kind) {
+        const low = txt.toLowerCase();
+        if (low.includes('error') || low.includes('no se pudo') || low.includes('inválido') || low.includes('bloqueó')) kind = 'err';
+        else if (low.includes('atención') || low.includes('ingresa') || low.includes('selecciona') || low.includes('solo el')) kind = 'warn';
+        else kind = 'ok';
+      }
+      const ico = kind === 'err' || kind === 'warn' ? ICO.alert : ICO.check;
+      const el = document.createElement('div');
+      el.className = `app-toast ${kind === 'err' ? 'is-err' : (kind === 'warn' ? 'is-warn' : (kind === 'info' ? 'is-info' : ''))}`;
+      el.innerHTML = `<span class="app-toast-ico">${ico}</span><span>${escHtml(txt)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('leaving');
+        setTimeout(() => el.remove(), 240);
+      }, 2000);
+    }
+    window.alert = function(msg) { showAppToast(msg); };
+
+    // PAN & ZOOM INTERACTIVO EN VISUALIZADOR DE FOTO DEL PLATILLO
+    let _dishZoom = 1, _dishPanX = 0, _dishPanY = 0;
+    function _applyDishPreviewTransformUI() {
+      const img = document.getElementById('dishPreviewImg');
+      const rst = document.getElementById('btnDishZoomReset');
+      const cropBtn = document.getElementById('btnDishApplyCrop');
+      if (img) {
+        img.style.transform = `translate(${_dishPanX}px, ${_dishPanY}px) scale(${_dishZoom})`;
+        img.style.transformOrigin = 'center center';
+      }
+      if (rst) rst.textContent = `${Math.round(_dishZoom * 100)}%`;
+      const changed = Math.abs(_dishZoom - 1) > 0.02 || Math.abs(_dishPanX) > 2 || Math.abs(_dishPanY) > 2;
+      if (cropBtn) cropBtn.classList.toggle('visible', changed);
+    }
+    function resetDishPreviewTransform() {
+      _dishZoom = 1; _dishPanX = 0; _dishPanY = 0;
+      _applyDishPreviewTransformUI();
+    }
+    function adjustDishPreviewZoom(delta) {
+      _dishZoom = Math.max(1, Math.min(2.6, Number((_dishZoom + delta).toFixed(2))));
+      if (_dishZoom <= 1.01) { _dishPanX = 0; _dishPanY = 0; }
+      _applyDishPreviewTransformUI();
+    }
+    async function applyDishPreviewCrop() {
+      const stage = document.getElementById('dishPreviewStage');
+      const img = document.getElementById('dishPreviewImg');
+      const activePhoto = currentDishPhotos[activeDishPreviewIdx];
+      if (!stage || !img || !activePhoto || !img.naturalWidth) return;
+      const btn = document.getElementById('btnDishApplyCrop');
+      if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+      try {
+        const sw = stage.clientWidth || 320, sh = stage.clientHeight || 220;
+        const outW = 720, outH = Math.round((sh / sw) * 720);
+        const canvas = document.createElement('canvas');
+        canvas.width = outW; canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0E1522';
+        ctx.fillRect(0, 0, outW, outH);
+        const coverScale = Math.max(sw / img.naturalWidth, sh / img.naturalHeight);
+        const drawW = img.naturalWidth * coverScale * _dishZoom * (outW / sw);
+        const drawH = img.naturalHeight * coverScale * _dishZoom * (outH / sh);
+        const dx = (outW - drawW) / 2 + _dishPanX * (outW / sw);
+        const dy = (outH - drawH) / 2 + _dishPanY * (outH / sh);
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/webp', 0.88));
+        const fd = new FormData();
+        fd.append('file', blob, `encuadre_${Date.now()}.webp`);
+        const up = await fetch('/api/upload-image', { method: 'POST', body: fd });
+        const data = await up.json();
+        if (up.ok && data.path) {
+          currentDishPhotos[activeDishPreviewIdx] = { path: data.path, kb: data.size_kb || 0 };
+          resetDishPreviewTransform();
+          renderDishPhotoSlots();
+          showAppToast('Encuadre de fotografía guardado', 'ok');
+        } else {
+          showAppToast(data.error || 'No se pudo guardar el encuadre', 'err');
+        }
+      } catch (e) {
+        showAppToast('Error al guardar el encuadre', 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Guardar encuadre'; }
+      }
+    }
+    (function initDishPreviewPanZoom() {
+      const stage = document.getElementById('dishPreviewStage');
+      if (!stage) return;
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        sx = e.clientX; sy = e.clientY;
+        ox = _dishPanX; oy = _dishPanY;
+        stage.classList.add('is-panning');
+        stage.setPointerCapture?.(e.pointerId);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const limit = 140 * _dishZoom;
+        _dishPanX = Math.max(-limit, Math.min(limit, ox + (e.clientX - sx)));
+        _dishPanY = Math.max(-limit, Math.min(limit, oy + (e.clientY - sy)));
+        _applyDishPreviewTransformUI();
+      });
+      const stopDrag = () => { dragging = false; stage.classList.remove('is-panning'); };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        adjustDishPreviewZoom(e.deltaY < 0 ? 0.15 : -0.15);
+      }, { passive: false });
+    })();
 
     // INICIALIZACION PROTEGIDA POR PIN
     (function initHold2sSystem() {
