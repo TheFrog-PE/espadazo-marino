@@ -65,6 +65,7 @@ from cloud_sync import (
     _staff_to_cloud,
     _table_to_cloud,
     delete_entity_from_cloud,
+    ensure_postgres_schema,
     full_bidirectional_sync,
     get_cloud_config,
     get_cloud_health,
@@ -1877,7 +1878,9 @@ def api_staff():
         saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (staff_id,)).fetchone())
 
     if is_cloud_enabled():
-        push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
+        if not push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id"):
+            ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
+            push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
 
     return jsonify({"success": True, "staff": row_to_staff(saved_row, include_pin=True)})
 
@@ -1893,6 +1896,12 @@ def api_staff_detail(staff_id):
         return jsonify({"success": True})
 
     data = request.get_json(silent=True) or {}
+    # En serverless (Vercel), sincronizar antes de editar si el contenedor esta frio
+    with get_db() as conn_check:
+        exists_local = conn_check.execute("SELECT 1 FROM staff_users WHERE id = ?", (str(staff_id),)).fetchone()
+    if not exists_local and is_cloud_enabled():
+        maybe_pull_cloud(min_interval=0)
+
     with get_db(write=True) as conn:
         cur = conn.execute("SELECT * FROM staff_users WHERE id = ?", (str(staff_id),)).fetchone()
         if not cur:
@@ -1931,7 +1940,9 @@ def api_staff_detail(staff_id):
         saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (str(staff_id),)).fetchone())
 
     if is_cloud_enabled():
-        push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
+        if not push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id"):
+            ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
+            push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
 
     return jsonify({"success": True, "staff": row_to_staff(saved_row, include_pin=True)})
 
