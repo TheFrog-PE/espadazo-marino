@@ -4023,7 +4023,7 @@
       border-color: #2B3C56;
       color: #CBD5E1;
     }
-    .bento-box.mod-2:not(.expanded-module) .table-card.is-occupied .btn-table-carta-link {
+    .bento-box.mod-2:not(.expanded-module) .table-card.is-occupied .btn-table-qr-btn {
       display: none !important;
     }
     .table-more-popover {
@@ -7608,7 +7608,7 @@
 
               <!-- ACCIONES DE MESA (COMPACTO SIN DESBORDE + MENU 3 PUNTITOS) -->
               <div class="table-actions">
-                <button class="btn-table-qr" onclick="viewTableQr('${t.id}', '${escHtml(t.name)}')" title="Ver e Imprimir Código QR">
+                <button class="btn-table-qr btn-table-qr-btn" onclick="viewTableQr('${t.id}', '${escHtml(t.name)}')" title="Ver e Imprimir Código QR">
                   <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
                   QR
                 </button>
@@ -7647,6 +7647,10 @@
       }
       const canManage = hasPerm('mod2_tables');
       pop.innerHTML = `
+        <button type="button" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open'); viewTableQr('${escHtml(tableId)}', '${escHtml(tableName)}')">
+          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+          Ver Código QR
+        </button>
         <a href="/?mesa=${encodeURIComponent(tableId)}" target="_blank" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open')">
           <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Abrir Carta
