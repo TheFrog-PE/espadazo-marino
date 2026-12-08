@@ -4217,11 +4217,11 @@
                 <span class="inline-editor-icon-badge purple">
                   <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
-                <h3 id="staffEditorTitle">Nuevo Trabajador</h3>
+                <h3 id="staffEditorTitle">Nuevo Rol</h3>
                 <span class="editor-mode-pill" id="staffEditorModePill">Crear</span>
               </div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <button type="button" class="btn-editor-reset" onclick="resetStaffForm(true)" title="Limpiar para nuevo trabajador">
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button type="button" class="btn-editor-reset" onclick="resetStaffForm(true)" title="Limpiar para nuevo rol">
                   <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   Nuevo
                 </button>
@@ -7052,7 +7052,7 @@
         cta.style.display = isAdminUser() ? '' : 'none';
         cta.classList.remove('blue');
         cta.classList.add('purple');
-        lbl.textContent = 'Nuevo Trabajador';
+        lbl.textContent = 'Nuevo Rol';
         if (hint) hint.textContent = 'Accesos por PIN y módulos habilitados';
       } else {
         cta.style.display = hasPerm('customers') ? '' : 'none';
@@ -7263,7 +7263,7 @@
       const pillEl = document.getElementById('staffEditorModePill');
       const saveSpan = document.getElementById('btnStaffSaveLabel');
       const cancelBtn = document.getElementById('btnStaffCancelEdit');
-      if (titleEl) { titleEl.textContent = 'Nuevo Trabajador'; titleEl.classList.remove('is-editing-title'); }
+      if (titleEl) { titleEl.textContent = 'Nuevo Rol'; titleEl.classList.remove('is-editing-title'); }
       if (pillEl) { pillEl.textContent = 'Crear'; pillEl.className = 'editor-mode-pill'; }
       if (saveSpan) saveSpan.textContent = 'Crear Acceso';
       if (cancelBtn) cancelBtn.style.display = 'none';
@@ -7287,7 +7287,7 @@
       if (tabCnt) tabCnt.textContent = String(total);
       if (!box) return;
       if (!allStaffCache || allStaffCache.length === 0) {
-        box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de trabajadores. Usa <strong>+ Nuevo Trabajador</strong> para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
+        box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de personal. Usa el panel <strong>Nuevo Rol</strong> para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
         return;
       }
       box.innerHTML = allStaffCache.map(u => {
@@ -7329,9 +7329,9 @@
       const pillEl = document.getElementById('staffEditorModePill');
       const saveSpan = document.getElementById('btnStaffSaveLabel');
       const cancelBtn = document.getElementById('btnStaffCancelEdit');
-      if (titleEl) { titleEl.textContent = 'Editar Trabajador'; titleEl.classList.add('is-editing-title'); }
+      if (titleEl) { titleEl.textContent = 'Editar Rol'; titleEl.classList.add('is-editing-title'); }
       if (pillEl) { pillEl.textContent = 'Editando'; pillEl.className = 'editor-mode-pill is-edit'; }
-      if (saveSpan) saveSpan.textContent = 'Actualizar Trabajador';
+      if (saveSpan) saveSpan.textContent = 'Actualizar Rol';
       if (cancelBtn) cancelBtn.style.display = 'inline-flex';
       if (!isModuleExpanded('mod-4')) {
         openQuickEditorModal('staffEditorPane');
@@ -7370,7 +7370,7 @@
       if (wasInModal) {
         closeQuickEditorModal();
       } else {
-        showInlineFeedback('staffSaveFeedback', isEdit ? 'Trabajador actualizado' : 'Acceso creado');
+        showInlineFeedback('staffSaveFeedback', isEdit ? 'Rol actualizado' : 'Rol creado');
       }
     }
     async function toggleStaffActive(id, active) {
