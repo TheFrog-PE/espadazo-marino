@@ -1425,6 +1425,63 @@
       font-weight: 600;
       color: var(--text-muted);
     }
+
+    /* MANTENER PRESIONADO 2 SEGUNDOS (ACCIONES CRITICAS) */
+    .hold-2s {
+      position: relative !important;
+      overflow: hidden !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      touch-action: none;
+    }
+    .hold-2s > * {
+      position: relative;
+      z-index: 2;
+    }
+    .hold-2s::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: rgba(16, 185, 129, 0.24);
+      z-index: 1;
+      pointer-events: none;
+      transition: width 0.14s ease-out;
+    }
+    .hold-2s.hold-blue::before  { background: rgba(2, 132, 199, 0.22); }
+    .hold-2s.hold-green::before { background: rgba(16, 185, 129, 0.25); }
+    .hold-2s.hold-amber::before { background: rgba(245, 158, 11, 0.26); }
+    .hold-2s.hold-red::before   { background: rgba(225, 29, 72, 0.24); }
+    .hold-2s.hold-solid::before { background: rgba(255, 255, 255, 0.28); }
+    .hold-2s.is-holding::before {
+      width: 100%;
+      transition: width 2s linear;
+    }
+    .hold-2s.is-holding {
+      transform: scale(0.985);
+    }
+    .hold-hint-toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 10050;
+      background: rgba(15, 23, 42, 0.92);
+      color: #F8FAFC;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+    .hold-hint-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
     .bento-box.mod-5.expanded-module .mod5-kpi-val {
       font-size: 1.4rem;
     }
@@ -5398,9 +5455,9 @@
                 </div>
               </div>
               <div class="mod5-box-card-foot">
-                <button type="button" class="btn-box-cta blue" onclick="exportBoxPackage()">
+                <button type="button" class="btn-box-cta blue hold-2s hold-solid" data-hold-action="exportBoxPackage" title="Mantén presionado 2 segundos para exportar">
                   <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  Descargar
+                  Descargar (2s)
                 </button>
               </div>
             </div>
@@ -5422,7 +5479,7 @@
                   <span id="boxFileLabelText">Archivo...</span>
                 </label>
                 <input type="file" id="boxImportFileInput" accept=".caja,.zip" style="display:none;" onchange="handleBoxFileSelected(this)">
-                <button type="button" class="btn-box-cta green" style="width:auto; flex-shrink:0;" onclick="importBoxPackage()">Subir</button>
+                <button type="button" class="btn-box-cta green hold-2s hold-solid" style="width:auto; flex-shrink:0;" data-hold-action="importBoxPackage" title="Mantén presionado 2 segundos para restaurar">Subir (2s)</button>
               </div>
             </div>
 
@@ -5438,8 +5495,8 @@
                 </div>
               </div>
               <div class="mod5-box-card-foot">
-                <button type="button" class="btn-box-shift-primary" onclick="startNewBox('new_shift')">
-                  Cerrar Turno
+                <button type="button" class="btn-box-shift-primary hold-2s hold-solid" data-hold-action="startNewBox" data-hold-arg="new_shift" title="Mantén presionado 2 segundos para cerrar turno">
+                  Cerrar Turno (2s)
                 </button>
               </div>
             </div>
@@ -5456,8 +5513,8 @@
                 </div>
               </div>
               <div class="mod5-box-card-foot">
-                <button type="button" class="btn-box-shift-danger" onclick="startNewBox('clean_start')">
-                  Reiniciar
+                <button type="button" class="btn-box-shift-danger hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" title="Mantén presionado 2 segundos para reiniciar">
+                  Reiniciar (2s)
                 </button>
               </div>
             </div>
@@ -5465,47 +5522,47 @@
         </div>
       </div>
 
-      <!-- DOCK FLOTANTE INFERIOR DE GESTION DE CAJA (SOLO EN MODO EXPANDIDO) -->
+      <!-- DOCK FLOTANTE INFERIOR DE GESTION DE CAJA (SOLO EN MODO EXPANDIDO — MANTENER 2s) -->
       <div class="mod5-floating-dock" id="mod5FloatingDock">
         <span class="dock-status-pill" id="mod5DockStatus">
           <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
           <span>Caja lista</span>
         </span>
         <span class="dock-sep" aria-hidden="true"></span>
-        <button type="button" class="dock-btn" onclick="exportBoxPackage()" title="Descargar respaldo completo (.caja)">
+        <button type="button" class="dock-btn hold-2s hold-blue" data-hold-action="exportBoxPackage" title="Mantén presionado 2 segundos para descargar respaldo (.caja)">
           <span class="box-icon-pill blue" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </span>
           <span class="dock-btn-txt">
             <strong>Exportar Caja</strong>
-            <span>Respaldo .caja</span>
+            <span>Mantener 2s • .caja</span>
           </span>
         </button>
-        <button type="button" class="dock-btn" onclick="triggerQuickImportBox()" title="Seleccionar archivo .caja o .zip para restaurar">
+        <button type="button" class="dock-btn hold-2s hold-green" data-hold-action="triggerQuickImportBox" title="Mantén presionado 2 segundos para importar respaldo (.caja)">
           <span class="box-icon-pill green" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </span>
           <span class="dock-btn-txt">
             <strong>Importar Caja</strong>
-            <span>Restaurar .caja</span>
+            <span>Mantener 2s • .caja</span>
           </span>
         </button>
-        <button type="button" class="dock-btn" onclick="startNewBox('new_shift')" title="Archivar ventas y limpiar mesas conservando tu catálogo">
+        <button type="button" class="dock-btn hold-2s hold-amber" data-hold-action="startNewBox" data-hold-arg="new_shift" title="Mantén presionado 2 segundos para cerrar turno">
           <span class="box-icon-pill amber" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </span>
           <span class="dock-btn-txt">
             <strong>Nuevo Turno</strong>
-            <span>Cierre diario</span>
+            <span>Mantener 2s • Cierre</span>
           </span>
         </button>
-        <button type="button" class="dock-btn" onclick="startNewBox('clean_start')" title="Reiniciar caja y órdenes desde cero">
+        <button type="button" class="dock-btn hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" title="Mantén presionado 2 segundos para reiniciar caja en blanco">
           <span class="box-icon-pill red" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </span>
           <span class="dock-btn-txt">
             <strong>Caja en Blanco</strong>
-            <span>Reiniciar</span>
+            <span>Mantener 2s • Reiniciar</span>
           </span>
         </button>
       </div>
@@ -7210,7 +7267,7 @@
                   Carta
                 </a>
                 ${isOccupied && hasPerm('cashier') ? `
-                  <button class="btn-table-settle" onclick="openTableSettleModal('${t.id}')" title="Cobrar cuenta y liberar mesa">
+                  <button class="btn-table-settle hold-2s hold-green" data-hold-action="openTableSettleModal" data-hold-arg="${escHtml(t.id)}" title="Mantén presionado 2 segundos para cobrar y liberar">
                     <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Cobrar
                   </button>
@@ -8893,6 +8950,65 @@
     }
 
     // INICIALIZACION PROTEGIDA POR PIN
+    (function initHold2sSystem() {
+      let toastEl = document.getElementById('holdHintToast');
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.id = 'holdHintToast';
+        toastEl.className = 'hold-hint-toast';
+        toastEl.textContent = 'Mantén presionado 2 segundos para confirmar';
+        document.body.appendChild(toastEl);
+      }
+      let toastTimer = null;
+      const showHoldHint = () => {
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      };
+
+      let activeBtn = null;
+      let holdTimer = null;
+      let completed = false;
+
+      const cancelHold = (releasedEarly) => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (activeBtn) {
+          activeBtn.classList.remove('is-holding');
+          if (releasedEarly && !completed) showHoldHint();
+          activeBtn = null;
+        }
+      };
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const btn = e.target.closest('.hold-2s[data-hold-action]');
+        if (!btn || btn.disabled) return;
+        cancelHold(false);
+        activeBtn = btn;
+        completed = false;
+        btn.classList.add('is-holding');
+        const actionName = btn.getAttribute('data-hold-action');
+        const actionArg = btn.getAttribute('data-hold-arg');
+        holdTimer = setTimeout(() => {
+          completed = true;
+          const targetBtn = activeBtn;
+          cancelHold(false);
+          if (!targetBtn) return;
+          const fn = window[actionName];
+          if (typeof fn === 'function') {
+            if (actionArg !== null && actionArg !== '') fn(actionArg);
+            else fn();
+          }
+        }, 2000);
+      });
+
+      document.addEventListener('pointerup', () => cancelHold(true));
+      document.addEventListener('pointercancel', () => cancelHold(false));
+      document.addEventListener('pointerleave', (e) => {
+        if (activeBtn && e.target === activeBtn) cancelHold(false);
+      }, true);
+    })();
+
     initTheme();
     renderDishPhotoSlots();
 
@@ -9027,8 +9143,8 @@
           </button>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap:wrap;">
-          <button id="modalOrderSettleBtn" class="btn-action" style="display:none; background:var(--green-status); color:#FFF; border-color:var(--green-status);" onclick="settleTrackedOrder()">
-            Cobrar &amp; Emitir
+          <button id="modalOrderSettleBtn" class="btn-action hold-2s hold-solid" data-hold-action="settleTrackedOrder" style="display:none; background:var(--green-status); color:#FFF; border-color:var(--green-status);" title="Mantén presionado 2 segundos para cobrar y emitir">
+            Cobrar &amp; Emitir (2s)
           </button>
           <button id="modalOrderToggleBtn" class="btn-action primary" onclick="toggleModalOrderStatus()">
             Marcar como Entregado
@@ -9110,11 +9226,11 @@
         </button>
         <div style="display: flex; gap: 8px;">
           <button class="btn-action" onclick="closeTableSettleModal()">Cancelar</button>
-          <button id="btnConfirmSettleHold" class="btn-action primary btn-hold-3s settle-hold-btn" data-hold-ms="3000" style="background: var(--green-status); border-color: var(--green-status);" title="Mantén presionado 3 segundos para finalizar y liberar la mesa">
+          <button id="btnConfirmSettleHold" class="btn-action primary btn-hold-3s settle-hold-btn" data-hold-ms="2000" style="background: var(--green-status); border-color: var(--green-status);" title="Mantén presionado 2 segundos para finalizar y liberar la mesa">
             <span class="hold-fill"></span>
             <span class="hold-label">
               <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-              Mantener 3s: Cobrar y Liberar
+              Mantener 2s: Cobrar y Liberar
             </span>
           </button>
         </div>
