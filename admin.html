@@ -5529,6 +5529,97 @@
       from { opacity: 0; transform: translateY(-4px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    /* BARRA SEGMENTADA DE 3 ICONOS EN NAVBAR (TEMA | SONIDO | SALIR ROJO ANIMADO) */
+    .nav-icon-pill-bar {
+      display: inline-flex;
+      align-items: stretch;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] .nav-icon-pill-bar {
+      background: rgba(30, 41, 59, 0.72);
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+    .nav-pill-seg {
+      width: 38px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      position: relative;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nav-pill-seg:hover {
+      background: rgba(15, 23, 42, 0.07);
+    }
+    [data-theme="dark"] .nav-pill-seg:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .nav-pill-seg svg {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-pill-seg.seg-theme:hover svg {
+      transform: rotate(-18deg) scale(1.1);
+    }
+    .nav-pill-seg.seg-audio:hover svg {
+      transform: scale(1.1);
+    }
+    .nav-pill-seg.seg-audio.is-muted {
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+    .nav-pill-divider {
+      width: 1px;
+      align-self: stretch;
+      margin: 7px 0;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .nav-pill-divider {
+      background: rgba(148, 163, 184, 0.2);
+    }
+    .nav-pill-seg.seg-exit {
+      width: 42px;
+      background: #DC2626;
+      color: #FFFFFF;
+      overflow: visible;
+    }
+    .nav-pill-seg.seg-exit:hover {
+      background: #EF4444;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+    .nav-pill-seg.seg-exit:active {
+      background: #B91C1C;
+    }
+    .nav-pill-seg.seg-exit .exit-arrow {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.22s ease;
+    }
+    .nav-pill-seg.seg-exit:hover .exit-arrow {
+      animation: exitArrowSlide 0.85s ease-in-out infinite;
+    }
+    .nav-pill-seg.seg-exit:hover .exit-door {
+      transform: translateX(-1px);
+      transition: transform 0.2s ease;
+    }
+    @keyframes exitArrowSlide {
+      0%, 100% { transform: translateX(0); }
+      45% { transform: translateX(3.5px); }
+      65% { transform: translateX(1.5px); }
+      85% { transform: translateX(3.5px); }
+    }
   </style>
 </head>
 <body>
@@ -5571,27 +5662,38 @@
             <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
-        <button class="btn-action" id="btnThemeToggleAdmin" onclick="toggleTheme()" title="Cambiar a Modo Noche / Modo Día">
-          <span class="icon theme-icon-moon">
-            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </span>
-          <span class="icon theme-icon-sun" style="display:none;">
-            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </span>
-          <span id="themeStatusText">Modo Noche</span>
-        </button>
-        <button class="btn-action" id="btnAudioToggle" onclick="toggleAudioAlert()">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <span id="audioStatusText">Alerta Sonora: ON</span>
-        </button>
         <a href="/" target="_blank" class="btn-action">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Ver Carta
         </a>
-        <button class="btn-action" id="btnSwitchUser" onclick="logoutAdminSession()" title="Cerrar sesión o cambiar de usuario (PIN)">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          Salir
-        </button>
+        <div class="nav-icon-pill-bar" role="group" aria-label="Controles rápidos">
+          <button type="button" class="nav-pill-seg seg-theme" id="btnThemeToggleAdmin" onclick="toggleTheme()" title="Cambiar a Modo Noche" aria-label="Cambiar tema">
+            <span class="icon theme-icon-moon" style="display:inline-flex;">
+              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </span>
+            <span class="icon theme-icon-sun" style="display:none;">
+              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </span>
+          </button>
+          <span class="nav-pill-divider" aria-hidden="true"></span>
+          <button type="button" class="nav-pill-seg seg-audio" id="btnAudioToggle" onclick="toggleAudioAlert()" title="Alerta Sonora: ON (clic para silenciar)" aria-label="Alternar alerta sonora">
+            <span class="icon audio-icon-on" style="display:inline-flex;">
+              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </span>
+            <span class="icon audio-icon-off" style="display:none;">
+              <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </span>
+          </button>
+          <button type="button" class="nav-pill-seg seg-exit" id="btnSwitchUser" onclick="logoutAdminSession()" title="Salir / Cerrar sesión" aria-label="Salir">
+            <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="overflow:visible;">
+              <path class="exit-door" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <g class="exit-arrow">
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </g>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -7151,8 +7253,15 @@
 
     function toggleAudioAlert() {
       audioAlertEnabled = !audioAlertEnabled;
-      const btn = document.getElementById("audioStatusText");
-      btn.innerText = audioAlertEnabled ? "Alerta Sonora: ON" : "Alerta Sonora: OFF";
+      const btnWrap = document.getElementById("btnAudioToggle");
+      if (btnWrap) {
+        btnWrap.classList.toggle("is-muted", !audioAlertEnabled);
+        btnWrap.title = audioAlertEnabled ? "Alerta Sonora: ON (clic para silenciar)" : "Alerta Sonora: OFF (clic para activar)";
+        const icoOn = btnWrap.querySelector(".audio-icon-on");
+        const icoOff = btnWrap.querySelector(".audio-icon-off");
+        if (icoOn) icoOn.style.display = audioAlertEnabled ? "inline-flex" : "none";
+        if (icoOff) icoOff.style.display = audioAlertEnabled ? "none" : "inline-flex";
+      }
       if (audioAlertEnabled) {
         playKitchenBell();
       }
@@ -9819,6 +9928,8 @@
       moonIcons.forEach(el => el.style.display = isDark ? 'none' : 'inline-flex');
       sunIcons.forEach(el => el.style.display = isDark ? 'inline-flex' : 'none');
       textLabels.forEach(el => el.textContent = isDark ? 'Modo Día' : 'Modo Noche');
+      const themeBtn = document.getElementById('btnThemeToggleAdmin');
+      if (themeBtn) themeBtn.title = isDark ? 'Cambiar a Modo Día' : 'Cambiar a Modo Noche';
 
       const adminLogo = document.getElementById('adminMainLogo');
       if (adminLogo) {
