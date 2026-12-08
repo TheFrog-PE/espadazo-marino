@@ -1337,6 +1337,56 @@
       opacity: 1;
       box-shadow: 0 2px 8px rgba(201, 83, 50, 0.25);
     }
+    [data-theme="dark"] .modal-gallery-col,
+    [data-theme="dark"] .modal-gallery-stage,
+    [data-theme="dark"] .modal-gallery-thumbs-wrap {
+      background: #0E1522 !important;
+      border-color: #253449 !important;
+    }
+    [data-theme="dark"] .modal-gallery-thumb {
+      background: #172233 !important;
+      border-color: #27374D !important;
+    }
+    .dish-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-customize-dish {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s;
+    }
+    .btn-customize-dish:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    [data-theme="dark"] .btn-customize-dish {
+      background: #1A2434;
+      border-color: #2B3B54;
+      color: #E2E8F0;
+    }
+    [data-theme="dark"] .btn-customize-dish:hover {
+      border-color: var(--primary);
+      color: #FDBA74;
+      background: rgba(201, 83, 50, 0.16);
+    }
+    .dish-card.is-list .btn-customize-dish {
+      padding: 5px 9px;
+      font-size: 0.69rem;
+    }
     .modal-img {
       width: 100%;
       height: 100%;
@@ -2522,12 +2572,18 @@
                 </div>
                 <div class="dish-controls" onclick="event.stopPropagation()">
                   <div class="dish-price">S/ ${priceVal}</div>
-                  <button class="btn-add-cart" onclick="addDishById('${d.id}', event)">
-                    <span class="icon">
-                      <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    </span>
-                    <span>Agregar</span>
-                  </button>
+                  <div class="dish-btn-group">
+                    <button type="button" class="btn-customize-dish" onclick="openDishModal('${d.id}')" title="Elegir picor, opciones e indicaciones especiales">
+                      <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                      <span>Personalizar</span>
+                    </button>
+                    <button class="btn-add-cart" onclick="addDishById('${d.id}', event)">
+                      <span class="icon">
+                        <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      </span>
+                      <span>Agregar</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
@@ -2550,7 +2606,10 @@
                 <p class="dish-desc">${d.desc || ''}</p>
               </div>
               <div class="dish-controls" onclick="event.stopPropagation()">
-                <span class="dish-opt-summary">${defaultOpt}</span>
+                <button type="button" class="btn-customize-dish" onclick="openDishModal('${d.id}')" title="Elegir picor, opciones e indicaciones especiales">
+                  <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  <span>Personalizar</span>
+                </button>
                 <button class="btn-add-cart" onclick="addDishById('${d.id}', event)">
                   <span class="icon">
                     <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
