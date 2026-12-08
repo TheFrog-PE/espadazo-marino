@@ -7122,9 +7122,22 @@
     let allTablesCache = [];
     let currentSettlingTableId = null;
 
+    function resetSettleHoldButtonUI() {
+      const btn = document.getElementById('btnConfirmSettleHold');
+      if (!btn) return;
+      btn.disabled = false;
+      const fillEl = btn.querySelector('.hold-fill');
+      const labelEl = btn.querySelector('.hold-label');
+      if (fillEl) fillEl.style.width = '0%';
+      if (labelEl) {
+        labelEl.innerHTML = `<svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Mantener 2s: Cobrar y Liberar`;
+      }
+    }
+
     function openTableSettleModal(tableId) {
       currentSettlingTableId = tableId;
       bindSettleHoldButton();
+      resetSettleHoldButtonUI();
       const t = allTablesCache.find(x => String(x.id) === String(tableId));
       if (!t) return;
 
@@ -7273,17 +7286,15 @@
     async function confirmSettleTable() {
       if (!currentSettlingTableId) return;
       const confirmBtn = document.getElementById('btnConfirmSettleHold');
-      const origHtml = confirmBtn ? confirmBtn.innerHTML : '';
+      const labelEl = confirmBtn ? confirmBtn.querySelector('.hold-label') : null;
       const emitChk = document.getElementById('settleEmitReceiptChk');
       const payMethod = (document.getElementById('settlePayMethod')?.value || 'YAPE / PLIN');
       const clientPhone = (document.getElementById('settleClientPhone')?.value || '').trim();
       const clientDoc = (document.getElementById('settleClientDoc')?.value || '').replace(/\D/g, '').trim();
       const clientName = (document.getElementById('settleClientName')?.value || '').trim().toUpperCase();
 
-      if (confirmBtn) {
-        confirmBtn.disabled = true;
-        confirmBtn.innerText = 'Liberando...';
-      }
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (labelEl) labelEl.innerText = 'Liberando...';
       try {
         const res = await fetch(`/api/tables/${currentSettlingTableId}/settle`, {
           method: 'POST',
@@ -7311,10 +7322,7 @@
           });
         }
       } finally {
-        if (confirmBtn) {
-          confirmBtn.disabled = false;
-          confirmBtn.innerHTML = origHtml;
-        }
+        resetSettleHoldButtonUI();
       }
     }
 
