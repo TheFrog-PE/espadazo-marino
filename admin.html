@@ -7175,6 +7175,97 @@
       document.getElementById("tableSettleModal").classList.remove("active");
     }
 
+    function printTablePreCuenta() {
+      const t = (allTablesCache || []).find(x => String(x.id) === String(currentSettlingTableId));
+      if (!t) return;
+      const items = t.consolidated_items || [];
+      const total = Number(t.open_total || 0);
+      const rate = Number(currentTaxRate) || 0;
+      const divisor = 1 + (rate / 100);
+      const baseRef = (total > 0 && rate > 0) ? (total / divisor) : total;
+      const igvRef = rate > 0 ? (total - baseRef) : 0;
+      const clientName = (document.getElementById("settleClientName")?.value || "").trim() || "CLIENTES VARIOS";
+      const clientDoc = (document.getElementById("settleClientDoc")?.value || "").trim() || "00000000";
+      const payMethod = (document.getElementById("settlePaymentMethod")?.value || "POR DEFINIR").toUpperCase();
+      const nowStr = new Date().toLocaleString("es-PE", { dateStyle: "short", timeStyle: "medium" });
+
+      const rowsHtml = items.map(it => {
+        const q = Number(it.qty || 1);
+        const sub = Number(it.subtotal || 0);
+        const pu = q > 0 ? (sub / q) : sub;
+        return `
+          <tr>
+            <td style="vertical-align:top; padding:3px 2px;">${q.toFixed(2)}</td>
+            <td style="vertical-align:top; padding:3px 4px;">
+              <strong>${escHtml(it.name)}</strong>
+              ${it.option ? `<div style="font-size:10px; color:#444;">- ${escHtml(it.option)}</div>` : ''}
+            </td>
+            <td style="vertical-align:top; text-align:right; padding:3px 2px;">${pu.toFixed(2)}</td>
+            <td style="vertical-align:top; text-align:right; padding:3px 2px;"><strong>${sub.toFixed(2)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      const slipHtml = `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Pre-Cuenta — ${escHtml(t.name)}</title>
+<style>
+  @page { size: 80mm auto; margin: 4mm; }
+  body { font-family: 'Courier New', Courier, monospace; color: #111; background: #fff; margin: 0; padding: 8px; width: 72mm; font-size: 11px; line-height: 1.35; }
+  .center { text-align: center; }
+  .title { font-size: 14px; font-weight: 900; letter-spacing: 0.5px; }
+  .line { border-top: 1px dashed #222; margin: 7px 0; }
+  .line-solid { border-top: 1.5px solid #111; margin: 7px 0; }
+  .kv { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  th { text-align: left; border-bottom: 1px dashed #222; padding: 3px 2px; font-size: 10px; }
+  .total-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; margin-top: 4px; }
+  .note { font-size: 9.5px; text-align: center; color: #333; margin-top: 8px; }
+</style></head><body>
+  <div class="center">
+    <div class="title">ESPADAZO MARINO</div>
+    <div>Barra Marina Artesanal • Lima, Perú</div>
+  </div>
+  <div class="line-solid"></div>
+  <div class="center" style="font-weight:900; font-size:12px;">PRE-CUENTA (NO ES COMPROBANTE)</div>
+  <div class="center" style="font-size:10.5px;">${escHtml(t.name)} • ${t.unpaid_orders_count || 0} comanda(s)</div>
+  <div class="line"></div>
+  <div class="kv"><span>FECHA Y HORA:</span><span>${escHtml(nowStr)}</span></div>
+  <div class="kv"><span>CLIENTE:</span><span>${escHtml(clientName)}</span></div>
+  <div class="kv"><span>DOC REF:</span><span>${escHtml(clientDoc)}</span></div>
+  <div class="kv"><span>MODO PAGO:</span><span>${escHtml(payMethod)}</span></div>
+  <div class="line"></div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:16%;">CANT</th>
+        <th>DESCRIPCIÓN</th>
+        <th style="text-align:right; width:18%;">P.U</th>
+        <th style="text-align:right; width:20%;">TOTAL</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml || '<tr><td colspan="4" style="text-align:center; padding:8px;">Sin ítems</td></tr>'}</tbody>
+  </table>
+  <div class="line"></div>
+  <div class="kv"><span>BASE REF. (sin IGV):</span><span>S/ ${baseRef.toFixed(2)}</span></div>
+  <div class="kv"><span>IGV REF. (${rate}% incl.):</span><span>S/ ${igvRef.toFixed(2)}</span></div>
+  <div class="line-solid"></div>
+  <div class="total-row"><span>TOTAL A PAGAR:</span><span>S/ ${total.toFixed(2)}</span></div>
+  <div class="line"></div>
+  <div class="note">Documento informativo previo al cobro.<br>Solicite su comprobante oficial en caja.<br><strong>¡Gracias por su preferencia!</strong></div>
+</body></html>`;
+
+      const win = window.open('', '_blank', 'width=360,height=640');
+      if (!win) {
+        alert('Tu navegador bloqueó la ventana de impresión. Permite ventanas emergentes para imprimir la pre-cuenta.');
+        return;
+      }
+      win.document.open();
+      win.document.write(slipHtml);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); }, 220);
+    }
+
     let currentReceiptData = null;
     let currentReceiptExternalPdf = '';
 
@@ -9736,7 +9827,7 @@
         </div>
       </div>
       <div class="modal-foot" style="justify-content: space-between;">
-        <button class="btn-action" onclick="window.print()">
+        <button class="btn-action" onclick="printTablePreCuenta()">
           <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           Imprimir Pre-Cuenta
         </button>
