@@ -5790,8 +5790,11 @@
       flex-shrink: 0;
     }
 
-    /* BARRA INFERIOR BENTO SOLO EN MOVIL */
-    .mobile-bento-nav {
+    /* BARRA INFERIOR BENTO + MENU DESPLEGABLE CON DESENFOQUE (SOLO MOVIL) */
+    .mobile-bento-nav,
+    .mobile-menu-trigger,
+    .mobile-nav-backdrop,
+    .mobile-nav-drawer {
       display: none;
     }
 
@@ -5804,13 +5807,13 @@
         overflow-y: auto !important;
       }
 
-      /* 1. NAVBAR COMPACTO EN 1 SOLA FILA LIMPIA */
+      /* 1. NAVBAR ULTRA-LIMPIO (LOGO + BOTON MENU DESPLEGABLE) */
       .admin-navbar {
         position: sticky;
         top: 0;
-        z-index: 120;
+        z-index: 10035;
         height: auto !important;
-        padding: 8px 10px !important;
+        padding: 8px 12px !important;
       }
       .nav-inner {
         height: auto !important;
@@ -5825,52 +5828,157 @@
         flex-shrink: 1;
       }
       .admin-logo {
-        height: 28px !important;
+        height: 30px !important;
         width: auto !important;
       }
-      .badge-status {
-        display: none !important;
-      }
-      .badge-user-role {
-        font-size: 0.62rem !important;
-        padding: 2px 7px !important;
-        max-width: 92px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
+      .badge-status,
+      .badge-user-role,
       .nav-actions {
-        gap: 6px !important;
-        flex-shrink: 0;
-        flex-wrap: nowrap !important;
-      }
-      .cloud-split-btn {
-        height: 32px !important;
-      }
-      .cloud-split-main {
-        padding: 0 8px !important;
-      }
-      .cloud-split-main span {
         display: none !important;
       }
-      .cloud-split-gear {
-        width: 30px !important;
+      .mobile-menu-trigger {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.16s, border-color 0.16s, transform 0.14s;
       }
-      .nav-view-menu-btn {
-        padding: 0 9px !important;
-        height: 32px !important;
+      .mobile-menu-trigger.is-open {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #FFFFFF;
       }
-      .nav-view-menu-txt {
-        display: none !important;
+      .mobile-menu-trigger .mob-ico-close { display: none; }
+      .mobile-menu-trigger.is-open .mob-ico-bars { display: none; }
+      .mobile-menu-trigger.is-open .mob-ico-close { display: inline-flex; }
+
+      .mobile-nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 10025;
+        background: rgba(15, 23, 42, 0.36);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
       }
-      .nav-icon-pill-bar {
-        height: 32px !important;
+      .mobile-nav-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
       }
-      .nav-pill-seg {
-        width: 32px !important;
+      .mobile-nav-drawer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: fixed;
+        top: 52px;
+        left: 10px;
+        right: 10px;
+        z-index: 10030;
+        padding: 12px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid var(--border);
+        box-shadow: 0 22px 54px rgba(15, 23, 42, 0.24);
+        transform: translateY(-14px) scale(0.98);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
       }
-      .nav-pill-seg.seg-exit {
-        width: 36px !important;
+      [data-theme="dark"] .mobile-nav-drawer {
+        background: rgba(17, 25, 42, 0.96);
+        border-color: rgba(148, 163, 184, 0.22);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+      }
+      .mobile-nav-drawer.open {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .mob-drawer-user {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+      }
+      .mob-drawer-role {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--text-main);
+      }
+      .mob-drawer-cloud-pill {
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14);
+        color: #059669;
+      }
+      [data-theme="dark"] .mob-drawer-cloud-pill {
+        color: #34D399;
+      }
+      .mob-drawer-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .mob-drawer-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.14s, border-color 0.14s;
+      }
+      .mob-drawer-btn:active {
+        transform: scale(0.98);
+      }
+      .mob-drawer-btn.is-full {
+        grid-column: 1 / -1;
+      }
+      .mob-drawer-btn.is-cloud {
+        border-color: rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.08);
+        color: #047857;
+      }
+      [data-theme="dark"] .mob-drawer-btn.is-cloud {
+        color: #34D399;
+        background: rgba(16, 185, 129, 0.14);
+      }
+      .mob-drawer-btn.is-exit {
+        grid-column: 1 / -1;
+        justify-content: center;
+        background: #DC2626;
+        border-color: #DC2626;
+        color: #FFFFFF;
+        font-weight: 800;
+      }
+      .mob-drawer-btn.is-exit:hover {
+        background: #EF4444;
       }
 
       /* 2. METRICAS EN VIVO -> BENTO MINI-GRID 2x2 */
@@ -5982,17 +6090,24 @@
         overflow: visible !important;
         padding: 10px !important;
       }
-      .mod-1-filters-bar {
+      .mod-1-filters-bar,
+      .orders-filter-row,
+      .filter-pills {
         flex-wrap: nowrap !important;
         overflow-x: auto !important;
         gap: 6px !important;
         padding-bottom: 4px;
         scrollbar-width: none;
       }
-      .mod-1-filters-bar::-webkit-scrollbar { display: none; }
-      .mod-1-col-hint { display: none !important; }
+      .mod-1-filters-bar::-webkit-scrollbar,
+      .orders-filter-row::-webkit-scrollbar,
+      .filter-pills::-webkit-scrollbar { display: none; }
+      .mod-1-col-hint,
+      #mod1ColHint { display: none !important; }
       .orders-grid,
-      .bento-box.mod-1.expanded-module .orders-grid {
+      .orders-grid-3col,
+      .bento-box.mod-1.expanded-module .orders-grid,
+      .bento-box.mod-1.expanded-module .orders-grid-3col {
         display: grid !important;
         grid-template-columns: 1fr !important;
         gap: 10px !important;
@@ -6257,8 +6372,52 @@
           </button>
         </div>
       </div>
+      <button type="button" class="mobile-menu-trigger" id="btnMobileMenuToggle" onclick="toggleMobileNavDrawer()" aria-label="Abrir menú" aria-expanded="false">
+        <span class="mob-ico-bars" style="display:inline-flex;">
+          <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </span>
+        <span class="mob-ico-close">
+          <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </span>
+        <span>Menú</span>
+      </button>
     </div>
   </header>
+
+  <!-- MENU DESPLEGABLE MOVIL CON DESENFOQUE DE FONDO -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="closeMobileNavDrawer()"></div>
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" role="menu" aria-label="Menú rápido móvil">
+    <div class="mob-drawer-user">
+      <span class="mob-drawer-role" id="mobDrawerRole">Administrador</span>
+      <span class="mob-drawer-cloud-pill" id="mobDrawerCloudState">Nube Activa</span>
+    </div>
+    <div class="mob-drawer-grid">
+      <button type="button" class="mob-drawer-btn is-cloud" id="mobDrawerCloudBtn" onclick="toggleCloudSyncFromNav(); closeMobileNavDrawer();">
+        <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        <span id="mobDrawerCloudLbl">Nube Supabase</span>
+      </button>
+      <button type="button" class="mob-drawer-btn" id="mobDrawerSettingsBtn" onclick="closeMobileNavDrawer(); openSettingsModal();">
+        <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ajustes &amp; Red</span>
+      </button>
+      <a href="/" target="_blank" class="mob-drawer-btn is-full" onclick="closeMobileNavDrawer()">
+        <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>Abrir Carta Virtual</span>
+      </a>
+      <button type="button" class="mob-drawer-btn" onclick="toggleTheme(); syncMobileDrawerUI();">
+        <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span id="mobDrawerThemeLbl">Modo Noche</span>
+      </button>
+      <button type="button" class="mob-drawer-btn" onclick="toggleAudioAlert(); syncMobileDrawerUI();">
+        <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="mobDrawerAudioLbl">Sonido: ON</span>
+      </button>
+      <button type="button" class="mob-drawer-btn is-exit" onclick="closeMobileNavDrawer(); logoutAdminSession();">
+        <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Cerrar Sesión / Salir</span>
+      </button>
+    </div>
+  </div>
 
   <!-- SUB-BARRA DE METRICAS EN VIVO -->
   <div class="metrics-bar">
@@ -7878,6 +8037,57 @@
     }
 
     // EXPANSION / FULLSCREEN DE MODULOS + BARRA DE TAGS SOBRE FOOTER + NAVEGACION MOVIL
+    function syncMobileDrawerUI() {
+      const roleSrc = document.getElementById('activeUserBadge');
+      const roleDst = document.getElementById('mobDrawerRole');
+      if (roleDst && roleSrc) roleDst.textContent = roleSrc.textContent || 'Administrador';
+
+      const cloudSrc = document.getElementById('cloudStatusBadge');
+      const cloudDst = document.getElementById('mobDrawerCloudState');
+      if (cloudDst && cloudSrc) cloudDst.textContent = (cloudSrc.textContent || '').trim() || 'Nube';
+
+      const isAdm = typeof isAdminUser === 'function' ? isAdminUser() : true;
+      const cBtn = document.getElementById('mobDrawerCloudBtn');
+      const sBtn = document.getElementById('mobDrawerSettingsBtn');
+      if (cBtn) cBtn.style.display = isAdm ? '' : 'none';
+      if (sBtn) sBtn.style.display = isAdm ? '' : 'none';
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const thLbl = document.getElementById('mobDrawerThemeLbl');
+      if (thLbl) thLbl.textContent = isDark ? 'Modo Día' : 'Modo Noche';
+
+      const auLbl = document.getElementById('mobDrawerAudioLbl');
+      if (auLbl) auLbl.textContent = audioAlertEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+    }
+    function toggleMobileNavDrawer() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const backdrop = document.getElementById('mobileNavBackdrop');
+      const btn = document.getElementById('btnMobileMenuToggle');
+      if (!drawer || !backdrop) return;
+      const willOpen = !drawer.classList.contains('open');
+      if (willOpen) syncMobileDrawerUI();
+      drawer.classList.toggle('open', willOpen);
+      backdrop.classList.toggle('open', willOpen);
+      if (btn) {
+        btn.classList.toggle('is-open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      }
+    }
+    function closeMobileNavDrawer() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const backdrop = document.getElementById('mobileNavBackdrop');
+      const btn = document.getElementById('btnMobileMenuToggle');
+      if (drawer) drawer.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
+      if (btn) {
+        btn.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMobileNavDrawer();
+    });
+
     function mobileJumpToModule(modId, btnEl) {
       document.querySelectorAll('#mobileBentoNav .mob-nav-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
