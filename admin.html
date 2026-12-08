@@ -1004,11 +1004,11 @@
     }
 
     /* ========================================================
-       MODULO 3: CATALOGO DE PLATILLOS (4 COLUMNAS)
+       MODULO 3: CATALOGO DE PLATILLOS (CUADRANTE SUPERIOR DERECHO)
        ======================================================== */
     .mod-3 {
       grid-column: 2 / 3;
-      grid-row: 1 / 3;
+      grid-row: 1 / 2;
       height: 100%;
       min-height: 0;
     }
@@ -1018,6 +1018,137 @@
       flex: 1;
       overflow-y: auto;
       scrollbar-width: thin;
+    }
+
+    /* ========================================================
+       MODULO 4: GESTION HUMANA (CLIENTES DNI/RUC + PERSONAL)
+       ======================================================== */
+    .mod-4 {
+      grid-column: 2 / 3;
+      grid-row: 2 / 3;
+      height: 100%;
+      min-height: 0;
+    }
+    .mod-4-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      padding: 10px 14px;
+      flex: 1;
+      min-height: 0;
+    }
+    .mod4-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .mod4-tabs-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .mod4-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 4px 11px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mod4-tab-btn:hover {
+      background: #EAE6DF;
+      color: var(--text-main);
+    }
+    .mod4-tab-btn.active {
+      background: var(--text-main);
+      color: #FFFFFF;
+      border-color: var(--text-main);
+    }
+    .mod4-tab-btn.tab-staff.active {
+      background: #6D28D9;
+      border-color: #6D28D9;
+      color: #FFFFFF;
+    }
+    .mod4-tab-btn .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+    .mod4-tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    .mod-4-tab-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .mod-4-tab-pane.active {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .mod-4 .inline-catalog-pane {
+      flex: 1;
+      min-height: 0;
+      gap: 8px;
+    }
+    .mod-4 .customers-table-wrap {
+      flex: 1;
+      min-height: 0;
+      max-height: none;
+      background: var(--surface);
+    }
+    .mod-4 .staff-list-wrap {
+      flex: 1;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+    .mod4-search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .mod4-search-input {
+      flex: 1;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.76rem;
+      background: var(--surface);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .mod4-search-input:focus {
+      border-color: var(--accent-blue);
     }
 
     /* BARRA DE FILTROS POR CATEGORIA EN MOD-3 */
@@ -2552,7 +2683,8 @@
     /* Superficie interior uniforme y serena para que las tarjetas resalten con limpieza */
     .mod-1-body,
     .mod-2-body,
-    .mod-3-body {
+    .mod-3-body,
+    .mod-4-body {
       background: #F8F6F2;
       padding: 11px 14px;
     }
@@ -2730,8 +2862,24 @@
     }
     [data-theme="dark"] .mod-1-body,
     [data-theme="dark"] .mod-2-body,
-    [data-theme="dark"] .mod-3-body {
+    [data-theme="dark"] .mod-3-body,
+    [data-theme="dark"] .mod-4-body {
       background: #0F1622;
+    }
+    [data-theme="dark"] .mod4-tab-btn {
+      background: #162030;
+      border-color: #27374D;
+      color: #94A3B8;
+    }
+    [data-theme="dark"] .mod4-tab-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .mod4-tab-btn.tab-staff.active {
+      background: #7C3AED;
+      border-color: #7C3AED;
+      color: #FFFFFF;
     }
     [data-theme="dark"] .orders-filter-row,
     [data-theme="dark"] .category-filter-bar {
@@ -2821,11 +2969,26 @@
       height: 100%;
     }
     .bento-box.mod-2.expanded-module .inline-editor-pane,
-    .bento-box.mod-3.expanded-module .inline-editor-pane {
+    .bento-box.mod-3.expanded-module .inline-editor-pane,
+    .bento-box.mod-4.expanded-module .mod-4-tab-pane.active .inline-editor-pane {
       display: flex !important;
     }
+    .bento-box.mod-4.expanded-module .mod-4-tab-pane.active {
+      display: grid !important;
+      grid-template-columns: 365px minmax(0, 1fr);
+      gap: 16px;
+      height: 100%;
+      overflow: hidden;
+    }
+    .bento-box.mod-4.expanded-module .mod-4-tab-pane.active.readonly-pane {
+      display: flex !important;
+    }
+    .bento-box.mod-4.expanded-module .mod-4-tab-pane.active.readonly-pane .inline-editor-pane {
+      display: none !important;
+    }
     .bento-box.mod-2.expanded-module .inline-catalog-pane,
-    .bento-box.mod-3.expanded-module .inline-catalog-pane {
+    .bento-box.mod-3.expanded-module .inline-catalog-pane,
+    .bento-box.mod-4.expanded-module .inline-catalog-pane {
       height: 100%;
       overflow-y: auto;
       padding-right: 4px;
@@ -2858,7 +3021,8 @@
 
     /* Ocultar boton redundante del header cuando el modulo esta maximizado */
     .bento-box.mod-2.expanded-module .btn-module-cta,
-    .bento-box.mod-3.expanded-module .btn-module-cta {
+    .bento-box.mod-3.expanded-module .btn-module-cta,
+    .bento-box.mod-4.expanded-module .btn-module-cta {
       display: none !important;
     }
 
@@ -2873,6 +3037,12 @@
     }
     .quick-editor-dialog.table-dialog {
       max-width: 410px;
+    }
+    .quick-editor-dialog.cust-dialog {
+      max-width: 430px;
+    }
+    .quick-editor-dialog.staff-dialog {
+      max-width: 560px;
     }
     .inline-editor-pane.in-modal {
       display: flex !important;
@@ -2901,8 +3071,23 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    #tableEditorPane .inline-editor-head {
+    #tableEditorPane .inline-editor-head,
+    #custEditorPane .inline-editor-head {
       background: linear-gradient(180deg, #F2F8FC 0%, #FFFFFF 100%);
+    }
+    #staffEditorPane .inline-editor-head {
+      background: linear-gradient(180deg, #F6F2FE 0%, #FFFFFF 100%);
+    }
+    .inline-editor-icon-badge.purple {
+      background: rgba(109, 40, 217, 0.13);
+      color: #6D28D9;
+    }
+    .btn-module-cta.purple {
+      background: #6D28D9;
+      box-shadow: 0 2px 6px rgba(109, 40, 217, 0.22);
+    }
+    .btn-module-cta.purple:hover {
+      background: #5B21B6;
     }
     .inline-editor-title-wrap {
       display: flex;
@@ -3368,7 +3553,9 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
     }
     [data-theme="dark"] .inline-editor-head,
-    [data-theme="dark"] #tableEditorPane .inline-editor-head {
+    [data-theme="dark"] #tableEditorPane .inline-editor-head,
+    [data-theme="dark"] #custEditorPane .inline-editor-head,
+    [data-theme="dark"] #staffEditorPane .inline-editor-head {
       background: linear-gradient(180deg, #1C293E 0%, #172233 100%);
       border-bottom-color: #26354B;
     }
@@ -3440,6 +3627,18 @@
     .bento-viewport.layout-two > .bento-box:not([style*="display: none"]) {
       grid-column: auto !important;
       grid-row: 1 / -1 !important;
+    }
+    .bento-viewport.layout-three {
+      grid-template-columns: 1fr 1fr !important;
+      grid-template-rows: 1fr 1fr !important;
+    }
+    .bento-viewport.layout-three > .bento-box:not([style*="display: none"]) {
+      grid-column: auto !important;
+      grid-row: auto !important;
+    }
+    .bento-viewport.layout-three > .bento-box.mod-3-tall {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 3 !important;
     }
 
     /* MODAL DE PERSONAL Y PERMISOS */
@@ -3566,17 +3765,9 @@
           </span>
           <span id="themeStatusText">Modo Noche</span>
         </button>
-        <button class="btn-action" id="btnOpenStaffModal" style="display:none; color:#6D28D9; font-weight:700; border-color:rgba(109,40,217,0.3); background:rgba(109,40,217,0.08);" onclick="openStaffModal()" title="Crear trabajadores y activar sus módulos">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          Personal
-        </button>
         <button class="btn-action" id="btnExportReportsCsv" style="display:none; color:#047857; font-weight:700; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.09);" onclick="exportReportsCsv()" title="Descargar reporte de ventas en Excel / CSV">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Reporte CSV
-        </button>
-        <button class="btn-action" id="btnNavCustomers" style="color:var(--accent-blue); font-weight:700; border-color:rgba(2,132,199,0.35); background:rgba(2,132,199,0.08);" onclick="openCustomersModal()">
-          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Clientes (DNI/RUC)
         </button>
         <button class="btn-action" id="btnNavBox" style="color:var(--primary); font-weight:700; border-color:rgba(201,83,50,0.35); background:var(--primary-light);" onclick="openBoxModal()">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
@@ -3904,6 +4095,235 @@
       </div>
     </section>
 
+    <!-- MODULO 4: GESTION HUMANA (CLIENTES DNI/RUC + PERSONAL Y PERMISOS) -->
+    <section class="bento-box mod-4" id="mod-4">
+      <div class="bento-box-header">
+        <div class="header-left">
+          <span class="bento-tag">Módulo 4</span>
+          <h2 class="bento-title">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--accent-blue);"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Gestión Humana
+          </h2>
+        </div>
+        <div class="header-right">
+          <button class="btn-module-cta blue" id="btnMod4CreateCta" onclick="openMod4QuickCreate()">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="btnMod4CreateLabel">Nuevo Cliente</span>
+          </button>
+          <button class="btn-expand" onclick="toggleExpandModule('mod-4')" title="Expandir a Pantalla Completa">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span class="expand-text">Expandir</span>
+          </button>
+        </div>
+      </div>
+      <div class="mod-4-body">
+        <!-- PESTAÑAS INTERNAS: CLIENTES / PERSONAL -->
+        <div class="mod4-tabs-bar">
+          <div class="mod4-tabs-pills">
+            <button type="button" class="mod4-tab-btn active" id="tabMod4Customers" onclick="switchMod4Tab('customers')">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              <span>Clientes (DNI / RUC)</span>
+              <span class="tab-count" id="custTabCount">0</span>
+            </button>
+            <button type="button" class="mod4-tab-btn tab-staff" id="tabMod4Staff" onclick="switchMod4Tab('staff')" style="display:none;">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Personal y Permisos</span>
+              <span class="tab-count" id="staffTabCount">0</span>
+            </button>
+          </div>
+          <span id="mod4TabHint" style="font-size:0.64rem; color:var(--text-muted); font-weight:600;">Memoria blindada de DNI / RUC</span>
+        </div>
+
+        <!-- PESTAÑA 1: CLIENTES (DNI / RUC) -->
+        <div class="mod-4-tab-pane active" id="mod4CustomersView">
+          <aside class="inline-editor-pane" id="custEditorPane">
+            <div class="inline-editor-head">
+              <div class="inline-editor-title-wrap">
+                <span class="inline-editor-icon-badge blue">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </span>
+                <h3 id="custEditorTitle">Nuevo Cliente</h3>
+                <span class="editor-mode-pill" id="custEditorModePill">Crear</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn-editor-reset" onclick="resetCustomerForm(true)" title="Limpiar para nuevo cliente">
+                  <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Nuevo
+                </button>
+                <button type="button" class="modal-close btn-editor-modal-close" onclick="closeQuickEditorModal()" title="Cerrar">&times;</button>
+              </div>
+            </div>
+            <div class="inline-editor-body">
+              <div class="form-group">
+                <label for="custMgrDoc">DNI (8 dígitos) o RUC (11 dígitos)</label>
+                <input type="text" inputmode="numeric" id="custMgrDoc" maxlength="11" placeholder="Ej: 45128930 o 20601234567">
+              </div>
+              <div class="form-group">
+                <label for="custMgrName">Nombre Completo o Razón Social</label>
+                <input type="text" id="custMgrName" maxlength="80" placeholder="Ej: Juan Pérez o Comercial Mar S.A.C.">
+              </div>
+              <div class="form-group">
+                <label for="custMgrPhone">WhatsApp (Opcional)</label>
+                <input type="tel" id="custMgrPhone" maxlength="15" placeholder="Ej: 987654321">
+              </div>
+              <div class="editor-helper-note">
+                <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24" style="color:var(--accent-blue); flex-shrink:0; margin-top:1px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Cada DNI o RUC queda vinculado a su nombre oficial para evitar errores al cobrar. Solo se edita desde aquí.</span>
+              </div>
+            </div>
+            <div class="inline-editor-foot">
+              <div class="inline-save-feedback" id="custSaveFeedback">
+                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Cliente guardado correctamente</span>
+              </div>
+              <div class="inline-editor-actions">
+                <button type="button" class="btn-action" id="btnCustMgrCancelEdit" style="display:none;" onclick="resetCustomerForm()">Cancelar</button>
+                <button type="button" class="btn-action primary btn-save-main" id="btnCustMgrSave" onclick="saveCustomerForm()" style="background:var(--accent-blue); border-color:var(--accent-blue);">
+                  <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="btnCustMgrSaveLabel">Guardar Cliente</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="inline-catalog-pane">
+            <div class="mod4-search-row">
+              <input type="text" id="custSearchInput" class="mod4-search-input" placeholder="Buscar por DNI, RUC, nombre o teléfono..." oninput="renderCustomersTable()">
+              <span id="custTotalCount" style="font-size:0.7rem; font-weight:700; color:var(--text-muted); white-space:nowrap;">0 clientes</span>
+            </div>
+            <div class="customers-table-wrap">
+              <table class="customers-table">
+                <thead>
+                  <tr>
+                    <th>Documento</th>
+                    <th>Nombre / Razón Social</th>
+                    <th>WhatsApp</th>
+                    <th>Visitas</th>
+                    <th>Consumo</th>
+                    <th style="text-align:right;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: PERSONAL Y PERMISOS (SOLO ADMINISTRADOR) -->
+        <div class="mod-4-tab-pane" id="mod4StaffView">
+          <aside class="inline-editor-pane" id="staffEditorPane">
+            <div class="inline-editor-head">
+              <div class="inline-editor-title-wrap">
+                <span class="inline-editor-icon-badge purple">
+                  <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                <h3 id="staffEditorTitle">Nuevo Trabajador</h3>
+                <span class="editor-mode-pill" id="staffEditorModePill">Crear</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn-editor-reset" onclick="resetStaffForm(true)" title="Limpiar para nuevo trabajador">
+                  <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Nuevo
+                </button>
+                <button type="button" class="modal-close btn-editor-modal-close" onclick="closeQuickEditorModal()" title="Cerrar">&times;</button>
+              </div>
+            </div>
+            <div class="inline-editor-body">
+              <div class="inline-row-2">
+                <div class="form-group">
+                  <label for="staffNameInput">Nombre o Puesto</label>
+                  <input type="text" id="staffNameInput" maxlength="60" placeholder="Ej: Cocina, Mozo Juan...">
+                </div>
+                <div class="form-group">
+                  <label for="staffPinInput">PIN (4 a 8 dígitos)</label>
+                  <input type="text" inputmode="numeric" id="staffPinInput" maxlength="8" placeholder="Ej: 2468">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="staffNotesInput">Detalles / Observaciones (Opcional)</label>
+                <input type="text" id="staffNotesInput" maxlength="200" placeholder="Ej: Turno mañana, tablet de cocina, contador externo...">
+              </div>
+              <div class="form-group">
+                <label>Módulos y Permisos Habilitados</label>
+                <div class="perm-check-grid" id="staffPermsGrid">
+                  <label class="perm-check-card">
+                    <input type="checkbox" value="mod1_kitchen">
+                    <div>
+                      <div class="perm-check-title">Mód. 1 — Cocina</div>
+                      <div class="perm-check-desc">Comandas, fotos, alerta y marcar listo.</div>
+                    </div>
+                  </label>
+                  <label class="perm-check-card">
+                    <input type="checkbox" value="mod2_tables">
+                    <div>
+                      <div class="perm-check-title">Mód. 2 — Mesas y QR</div>
+                      <div class="perm-check-desc">Ver mesas, QR, carta y editar mesas.</div>
+                    </div>
+                  </label>
+                  <label class="perm-check-card">
+                    <input type="checkbox" value="cashier">
+                    <div>
+                      <div class="perm-check-title">Cobrar y Tickets</div>
+                      <div class="perm-check-desc">Cobrar mesa, Ticket PDF y WhatsApp.</div>
+                    </div>
+                  </label>
+                  <label class="perm-check-card">
+                    <input type="checkbox" value="mod3_catalog">
+                    <div>
+                      <div class="perm-check-title">Mód. 3 — Catálogo</div>
+                      <div class="perm-check-desc">Crear/editar platos, precios y fotos.</div>
+                    </div>
+                  </label>
+                  <label class="perm-check-card">
+                    <input type="checkbox" value="customers">
+                    <div>
+                      <div class="perm-check-title">Mód. 4 — Clientes</div>
+                      <div class="perm-check-desc">Consultar y editar DNI / RUC.</div>
+                    </div>
+                  </label>
+                  <label class="perm-check-card">
+                    <input type="checkbox" value="reports">
+                    <div>
+                      <div class="perm-check-title">Ventas y Reportes</div>
+                      <div class="perm-check-desc">Ventas totales, finalizadas y CSV.</div>
+                    </div>
+                  </label>
+                  <label class="perm-check-card" style="grid-column: 1 / -1;">
+                    <input type="checkbox" value="box_manage">
+                    <div>
+                      <div class="perm-check-title">Gestión de Caja</div>
+                      <div class="perm-check-desc">Respaldo (.caja) y cierre diario de turno.</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="inline-editor-foot">
+              <div class="inline-save-feedback" id="staffSaveFeedback">
+                <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Acceso guardado correctamente</span>
+              </div>
+              <div class="inline-editor-actions">
+                <button type="button" class="btn-action" id="btnStaffCancelEdit" style="display:none;" onclick="resetStaffForm()">Cancelar</button>
+                <button type="button" class="btn-action primary btn-save-main" id="btnStaffSave" onclick="saveStaffUser()" style="background:#6D28D9; border-color:#6D28D9;">
+                  <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span id="btnStaffSaveLabel">Crear Acceso</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="inline-catalog-pane">
+            <div class="mod4-search-row" style="justify-content:space-between;">
+              <strong style="font-size:0.72rem; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Trabajadores con Acceso (PIN)</strong>
+              <span id="staffTotalCount" style="font-size:0.7rem; font-weight:700; color:var(--text-muted);">0 accesos</span>
+            </div>
+            <div class="staff-list-wrap" id="staffListContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- FOOTER THE FROG S.A.C -->
@@ -4222,11 +4642,9 @@
         if (el) el.style.display = cond ? '' : 'none';
       };
 
-      showEl('btnOpenStaffModal', isAdm);
       showEl('btnNavSettings', isAdm);
       showEl('cloudStatusBadge', isAdm);
       showEl('btnExportReportsCsv', hasPerm('reports'));
-      showEl('btnNavCustomers', hasPerm('customers') || hasPerm('cashier') || hasPerm('reports'));
       showEl('btnNavBox', hasPerm('box_manage'));
       showEl('btnAudioToggle', hasPerm('mod1_kitchen'));
       showEl('kpiSalesPill', hasPerm('reports'));
@@ -4234,24 +4652,52 @@
       const canMod1 = hasPerm('mod1_kitchen') || hasPerm('reports');
       const canMod2 = hasPerm('mod2_tables') || hasPerm('cashier');
       const canMod3 = hasPerm('mod3_catalog');
+      const canMod4Customers = hasPerm('customers') || hasPerm('cashier') || hasPerm('reports');
+      const canMod4Staff = isAdm;
+      const canMod4 = canMod4Customers || canMod4Staff;
 
       const m1 = document.getElementById('mod-1');
       const m2 = document.getElementById('mod-2');
       const m3 = document.getElementById('mod-3');
+      const m4 = document.getElementById('mod-4');
       if (m1) m1.style.display = canMod1 ? '' : 'none';
       if (m2) m2.style.display = canMod2 ? '' : 'none';
       if (m3) m3.style.display = canMod3 ? '' : 'none';
+      if (m4) m4.style.display = canMod4 ? '' : 'none';
+
+      showEl('tabMod4Customers', canMod4Customers);
+      showEl('tabMod4Staff', canMod4Staff);
 
       // Ocultar boton Crear Mesa si solo tiene Cobrar y no gestion de mesas
       const createTableCta = document.querySelector('#mod-2 .btn-module-cta');
       if (createTableCta) createTableCta.style.display = hasPerm('mod2_tables') ? '' : 'none';
 
-      const visibleCount = [canMod1, canMod2, canMod3].filter(Boolean).length;
+      // Ocultar editor de clientes en modo expandido si solo tiene lectura (ej. Contador sin permiso 'customers')
+      const custView = document.getElementById('mod4CustomersView');
+      if (custView) custView.classList.toggle('readonly-pane', !hasPerm('customers'));
+
+      const visibleMods = [
+        canMod1 ? m1 : null,
+        canMod2 ? m2 : null,
+        canMod3 ? m3 : null,
+        canMod4 ? m4 : null
+      ].filter(Boolean);
+      const visibleCount = visibleMods.length;
       const vp = document.querySelector('.bento-viewport');
       if (vp) {
-        vp.classList.remove('layout-single', 'layout-two');
+        vp.classList.remove('layout-single', 'layout-two', 'layout-three');
+        [m1, m2, m3, m4].forEach(el => { if (el) el.classList.remove('mod-3-tall'); });
         if (visibleCount === 1) vp.classList.add('layout-single');
         else if (visibleCount === 2) vp.classList.add('layout-two');
+        else if (visibleCount === 3) {
+          vp.classList.add('layout-three');
+          if (visibleMods[2]) visibleMods[2].classList.add('mod-3-tall');
+        }
+      }
+
+      if (typeof switchMod4Tab === 'function') {
+        if (canMod4Customers) switchMod4Tab('customers');
+        else if (canMod4Staff) switchMod4Tab('staff');
       }
 
       // Si el trabajador solo tiene Reportes (Contador) sin Cocina, enfocar en Finalizadas
@@ -5937,7 +6383,7 @@
     // PANEL LATERAL IZQUIERDO (MAXIMIZADO) + MODAL EMERGENTE (DASHBOARD GENERAL)
     let editingDishId = null;
     let editingTableId = null;
-    let activeQuickModalPane = null; // 'dishEditorPane' | 'tableEditorPane' | null
+    let activeQuickModalPane = null; // 'dishEditorPane' | 'tableEditorPane' | 'custEditorPane' | 'staffEditorPane' | null
     const _inlineFeedbackTimers = {};
 
     function isModuleExpanded(modId) {
@@ -5952,6 +6398,8 @@
       const dialog = document.getElementById("quickEditorDialog");
       if (!pane || !modal || !dialog) return;
       dialog.classList.toggle("table-dialog", paneId === "tableEditorPane");
+      dialog.classList.toggle("cust-dialog", paneId === "custEditorPane");
+      dialog.classList.toggle("staff-dialog", paneId === "staffEditorPane");
       pane.classList.add("in-modal");
       dialog.appendChild(pane);
       modal.classList.add("active");
@@ -5965,9 +6413,13 @@
         const pane = document.getElementById(activeQuickModalPane);
         if (pane) {
           pane.classList.remove("in-modal");
-          const homeBody = activeQuickModalPane === "dishEditorPane"
-            ? document.querySelector("#mod-3 .mod-3-body")
-            : document.querySelector("#mod-2 .mod-2-body");
+          const homeMap = {
+            dishEditorPane: "#mod-3 .mod-3-body",
+            tableEditorPane: "#mod-2 .mod-2-body",
+            custEditorPane: "#mod4CustomersView",
+            staffEditorPane: "#mod4StaffView"
+          };
+          const homeBody = document.querySelector(homeMap[activeQuickModalPane] || "#mod-3 .mod-3-body");
           if (homeBody && pane.parentElement !== homeBody) {
             homeBody.insertBefore(pane, homeBody.firstChild);
           }
@@ -6583,21 +7035,85 @@
     }
 
     // ========================================================
-    // GESTION DE CLIENTES MEMORIZADOS (DNI / RUC BLINDADO)
+    // MODULO 4: GESTION HUMANA (CLIENTES DNI/RUC + PERSONAL)
     // ========================================================
+    let activeMod4Tab = 'customers'; // 'customers' | 'staff'
     let allCustomersCache = [];
     let editingCustomerDoc = null;
+    let allStaffCache = [];
+    let editingStaffId = null;
+
+    function syncMod4CreateCta() {
+      const cta = document.getElementById('btnMod4CreateCta');
+      const lbl = document.getElementById('btnMod4CreateLabel');
+      const hint = document.getElementById('mod4TabHint');
+      if (!cta || !lbl) return;
+      if (activeMod4Tab === 'staff') {
+        cta.style.display = isAdminUser() ? '' : 'none';
+        cta.classList.remove('blue');
+        cta.classList.add('purple');
+        lbl.textContent = 'Nuevo Trabajador';
+        if (hint) hint.textContent = 'Accesos por PIN y módulos habilitados';
+      } else {
+        cta.style.display = hasPerm('customers') ? '' : 'none';
+        cta.classList.remove('purple');
+        cta.classList.add('blue');
+        lbl.textContent = 'Nuevo Cliente';
+        if (hint) hint.textContent = 'Memoria blindada de DNI / RUC';
+      }
+    }
+
+    function switchMod4Tab(tab) {
+      if (tab === 'staff' && !isAdminUser()) tab = 'customers';
+      if (typeof closeQuickEditorModal === 'function' && (activeQuickModalPane === 'custEditorPane' || activeQuickModalPane === 'staffEditorPane')) {
+        closeQuickEditorModal();
+      }
+      activeMod4Tab = tab;
+      const tCust = document.getElementById('tabMod4Customers');
+      const tStaff = document.getElementById('tabMod4Staff');
+      const vCust = document.getElementById('mod4CustomersView');
+      const vStaff = document.getElementById('mod4StaffView');
+      if (tCust) tCust.classList.toggle('active', tab === 'customers');
+      if (tStaff) tStaff.classList.toggle('active', tab === 'staff');
+      if (vCust) vCust.classList.toggle('active', tab === 'customers');
+      if (vStaff) vStaff.classList.toggle('active', tab === 'staff');
+      syncMod4CreateCta();
+    }
+
+    function openMod4QuickCreate() {
+      if (activeMod4Tab === 'staff') {
+        if (!isAdminUser()) return;
+        resetStaffForm(false);
+        if (!isModuleExpanded('mod-4')) {
+          openQuickEditorModal('staffEditorPane');
+        }
+        setTimeout(() => document.getElementById('staffNameInput')?.focus(), 60);
+      } else {
+        if (!hasPerm('customers')) return;
+        resetCustomerForm(false);
+        if (!isModuleExpanded('mod-4')) {
+          openQuickEditorModal('custEditorPane');
+        }
+        setTimeout(() => document.getElementById('custMgrDoc')?.focus(), 60);
+      }
+    }
 
     async function openCustomersModal(prefillSearch) {
-      document.getElementById('customersModal').classList.add('active');
+      const rcp = document.getElementById('receiptModal');
+      if (rcp) rcp.classList.remove('active');
+      switchMod4Tab('customers');
       if (prefillSearch) {
-        document.getElementById('custSearchInput').value = prefillSearch;
+        const inp = document.getElementById('custSearchInput');
+        if (inp) inp.value = prefillSearch;
       }
       resetCustomerForm();
       await loadCustomers();
+      if (!isModuleExpanded('mod-4')) {
+        toggleExpandModule('mod-4');
+      }
     }
     function closeCustomersModal() {
-      document.getElementById('customersModal').classList.remove('active');
+      if (activeQuickModalPane === 'custEditorPane') closeQuickEditorModal();
     }
     async function loadCustomers() {
       try {
@@ -6617,8 +7133,11 @@
       );
       const cntEl = document.getElementById('custTotalCount');
       if (cntEl) cntEl.textContent = `${rows.length} cliente(s)`;
+      const tabCnt = document.getElementById('custTabCount');
+      if (tabCnt) tabCnt.textContent = String((allCustomersCache || []).length);
       const tbody = document.getElementById('customersTableBody');
       if (!tbody) return;
+      const canWriteCust = hasPerm('customers');
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">No hay clientes memorizados aún.</td></tr>`;
         return;
@@ -6631,13 +7150,15 @@
           <td>${c.visits || 0}</td>
           <td style="font-weight:700; color:var(--primary);">S/ ${Number(c.total_spent || 0).toFixed(2)}</td>
           <td style="text-align:right; white-space:nowrap;">
-            <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem;" onclick="editCustomerRow('${escHtml(c.doc)}')">Editar</button>
-            <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem; color:#E11D48;" onclick="deleteCustomerRow('${escHtml(c.doc)}')">×</button>
+            ${canWriteCust ? `
+              <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem;" onclick="editCustomerRow('${escHtml(c.doc)}')">Editar</button>
+              <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.68rem; color:#E11D48;" onclick="deleteCustomerRow('${escHtml(c.doc)}')">×</button>
+            ` : `<span style="font-size:0.66rem; color:var(--text-muted);">Solo lectura</span>`}
           </td>
         </tr>
       `).join('');
     }
-    function resetCustomerForm() {
+    function resetCustomerForm(shouldFocus) {
       editingCustomerDoc = null;
       const docEl = document.getElementById('custMgrDoc');
       const nameEl = document.getElementById('custMgrName');
@@ -6645,10 +7166,18 @@
       if (docEl) { docEl.value = ''; docEl.readOnly = false; }
       if (nameEl) nameEl.value = '';
       if (phoneEl) phoneEl.value = '';
-      document.getElementById('btnCustMgrSave').textContent = 'Guardar';
-      document.getElementById('btnCustMgrCancelEdit').style.display = 'none';
+      const titleEl = document.getElementById('custEditorTitle');
+      const pillEl = document.getElementById('custEditorModePill');
+      const saveLbl = document.getElementById('btnCustMgrSaveLabel');
+      const cancelBtn = document.getElementById('btnCustMgrCancelEdit');
+      if (titleEl) { titleEl.textContent = 'Nuevo Cliente'; titleEl.classList.remove('is-editing-title'); }
+      if (pillEl) { pillEl.textContent = 'Crear'; pillEl.className = 'editor-mode-pill'; }
+      if (saveLbl) saveLbl.textContent = 'Guardar Cliente';
+      if (cancelBtn) cancelBtn.style.display = 'none';
+      if (shouldFocus && docEl) setTimeout(() => docEl.focus(), 50);
     }
     function editCustomerRow(doc) {
+      if (!hasPerm('customers')) return;
       const c = (allCustomersCache || []).find(x => x.doc === doc);
       if (!c) return;
       editingCustomerDoc = c.doc;
@@ -6657,9 +7186,18 @@
       docEl.readOnly = true;
       document.getElementById('custMgrName').value = c.name;
       document.getElementById('custMgrPhone').value = c.phone || '';
-      document.getElementById('btnCustMgrSave').textContent = 'Actualizar';
-      document.getElementById('btnCustMgrCancelEdit').style.display = 'inline-flex';
-      document.getElementById('custMgrName').focus();
+      const titleEl = document.getElementById('custEditorTitle');
+      const pillEl = document.getElementById('custEditorModePill');
+      const saveLbl = document.getElementById('btnCustMgrSaveLabel');
+      const cancelBtn = document.getElementById('btnCustMgrCancelEdit');
+      if (titleEl) { titleEl.textContent = 'Editar Cliente'; titleEl.classList.add('is-editing-title'); }
+      if (pillEl) { pillEl.textContent = 'Editando'; pillEl.className = 'editor-mode-pill is-edit'; }
+      if (saveLbl) saveLbl.textContent = 'Actualizar Cliente';
+      if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+      if (!isModuleExpanded('mod-4')) {
+        openQuickEditorModal('custEditorPane');
+      }
+      setTimeout(() => document.getElementById('custMgrName')?.focus(), 60);
     }
     async function saveCustomerForm() {
       const doc = (document.getElementById('custMgrDoc').value || '').replace(/\D/g, '').trim();
@@ -6681,31 +7219,38 @@
         alert(data.error || 'No se pudo guardar el cliente.');
         return;
       }
+      const wasInModal = activeQuickModalPane === 'custEditorPane';
       resetCustomerForm();
       await loadCustomers();
+      if (wasInModal) {
+        closeQuickEditorModal();
+      } else {
+        showInlineFeedback('custSaveFeedback', isEdit ? 'Cliente actualizado' : 'Cliente registrado');
+      }
     }
     async function deleteCustomerRow(doc) {
       if (!confirm(`¿Eliminar al cliente con documento ${doc}?`)) return;
       await fetch(`/api/customers/${encodeURIComponent(doc)}`, { method: 'DELETE' });
+      if (editingCustomerDoc === doc) resetCustomerForm();
       await loadCustomers();
     }
 
     // ========================================================
     // GESTION DE PERSONAL / TRABAJADORES (SOLO ADMINISTRADOR)
     // ========================================================
-    let allStaffCache = [];
-    let editingStaffId = null;
-
     async function openStaffModal() {
       if (!isAdminUser()) return;
+      switchMod4Tab('staff');
       resetStaffForm();
-      document.getElementById('staffModal').classList.add('active');
       await loadStaffUsers();
+      if (!isModuleExpanded('mod-4')) {
+        toggleExpandModule('mod-4');
+      }
     }
     function closeStaffModal() {
-      document.getElementById('staffModal').classList.remove('active');
+      if (activeQuickModalPane === 'staffEditorPane') closeQuickEditorModal();
     }
-    function resetStaffForm() {
+    function resetStaffForm(shouldFocus) {
       editingStaffId = null;
       const n = document.getElementById('staffNameInput');
       const p = document.getElementById('staffPinInput');
@@ -6714,12 +7259,18 @@
       if (p) { p.value = ''; p.placeholder = 'Ej: 2468'; }
       if (d) d.value = '';
       document.querySelectorAll('#staffPermsGrid input[type="checkbox"]').forEach(cb => { cb.checked = false; });
-      const saveSpan = document.querySelector('#btnStaffSave span');
-      if (saveSpan) saveSpan.textContent = 'Crear Acceso de Trabajador';
+      const titleEl = document.getElementById('staffEditorTitle');
+      const pillEl = document.getElementById('staffEditorModePill');
+      const saveSpan = document.getElementById('btnStaffSaveLabel');
       const cancelBtn = document.getElementById('btnStaffCancelEdit');
+      if (titleEl) { titleEl.textContent = 'Nuevo Trabajador'; titleEl.classList.remove('is-editing-title'); }
+      if (pillEl) { pillEl.textContent = 'Crear'; pillEl.className = 'editor-mode-pill'; }
+      if (saveSpan) saveSpan.textContent = 'Crear Acceso';
       if (cancelBtn) cancelBtn.style.display = 'none';
+      if (shouldFocus && n) setTimeout(() => n.focus(), 50);
     }
     async function loadStaffUsers() {
+      if (!isAdminUser()) return;
       try {
         const res = await fetch('/api/staff', { cache: 'no-store' });
         if (!res.ok) return;
@@ -6730,10 +7281,13 @@
     function renderStaffList() {
       const box = document.getElementById('staffListContainer');
       const cnt = document.getElementById('staffTotalCount');
-      if (cnt) cnt.textContent = `${(allStaffCache || []).length} acceso(s)`;
+      const total = (allStaffCache || []).length;
+      if (cnt) cnt.textContent = `${total} acceso(s)`;
+      const tabCnt = document.getElementById('staffTabCount');
+      if (tabCnt) tabCnt.textContent = String(total);
       if (!box) return;
       if (!allStaffCache || allStaffCache.length === 0) {
-        box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de trabajadores. Usa el formulario superior para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
+        box.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de trabajadores. Usa <strong>+ Nuevo Trabajador</strong> para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
         return;
       }
       box.innerHTML = allStaffCache.map(u => {
@@ -6742,10 +7296,10 @@
           <div class="staff-row-card ${u.active ? '' : 'is-paused'}">
             <div style="min-width:0; flex:1;">
               <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                <strong style="font-size:0.88rem; color:var(--text-main);">${escHtml(u.name)}</strong>
+                <strong style="font-size:0.86rem; color:var(--text-main);">${escHtml(u.name)}</strong>
                 <span class="table-state-badge ${u.active ? 'state-libre' : 'state-ocupada'}">${u.active ? 'Activo' : 'Pausado'}</span>
               </div>
-              ${u.notes ? `<div style="font-size:0.71rem; color:var(--text-muted); margin-top:2px;">${escHtml(u.notes)}</div>` : ''}
+              ${u.notes ? `<div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">${escHtml(u.notes)}</div>` : ''}
               <div class="staff-perms-row">${pills}</div>
             </div>
             <div style="display:flex; gap:5px; flex-shrink:0;">
@@ -6758,22 +7312,31 @@
       }).join('');
     }
     function editStaffUser(id) {
+      if (!isAdminUser()) return;
       const u = (allStaffCache || []).find(x => x.id === id);
       if (!u) return;
       editingStaffId = u.id;
       document.getElementById('staffNameInput').value = u.name || '';
       const pinEl = document.getElementById('staffPinInput');
       pinEl.value = '';
-      pinEl.placeholder = 'Dejar vacío para conservar PIN';
+      pinEl.placeholder = 'Vacío para conservar PIN';
       document.getElementById('staffNotesInput').value = u.notes || '';
       const pset = new Set(u.perms || []);
       document.querySelectorAll('#staffPermsGrid input[type="checkbox"]').forEach(cb => {
         cb.checked = pset.has(cb.value);
       });
-      const saveSpan = document.querySelector('#btnStaffSave span');
+      const titleEl = document.getElementById('staffEditorTitle');
+      const pillEl = document.getElementById('staffEditorModePill');
+      const saveSpan = document.getElementById('btnStaffSaveLabel');
+      const cancelBtn = document.getElementById('btnStaffCancelEdit');
+      if (titleEl) { titleEl.textContent = 'Editar Trabajador'; titleEl.classList.add('is-editing-title'); }
+      if (pillEl) { pillEl.textContent = 'Editando'; pillEl.className = 'editor-mode-pill is-edit'; }
       if (saveSpan) saveSpan.textContent = 'Actualizar Trabajador';
-      document.getElementById('btnStaffCancelEdit').style.display = 'inline-flex';
-      document.getElementById('staffNameInput').focus();
+      if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+      if (!isModuleExpanded('mod-4')) {
+        openQuickEditorModal('staffEditorPane');
+      }
+      setTimeout(() => document.getElementById('staffNameInput')?.focus(), 60);
     }
     async function saveStaffUser() {
       const name = (document.getElementById('staffNameInput').value || '').trim();
@@ -6801,8 +7364,14 @@
         alert(data.error || 'No se pudo guardar el acceso.');
         return;
       }
+      const wasInModal = activeQuickModalPane === 'staffEditorPane';
       resetStaffForm();
       await loadStaffUsers();
+      if (wasInModal) {
+        closeQuickEditorModal();
+      } else {
+        showInlineFeedback('staffSaveFeedback', isEdit ? 'Trabajador actualizado' : 'Acceso creado');
+      }
     }
     async function toggleStaffActive(id, active) {
       await fetch(`/api/staff/${encodeURIComponent(id)}`, {
@@ -6832,6 +7401,12 @@
         loadTables();
       }
       loadDishes();
+      if (hasPerm('customers') || hasPerm('cashier') || hasPerm('reports')) {
+        loadCustomers();
+      }
+      if (isAdminUser()) {
+        loadStaffUsers();
+      }
       if (!adminPollingStarted) {
         adminPollingStarted = true;
         setInterval(() => {
@@ -7173,171 +7748,6 @@
             <button class="btn-action" style="justify-content:center;" onclick="closeReceiptModal()">Cerrar</button>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-  <!-- MODAL: CLIENTES FRECUENTES (MEMORIA DNI / RUC BLINDADA) -->
-  <div class="modal-backdrop" id="customersModal">
-    <div class="modal-card" style="max-width: 720px;">
-      <div class="modal-head">
-        <div>
-          <h3 style="display:flex; align-items:center; gap:7px;">
-            <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--accent-blue);"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Clientes Memorizados (DNI / RUC)
-          </h3>
-          <span style="font-size:0.72rem; color:var(--text-muted);">Cada DNI o RUC queda vinculado a su nombre oficial. Solo se modifica desde aquí.</span>
-        </div>
-        <button class="modal-close" onclick="closeCustomersModal()">&times;</button>
-      </div>
-      <div class="modal-body" style="gap:12px;">
-        <div style="display:grid; grid-template-columns: 120px 1fr 130px auto; gap:8px; align-items:end; background:var(--surface-subtle); padding:10px 12px; border-radius:8px; border:1px solid var(--border);">
-          <div class="form-group">
-            <label>DNI / RUC</label>
-            <input type="text" inputmode="numeric" id="custMgrDoc" maxlength="11" placeholder="8 u 11 dígitos">
-          </div>
-          <div class="form-group">
-            <label>Nombre o Razón Social</label>
-            <input type="text" id="custMgrName" maxlength="80" placeholder="Nombre completo o empresa">
-          </div>
-          <div class="form-group">
-            <label>WhatsApp (opc.)</label>
-            <input type="tel" id="custMgrPhone" maxlength="15" placeholder="987654321">
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-action primary" id="btnCustMgrSave" onclick="saveCustomerForm()">Guardar</button>
-            <button type="button" class="btn-action" id="btnCustMgrCancelEdit" style="display:none;" onclick="resetCustomerForm()">Cancelar</button>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="text" id="custSearchInput" placeholder="Buscar por DNI, RUC, nombre o teléfono..." oninput="renderCustomersTable()" style="flex:1; padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.8rem; background:var(--surface); color:var(--text-main);">
-          <span id="custTotalCount" style="font-size:0.72rem; font-weight:700; color:var(--text-muted); white-space:nowrap;">0 registros</span>
-        </div>
-
-        <div class="customers-table-wrap">
-          <table class="customers-table">
-            <thead>
-              <tr>
-                <th>Documento</th>
-                <th>Nombre / Razón Social</th>
-                <th>WhatsApp</th>
-                <th>Visitas</th>
-                <th>Consumo</th>
-                <th style="text-align:right;">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="customersTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-action" onclick="closeCustomersModal()">Cerrar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PERSONAL Y PERMISOS (SOLO ADMINISTRADOR — 2 ROLES: ADMIN / TRABAJADOR) -->
-  <div class="modal-backdrop" id="staffModal">
-    <div class="modal-card" style="max-width: 780px;">
-      <div class="modal-head">
-        <div>
-          <h3 style="display:flex; align-items:center; gap:7px;">
-            <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:#6D28D9;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            Accesos de Personal (Trabajadores)
-          </h3>
-          <span style="font-size:0.72rem; color:var(--text-muted);">Crea accesos con PIN para tu equipo y activa únicamente los módulos que cada persona puede ver.</span>
-        </div>
-        <button class="modal-close" onclick="closeStaffModal()">&times;</button>
-      </div>
-      <div class="modal-body" style="gap:14px;">
-        <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:11px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
-          <div style="display:grid; grid-template-columns: 1.3fr 0.8fr; gap:8px;">
-            <div class="form-group">
-              <label for="staffNameInput">Nombre o Puesto del Trabajador</label>
-              <input type="text" id="staffNameInput" maxlength="60" placeholder="Ej: Cocina Principal, Mozo Juan, Contador...">
-            </div>
-            <div class="form-group">
-              <label for="staffPinInput">PIN de Acceso (4 a 8 dígitos)</label>
-              <input type="text" inputmode="numeric" id="staffPinInput" maxlength="8" placeholder="Ej: 2468">
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="staffNotesInput">Detalles / Observaciones (Opcional)</label>
-            <input type="text" id="staffNotesInput" maxlength="200" placeholder="Ej: Turno mañana, tablet de cocina, estudio contable externo...">
-          </div>
-          <div class="form-group">
-            <label>Módulos y Permisos Habilitados</label>
-            <div class="perm-check-grid" id="staffPermsGrid">
-              <label class="perm-check-card">
-                <input type="checkbox" value="mod1_kitchen">
-                <div>
-                  <div class="perm-check-title">Módulo 1 — Pedidos en Cocina</div>
-                  <div class="perm-check-desc">Ver comandas, fotos, alerta sonora y marcar listo / etapas.</div>
-                </div>
-              </label>
-              <label class="perm-check-card">
-                <input type="checkbox" value="mod2_tables">
-                <div>
-                  <div class="perm-check-title">Módulo 2 — Mesas y QR</div>
-                  <div class="perm-check-desc">Ver mesas ocupadas/libres, QR, carta y crear/editar mesas.</div>
-                </div>
-              </label>
-              <label class="perm-check-card">
-                <input type="checkbox" value="cashier">
-                <div>
-                  <div class="perm-check-title">Cobrar Mesas y Emitir Tickets</div>
-                  <div class="perm-check-desc">Botón Cobrar, generar Ticket PDF y enviar por WhatsApp.</div>
-                </div>
-              </label>
-              <label class="perm-check-card">
-                <input type="checkbox" value="mod3_catalog">
-                <div>
-                  <div class="perm-check-title">Módulo 3 — Catálogo de Platillos</div>
-                  <div class="perm-check-desc">Crear, editar precios, fotos y pausar/publicar platos.</div>
-                </div>
-              </label>
-              <label class="perm-check-card">
-                <input type="checkbox" value="customers">
-                <div>
-                  <div class="perm-check-title">Clientes (DNI / RUC)</div>
-                  <div class="perm-check-desc">Consultar, registrar y corregir clientes memorizados.</div>
-                </div>
-              </label>
-              <label class="perm-check-card">
-                <input type="checkbox" value="reports">
-                <div>
-                  <div class="perm-check-title">Ventas y Reportes (Contador)</div>
-                  <div class="perm-check-desc">Ver Ventas Totales, comandas finalizadas y exportar CSV.</div>
-                </div>
-              </label>
-              <label class="perm-check-card" style="grid-column: 1 / -1;">
-                <input type="checkbox" value="box_manage">
-                <div>
-                  <div class="perm-check-title">Gestión de Caja</div>
-                  <div class="perm-check-desc">Exportar/importar respaldo (.caja) y realizar cierre diario de turno.</div>
-                </div>
-              </label>
-            </div>
-          </div>
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:2px;">
-            <button type="button" class="btn-action" id="btnStaffCancelEdit" style="display:none;" onclick="resetStaffForm()">Cancelar edición</button>
-            <button type="button" class="btn-action primary" id="btnStaffSave" onclick="saveStaffUser()">
-              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Crear Acceso de Trabajador</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Trabajadores Registrados</strong>
-            <span id="staffTotalCount" style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">0 accesos</span>
-          </div>
-          <div class="staff-list-wrap" id="staffListContainer"></div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-action" onclick="closeStaffModal()">Cerrar</button>
       </div>
     </div>
   </div>
