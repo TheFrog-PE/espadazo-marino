@@ -5807,17 +5807,31 @@
         overflow-x: hidden !important;
         overflow-y: auto !important;
       }
+      body {
+        padding-top: 52px !important;
+      }
+      html.mob-drawer-lock,
+      body.mob-drawer-lock {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        touch-action: none !important;
+      }
 
-      /* 1. NAVBAR ULTRA-LIMPIO (LOGO + BOTON MENU DESPLEGABLE) */
+      /* 1. NAVBAR SIEMPRE VISIBLE (FIJO ARRIBA: LOGO + MENU DESPLEGABLE) */
       .admin-navbar {
-        position: sticky;
-        top: 0;
-        z-index: 10035;
-        height: auto !important;
-        padding: 8px 12px !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 10035 !important;
+        height: 52px !important;
+        padding: 0 12px !important;
+        display: flex !important;
+        align-items: center !important;
       }
       .nav-inner {
-        height: auto !important;
+        width: 100% !important;
+        height: 100% !important;
         padding: 0 !important;
         gap: 8px !important;
         flex-wrap: nowrap !important;
@@ -5884,11 +5898,14 @@
         flex-direction: column;
         gap: 9px;
         position: fixed;
-        top: 66px;
+        top: 64px;
         left: 12px;
         right: 12px;
-        max-height: calc(100vh - 86px);
+        max-height: calc(100vh - 84px);
         overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
         z-index: 10030;
         padding: 13px;
         border-radius: 18px;
@@ -6116,13 +6133,14 @@
         min-height: 0 !important;
         max-height: none !important;
         border-radius: 16px !important;
-        overflow: visible !important;
+        overflow: hidden !important;
         scroll-margin-top: 62px;
       }
       .bento-box-header {
         padding: 10px 12px !important;
         gap: 8px !important;
         flex-wrap: nowrap !important;
+        border-radius: 16px 16px 0 0;
       }
       .bento-box-header .header-left {
         min-width: 0;
@@ -6273,15 +6291,18 @@
         justify-content: flex-end !important;
       }
 
-      /* MODULOS EXPANDIDOS EN MOVIL */
+      /* MODULOS EXPANDIDOS EN MOVIL (ENTRE NAVBAR SUPERIOR FIJO Y BARRA INFERIOR) */
       .bento-box.expanded-module {
         position: fixed !important;
-        inset: 0 0 60px 0 !important;
+        inset: 52px 0 60px 0 !important;
         border-radius: 0 !important;
         z-index: 10002 !important;
         display: flex !important;
         flex-direction: column !important;
         overflow: hidden !important;
+      }
+      .bento-box.expanded-module .bento-box-header {
+        border-radius: 0 !important;
       }
       .bento-box.expanded-module .mod-1-body,
       .bento-box.expanded-module .mod-2-body,
@@ -6313,7 +6334,23 @@
         order: 3;
         width: 100%;
         margin-left: 0;
-        padding: 4px 5px;
+        padding: 5px 7px;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .bento-box.mod-5.expanded-module .mod5-floating-dock .dock-sep {
+        display: none;
+      }
+      .bento-box.mod-5.expanded-module .mod5-floating-dock .dock-btn {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        justify-content: center !important;
+        border-radius: 10px !important;
+        flex-shrink: 0;
+      }
+      .bento-box.mod-5.expanded-module .mod5-floating-dock .dock-btn-txt {
+        display: none !important;
       }
       .bento-box.mod-5.expanded-module .mod5-date-bar {
         flex-direction: column;
@@ -8235,6 +8272,8 @@
       if (willOpen) syncMobileDrawerUI();
       drawer.classList.toggle('open', willOpen);
       backdrop.classList.toggle('open', willOpen);
+      document.documentElement.classList.toggle('mob-drawer-lock', willOpen);
+      document.body.classList.toggle('mob-drawer-lock', willOpen);
       if (btn) {
         btn.classList.toggle('is-open', willOpen);
         btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
@@ -8294,6 +8333,8 @@
       if (drawer) drawer.classList.remove('open');
       if (backdrop) backdrop.classList.remove('open');
       if (panel) panel.classList.remove('open');
+      document.documentElement.classList.remove('mob-drawer-lock');
+      document.body.classList.remove('mob-drawer-lock');
       if (btn) {
         btn.classList.remove('is-open');
         btn.setAttribute('aria-expanded', 'false');
