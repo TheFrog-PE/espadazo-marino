@@ -3978,6 +3978,105 @@
     [data-theme="dark"] .btn-dl-pdf:hover {
       background: #1D4ED8 !important;
     }
+    [data-theme="dark"] .table-expanded-order-details {
+      background: #111A29 !important;
+      border-color: #253449 !important;
+    }
+    [data-theme="dark"] .table-expanded-order-details .exp-title {
+      border-bottom-color: #26364D !important;
+    }
+    [data-theme="dark"] .table-expanded-order-details .exp-total-line {
+      border-top-color: #26364D !important;
+    }
+    [data-theme="dark"] .btn-table-settle {
+      background: #059669 !important;
+      color: #FFFFFF !important;
+      border-color: #10B981 !important;
+    }
+    [data-theme="dark"] .btn-table-settle:hover {
+      background: #047857 !important;
+    }
+
+    /* MENU 3 PUNTITOS PARA ACCIONES SECUNDARIAS DE MESA */
+    .btn-table-more {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .btn-table-more:hover {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-focus);
+    }
+    [data-theme="dark"] .btn-table-more {
+      background: #1D2A3F;
+      border-color: #2B3C56;
+      color: #CBD5E1;
+    }
+    .bento-box.mod-2:not(.expanded-module) .table-card.is-occupied .btn-table-carta-link {
+      display: none !important;
+    }
+    .table-more-popover {
+      position: fixed;
+      z-index: 20080;
+      min-width: 158px;
+      padding: 5px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .table-more-popover.open {
+      display: flex;
+    }
+    [data-theme="dark"] .table-more-popover {
+      background: #172233;
+      border-color: #2B3C56;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .table-more-item {
+      width: 100%;
+      padding: 7px 9px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: background 0.12s;
+    }
+    .table-more-item:hover {
+      background: var(--surface-subtle);
+    }
+    [data-theme="dark"] .table-more-item:hover {
+      background: #22324A;
+    }
+    .table-more-item.danger {
+      color: #E11D48;
+    }
+    [data-theme="dark"] .table-more-item.danger {
+      color: #FB7185;
+    }
     [data-theme="dark"] .admin-navbar {
       background: #121926;
       border-bottom-color: #233044;
@@ -4146,7 +4245,7 @@
     .bento-box.mod-4.expanded-module .inline-catalog-pane {
       height: 100%;
       overflow-y: auto;
-      padding-right: 4px;
+      padding: 4px 4px 6px 2px;
       scrollbar-width: thin;
     }
 
@@ -7507,13 +7606,13 @@
                 `}
               </div>
 
-              <!-- ACCIONES DE MESA -->
+              <!-- ACCIONES DE MESA (COMPACTO SIN DESBORDE + MENU 3 PUNTITOS) -->
               <div class="table-actions">
                 <button class="btn-table-qr" onclick="viewTableQr('${t.id}', '${escHtml(t.name)}')" title="Ver e Imprimir Código QR">
                   <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
                   QR
                 </button>
-                <a href="/?mesa=${encodeURIComponent(t.id)}" target="_blank" class="btn-table-qr" style="text-decoration:none;" title="Abrir vista de la carta vinculada a ${escHtml(t.name)}">
+                <a href="/?mesa=${encodeURIComponent(t.id)}" target="_blank" class="btn-table-qr btn-table-carta-link" style="text-decoration:none;" title="Abrir vista de la carta vinculada a ${escHtml(t.name)}">
                   Carta
                 </a>
                 ${isOccupied && hasPerm('cashier') ? `
@@ -7522,14 +7621,9 @@
                     Cobrar
                   </button>
                 ` : ''}
-                ${hasPerm('mod2_tables') ? `
-                  <button class="btn-edit-pencil" onclick="editTable('${t.id}')" title="Editar nombre o sillas de la mesa">
-                    <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                  </button>
-                  <button class="btn-table-del" onclick="deleteTable('${t.id}')" title="Eliminar mesa">
-                    <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                  </button>
-                ` : ''}
+                <button type="button" class="btn-table-more" onclick="openTableMoreMenu(event, '${escHtml(t.id)}', '${escHtml(t.name)}')" title="Más opciones">
+                  <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                </button>
               </div>
             </div>
           `;
@@ -7537,6 +7631,46 @@
       } catch (e) {
         console.error("Error loading tables:", e);
       }
+    }
+
+    function openTableMoreMenu(ev, tableId, tableName) {
+      ev.stopPropagation();
+      let pop = document.getElementById('tableMorePopover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'tableMorePopover';
+        pop.className = 'table-more-popover';
+        document.body.appendChild(pop);
+        document.addEventListener('click', (e) => {
+          if (!pop.contains(e.target)) pop.classList.remove('open');
+        });
+      }
+      const canManage = hasPerm('mod2_tables');
+      pop.innerHTML = `
+        <a href="/?mesa=${encodeURIComponent(tableId)}" target="_blank" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open')">
+          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Abrir Carta
+        </a>
+        ${canManage ? `
+          <button type="button" class="table-more-item" onclick="document.getElementById('tableMorePopover').classList.remove('open'); editTable('${escHtml(tableId)}')">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+            Editar Mesa
+          </button>
+          <button type="button" class="table-more-item danger" onclick="document.getElementById('tableMorePopover').classList.remove('open'); deleteTable('${escHtml(tableId)}')">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Eliminar Mesa
+          </button>
+        ` : ''}
+      `;
+      pop.classList.add('open');
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      let left = rect.right - pr.width;
+      left = Math.max(10, Math.min(window.innerWidth - pr.width - 10, left));
+      let top = rect.bottom + 6;
+      if (top + pr.height > window.innerHeight - 10) top = rect.top - pr.height - 6;
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
     }
 
     async function loadDishes() {
