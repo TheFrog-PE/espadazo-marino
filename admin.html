@@ -1416,7 +1416,7 @@
       width: 100%;
       margin: 0;
       gap: 14px;
-      padding: 2px 8px 104px;
+      padding: 2px 8px 28px;
     }
     .bento-box.mod-5.expanded-module.has-reports-and-box .mod4-tabs-bar {
       display: none !important;
@@ -1424,37 +1424,39 @@
     .mod5-floating-dock {
       display: none;
     }
+    .bento-box.mod-5.expanded-module .bento-box-header {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
     .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10005;
-      padding: 8px 12px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(20, 25, 32, 0.12);
-      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.08);
-      max-width: calc(100vw - 48px);
+      gap: 6px;
+      position: static;
+      transform: none;
+      margin-left: auto;
+      padding: 4px 6px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      max-width: 100%;
       overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed::-webkit-scrollbar {
+      display: none;
     }
     [data-theme="dark"] .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed {
-      background: rgba(20, 28, 43, 0.92);
-      border-color: rgba(148, 163, 184, 0.22);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      background: rgba(15, 23, 42, 0.72);
+      border-color: rgba(148, 163, 184, 0.2);
     }
     .dock-status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 11px;
-      font-size: 0.7rem;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 0.66rem;
       font-weight: 800;
       white-space: nowrap;
       background: rgba(16, 185, 129, 0.11);
@@ -1476,16 +1478,16 @@
     }
     .dock-sep {
       width: 1px;
-      height: 28px;
+      height: 22px;
       background: var(--border);
       flex-shrink: 0;
     }
     .dock-btn {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 7px 13px 7px 8px;
-      border-radius: 12px;
+      gap: 7px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-main);
@@ -1494,30 +1496,40 @@
       transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s, border-color 0.16s;
     }
     .dock-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.14);
       border-color: var(--border-focus);
     }
     [data-theme="dark"] .dock-btn {
       background: #1B273B;
       border-color: #2D3E57;
     }
+    .dock-btn .box-icon-pill {
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 7px !important;
+    }
     .dock-btn-txt {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      line-height: 1.15;
+      line-height: 1.1;
     }
     .dock-btn-txt strong {
       font-family: var(--font-heading);
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--text-main);
     }
     .dock-btn-txt span {
-      font-size: 0.62rem;
+      font-size: 0.56rem;
       font-weight: 600;
       color: var(--text-muted);
+    }
+    .hold-hover-tooltip.tip-below::after {
+      top: -6px !important;
+      bottom: auto !important;
+      transform: translateX(-50%) rotate(225deg) !important;
     }
 
     /* MANTENER PRESIONADO 2 SEGUNDOS (ACCIONES CRITICAS) */
@@ -5777,6 +5789,195 @@
       letter-spacing: -0.04em;
       flex-shrink: 0;
     }
+
+    /* OPTIMIZACION COMPLETA PARA CELULAR Y TABLET */
+    @media (max-width: 900px) {
+      body {
+        height: auto !important;
+        min-height: 100vh;
+        overflow-y: auto !important;
+      }
+      .admin-header {
+        height: auto;
+        padding: 8px 10px;
+      }
+      .header-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+        height: auto;
+      }
+      .brand-area {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .brand-area img {
+        height: 28px !important;
+      }
+      .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .cloud-split-btn {
+        max-width: 100%;
+      }
+      .cloud-split-main {
+        font-size: 0.68rem;
+        padding: 0 9px;
+      }
+      .metrics-bar {
+        padding: 6px 10px;
+      }
+      .metrics-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .metrics-group {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .metrics-group::-webkit-scrollbar {
+        display: none;
+      }
+      .pill-metric {
+        flex-shrink: 0;
+        font-size: 0.68rem;
+        padding: 4px 9px;
+      }
+      .bento-workspace,
+      .bento-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        height: auto !important;
+        padding: 10px !important;
+        overflow: visible !important;
+      }
+      .bento-box {
+        min-height: 320px;
+        height: auto !important;
+        max-height: none !important;
+      }
+      .bento-box.expanded-module {
+        inset: 0 0 66px 0 !important;
+        border-radius: 0 !important;
+        height: auto !important;
+      }
+      .bento-box.expanded-module .bento-box-header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        padding: 5px;
+      }
+      .bento-box.mod-1.expanded-module .orders-grid,
+      .orders-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .bento-box.mod-2.expanded-module .mod-2-body,
+      .bento-box.mod-3.expanded-module .mod-3-body,
+      .bento-box.mod-4.expanded-module .mod-4-body {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow-y: auto !important;
+      }
+      .bento-box.expanded-module .inline-editor-pane {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border);
+      }
+      .bento-box.mod-2.expanded-module .tables-grid,
+      .bento-box.mod-3.expanded-module .dishes-grid,
+      .dishes-grid {
+        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)) !important;
+      }
+      .bento-box.mod-5.expanded-module .mod5-date-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .bento-box.mod-5.expanded-module .mod5-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .bento-box.mod-5.expanded-module .mod5-kpi-card.is-hero,
+      .bento-box.mod-5.expanded-module .mod5-btn-csv-bottom {
+        grid-column: 1 / -1 !important;
+      }
+      .mod5-analytics-3col,
+      .mod5-analytics-2col {
+        grid-template-columns: 1fr !important;
+      }
+      .mod5-donut-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+      .mod5-donut-legend {
+        width: 100%;
+      }
+      .customers-table-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      .customers-table {
+        min-width: 540px;
+      }
+      .expanded-mod-switcher {
+        bottom: 34px !important;
+        max-width: calc(100vw - 12px) !important;
+        padding: 4px 6px !important;
+        gap: 4px !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+      }
+      .exp-mod-tag {
+        flex-shrink: 0;
+        font-size: 0.66rem !important;
+        padding: 5px 9px !important;
+      }
+      .admin-footer {
+        padding: 5px 10px !important;
+        font-size: 0.62rem !important;
+      }
+      .modal-card {
+        width: calc(100vw - 18px) !important;
+        max-width: none !important;
+        max-height: 92vh !important;
+        margin: 0 !important;
+      }
+      .editor-two-col {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    @media (max-width: 520px) {
+      .mod5-sunat-pills {
+        grid-template-columns: 1fr !important;
+      }
+      .mod5-mype-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .dock-btn-txt span {
+        display: none;
+      }
+      .dock-btn {
+        padding: 5px 8px 5px 5px;
+      }
+      .app-toast-stack {
+        left: 10px !important;
+        right: 10px !important;
+        bottom: 12px !important;
+        max-width: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -6403,6 +6604,50 @@
             Finanzas y Caja
           </h2>
         </div>
+        <!-- BARRA SUPERIOR DE GESTION DE CAJA (SOLO EN MODO EXPANDIDO — MANTENER 2s) -->
+        <div class="mod5-floating-dock" id="mod5FloatingDock">
+          <span class="dock-status-pill" id="mod5DockStatus">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Caja lista</span>
+          </span>
+          <span class="dock-sep" aria-hidden="true"></span>
+          <button type="button" class="dock-btn hold-2s hold-blue" data-hold-action="exportBoxPackage" data-hold-tip="Descarga un archivo .caja con tu catálogo, fotos, puntos de venta, ajustes y ventas actuales." data-hold-warn="Mantén presionado 2 segundos para descargar el respaldo.">
+            <span class="box-icon-pill blue" style="width:24px; height:24px; border-radius:7px;">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </span>
+            <span class="dock-btn-txt">
+              <strong>Exportar Caja</strong>
+              <span>Mantener 2s • .caja</span>
+            </span>
+          </button>
+          <button type="button" class="dock-btn hold-2s hold-green" data-hold-action="triggerQuickImportBox" data-hold-tip="Restaura un archivo .caja o .zip reemplazando los datos actuales (se guarda copia preventiva)." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
+            <span class="box-icon-pill green" style="width:24px; height:24px; border-radius:7px;">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </span>
+            <span class="dock-btn-txt">
+              <strong>Importar Caja</strong>
+              <span>Mantener 2s • .caja</span>
+            </span>
+          </button>
+          <button type="button" class="dock-btn hold-2s hold-amber" data-hold-action="startNewBox" data-hold-arg="new_shift" data-hold-tip="Archiva las ventas actuales, limpia órdenes y libera puntos de venta conservando tu catálogo y ajustes." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
+            <span class="box-icon-pill amber" style="width:24px; height:24px; border-radius:7px;">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </span>
+            <span class="dock-btn-txt">
+              <strong>Cerrar Caja</strong>
+              <span>Mantener 2s • Nuevo día</span>
+            </span>
+          </button>
+          <button type="button" class="dock-btn hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" data-hold-tip="¡ATENCIÓN! Inicia una caja limpia en blanco. Se archivarán y limpiarán todas las ventas y mesas actuales." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
+            <span class="box-icon-pill red" style="width:24px; height:24px; border-radius:7px;">
+              <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </span>
+            <span class="dock-btn-txt">
+              <strong>Caja en Blanco</strong>
+              <span>Mantener 2s • Reiniciar</span>
+            </span>
+          </button>
+        </div>
         <div class="header-right">
           <button class="btn-expand" onclick="toggleExpandModule('mod-5')" title="Expandir a Pantalla Completa">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -6695,51 +6940,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- DOCK FLOTANTE INFERIOR DE GESTION DE CAJA (SOLO EN MODO EXPANDIDO — MANTENER 2s) -->
-      <div class="mod5-floating-dock" id="mod5FloatingDock">
-        <span class="dock-status-pill" id="mod5DockStatus">
-          <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Caja lista</span>
-        </span>
-        <span class="dock-sep" aria-hidden="true"></span>
-        <button type="button" class="dock-btn hold-2s hold-blue" data-hold-action="exportBoxPackage" data-hold-tip="Descarga un archivo .caja con tu catálogo, fotos, puntos de venta, ajustes y ventas actuales." data-hold-warn="Mantén presionado 2 segundos para descargar el respaldo.">
-          <span class="box-icon-pill blue" style="width:32px; height:32px; border-radius:9px;">
-            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </span>
-          <span class="dock-btn-txt">
-            <strong>Exportar Caja</strong>
-            <span>Mantener 2s • .caja</span>
-          </span>
-        </button>
-        <button type="button" class="dock-btn hold-2s hold-green" data-hold-action="triggerQuickImportBox" data-hold-tip="Restaura un archivo .caja o .zip reemplazando los datos actuales (se guarda copia preventiva)." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
-          <span class="box-icon-pill green" style="width:32px; height:32px; border-radius:9px;">
-            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          </span>
-          <span class="dock-btn-txt">
-            <strong>Importar Caja</strong>
-            <span>Mantener 2s • .caja</span>
-          </span>
-        </button>
-        <button type="button" class="dock-btn hold-2s hold-amber" data-hold-action="startNewBox" data-hold-arg="new_shift" data-hold-tip="Archiva las ventas actuales, limpia órdenes y libera puntos de venta conservando tu catálogo y ajustes." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
-          <span class="box-icon-pill amber" style="width:32px; height:32px; border-radius:9px;">
-            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          </span>
-          <span class="dock-btn-txt">
-            <strong>Cerrar Caja</strong>
-            <span>Mantener 2s • Nuevo día</span>
-          </span>
-        </button>
-        <button type="button" class="dock-btn hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" data-hold-tip="¡ATENCIÓN! Inicia una caja limpia en blanco. Se archivarán y limpiarán todas las ventas y mesas actuales." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
-          <span class="box-icon-pill red" style="width:32px; height:32px; border-radius:9px;">
-            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          </span>
-          <span class="dock-btn-txt">
-            <strong>Caja en Blanco</strong>
-            <span>Mantener 2s • Reiniciar</span>
-          </span>
-        </button>
       </div>
     </section>
 
@@ -11097,7 +11297,9 @@
         const btnCenterX = rect.left + rect.width / 2;
         let left = btnCenterX - tipRect.width / 2;
         left = Math.max(12, Math.min(window.innerWidth - tipRect.width - 12, left));
-        const top = Math.max(10, rect.top - tipRect.height - 14);
+        const openBelow = rect.top < (tipRect.height + 24);
+        tipEl.classList.toggle('tip-below', openBelow);
+        const top = openBelow ? (rect.bottom + 12) : Math.max(10, rect.top - tipRect.height - 14);
         const tailPx = Math.max(22, Math.min(tipRect.width - 22, btnCenterX - left));
         tipEl.style.left = `${Math.round(left)}px`;
         tipEl.style.top = `${Math.round(top)}px`;
