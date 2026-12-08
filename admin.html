@@ -5790,103 +5790,267 @@
       flex-shrink: 0;
     }
 
-    /* OPTIMIZACION COMPLETA PARA CELULAR Y TABLET */
+    /* BARRA INFERIOR BENTO SOLO EN MOVIL */
+    .mobile-bento-nav {
+      display: none;
+    }
+
+    /* OPTIMIZACION COMPLETA BENTO PARA CELULAR Y TABLET */
     @media (max-width: 900px) {
-      body {
+      html, body {
         height: auto !important;
-        min-height: 100vh;
+        min-height: 100vh !important;
+        overflow-x: hidden !important;
         overflow-y: auto !important;
       }
-      .admin-header {
-        height: auto;
-        padding: 8px 10px;
+
+      /* 1. NAVBAR COMPACTO EN 1 SOLA FILA LIMPIA */
+      .admin-navbar {
+        position: sticky;
+        top: 0;
+        z-index: 120;
+        height: auto !important;
+        padding: 8px 10px !important;
       }
-      .header-inner {
-        flex-wrap: wrap;
-        gap: 8px;
-        height: auto;
+      .nav-inner {
+        height: auto !important;
+        padding: 0 !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
       }
-      .brand-area {
-        gap: 8px;
-        flex-wrap: wrap;
+      .brand-group {
+        gap: 6px !important;
+        min-width: 0;
+        flex-shrink: 1;
       }
-      .brand-area img {
+      .admin-logo {
         height: 28px !important;
+        width: auto !important;
+      }
+      .badge-status {
+        display: none !important;
+      }
+      .badge-user-role {
+        font-size: 0.62rem !important;
+        padding: 2px 7px !important;
+        max-width: 92px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .nav-actions {
-        width: 100%;
-        justify-content: space-between;
-        gap: 6px;
-        flex-wrap: wrap;
+        gap: 6px !important;
+        flex-shrink: 0;
+        flex-wrap: nowrap !important;
       }
       .cloud-split-btn {
-        max-width: 100%;
+        height: 32px !important;
       }
       .cloud-split-main {
-        font-size: 0.68rem;
-        padding: 0 9px;
+        padding: 0 8px !important;
       }
+      .cloud-split-main span {
+        display: none !important;
+      }
+      .cloud-split-gear {
+        width: 30px !important;
+      }
+      .nav-view-menu-btn {
+        padding: 0 9px !important;
+        height: 32px !important;
+      }
+      .nav-view-menu-txt {
+        display: none !important;
+      }
+      .nav-icon-pill-bar {
+        height: 32px !important;
+      }
+      .nav-pill-seg {
+        width: 32px !important;
+      }
+      .nav-pill-seg.seg-exit {
+        width: 36px !important;
+      }
+
+      /* 2. METRICAS EN VIVO -> BENTO MINI-GRID 2x2 */
       .metrics-bar {
-        padding: 6px 10px;
+        padding: 8px 10px !important;
+        height: auto !important;
       }
       .metrics-inner {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
+        padding: 0 !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0 !important;
+      }
+      .metrics-net-info {
+        display: none !important;
       }
       .metrics-group {
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        padding-bottom: 2px;
-        scrollbar-width: none;
-      }
-      .metrics-group::-webkit-scrollbar {
-        display: none;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+        width: 100% !important;
       }
       .pill-metric {
-        flex-shrink: 0;
-        font-size: 0.68rem;
-        padding: 4px 9px;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        gap: 2px !important;
+        padding: 8px 10px !important;
+        border-radius: 12px !important;
+        width: 100% !important;
       }
-      .bento-workspace,
-      .bento-grid {
+      .pill-metric span {
+        font-size: 0.58rem !important;
+        letter-spacing: 0.03em;
+      }
+      .pill-metric strong {
+        font-size: 0.96rem !important;
+      }
+
+      /* 3. BENTO VIEWPORT -> FEED BENTO 1 COLUMNA SIN DESBORDES */
+      .bento-viewport {
         display: flex !important;
         flex-direction: column !important;
         gap: 12px !important;
+        padding: 10px 10px 84px !important;
         height: auto !important;
-        padding: 10px !important;
+        min-height: 0 !important;
+        max-height: none !important;
         overflow: visible !important;
       }
-      .bento-box {
-        min-height: 320px;
+      .bento-box,
+      .bento-box.mod-1,
+      .bento-box.mod-2,
+      .bento-box.mod-3,
+      .bento-box.mod-4,
+      .bento-box.mod-5 {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        border-radius: 16px !important;
+        overflow: visible !important;
+        scroll-margin-top: 62px;
+      }
+      .bento-box-header {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+      }
+      .bento-box-header .header-left {
+        min-width: 0;
+        flex: 1;
+        gap: 6px !important;
+      }
+      .bento-tag {
+        display: none !important;
+      }
+      .bento-title {
+        font-size: 0.86rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .bento-box-header .header-right {
+        flex-shrink: 0;
+        gap: 6px !important;
+      }
+      .btn-module-cta {
+        padding: 5px 10px !important;
+        font-size: 0.7rem !important;
+      }
+      .btn-expand {
+        padding: 5px 8px !important;
+      }
+      .btn-expand .expand-text {
+        display: none !important;
+      }
+
+      /* CUERPOS DE MODULOS BENTO EN MOVIL */
+      .mod-1-body,
+      .mod-2-body,
+      .mod-3-body,
+      .mod-4-body,
+      .mod-5-body {
         height: auto !important;
         max-height: none !important;
+        overflow: visible !important;
+        padding: 10px !important;
       }
-      .bento-box.expanded-module {
-        inset: 0 0 66px 0 !important;
-        border-radius: 0 !important;
-        height: auto !important;
+      .mod-1-filters-bar {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding-bottom: 4px;
+        scrollbar-width: none;
       }
-      .bento-box.expanded-module .bento-box-header {
-        padding: 10px 12px;
-        gap: 8px;
-      }
-      .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed {
-        order: 3;
-        width: 100%;
-        margin-left: 0;
-        padding: 5px;
-      }
-      .bento-box.mod-1.expanded-module .orders-grid,
-      .orders-grid {
+      .mod-1-filters-bar::-webkit-scrollbar { display: none; }
+      .mod-1-col-hint { display: none !important; }
+      .orders-grid,
+      .bento-box.mod-1.expanded-module .orders-grid {
+        display: grid !important;
         grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      .tables-grid,
+      .bento-box.mod-2.expanded-module .tables-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .category-filter-bar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .category-filter-bar::-webkit-scrollbar { display: none; }
+      .btn-cat-pill {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+      }
+      .dishes-grid,
+      .bento-box.mod-3.expanded-module .dishes-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+      }
+      .customers-cards-grid,
+      .staff-cards-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* MODULOS EXPANDIDOS EN MOVIL */
+      .bento-box.expanded-module {
+        position: fixed !important;
+        inset: 0 0 60px 0 !important;
+        border-radius: 0 !important;
+        z-index: 10002 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      .bento-box.expanded-module .mod-1-body,
+      .bento-box.expanded-module .mod-2-body,
+      .bento-box.expanded-module .mod-3-body,
+      .bento-box.expanded-module .mod-4-body,
+      .bento-box.expanded-module .mod-5-body {
+        flex: 1 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
       }
       .bento-box.mod-2.expanded-module .mod-2-body,
       .bento-box.mod-3.expanded-module .mod-3-body,
       .bento-box.mod-4.expanded-module .mod-4-body {
         display: flex !important;
         flex-direction: column !important;
-        overflow-y: auto !important;
       }
       .bento-box.expanded-module .inline-editor-pane {
         width: 100% !important;
@@ -5894,11 +6058,16 @@
         max-width: none !important;
         border-right: none !important;
         border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
       }
-      .bento-box.mod-2.expanded-module .tables-grid,
-      .bento-box.mod-3.expanded-module .dishes-grid,
-      .dishes-grid {
-        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)) !important;
+      .bento-box.mod-5.expanded-module .bento-box-header {
+        flex-wrap: wrap !important;
+      }
+      .bento-box.mod-5.expanded-module .mod5-floating-dock.is-allowed {
+        order: 3;
+        width: 100%;
+        margin-left: 0;
+        padding: 4px 5px;
       }
       .bento-box.mod-5.expanded-module .mod5-date-bar {
         flex-direction: column;
@@ -5928,29 +6097,64 @@
         -webkit-overflow-scrolling: touch;
       }
       .customers-table {
-        min-width: 540px;
+        min-width: 520px;
       }
-      .expanded-mod-switcher {
-        bottom: 34px !important;
-        max-width: calc(100vw - 12px) !important;
-        padding: 4px 6px !important;
-        gap: 4px !important;
-        overflow-x: auto !important;
-        justify-content: flex-start !important;
+
+      /* 4. BARRA INFERIOR FIJA TIPO APP NATIVA EN MOVIL */
+      .mobile-bento-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 60px;
+        padding: 4px 6px env(safe-area-inset-bottom, 6px);
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+        z-index: 10020;
+        gap: 2px;
       }
-      .exp-mod-tag {
-        flex-shrink: 0;
-        font-size: 0.66rem !important;
-        padding: 5px 9px !important;
+      [data-theme="dark"] .mobile-bento-nav {
+        background: rgba(15, 23, 42, 0.94);
+        border-top-color: rgba(148, 163, 184, 0.2);
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
       }
+      .mob-nav-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        border-radius: 11px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-family: inherit;
+        font-size: 0.6rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+      }
+      .mob-nav-btn.active {
+        color: var(--primary);
+        background: rgba(201, 83, 50, 0.11);
+      }
+      [data-theme="dark"] .mob-nav-btn.active {
+        color: #FF8E6B;
+        background: rgba(201, 83, 50, 0.2);
+      }
+      .expanded-mod-switcher,
       .admin-footer {
-        padding: 5px 10px !important;
-        font-size: 0.62rem !important;
+        display: none !important;
       }
       .modal-card {
-        width: calc(100vw - 18px) !important;
+        width: calc(100vw - 16px) !important;
         max-width: none !important;
-        max-height: 92vh !important;
+        max-height: 90vh !important;
         margin: 0 !important;
       }
       .editor-two-col {
@@ -5974,7 +6178,7 @@
       .app-toast-stack {
         left: 10px !important;
         right: 10px !important;
-        bottom: 12px !important;
+        bottom: 68px !important;
         max-width: none !important;
       }
     }
@@ -6020,9 +6224,9 @@
             <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
-        <a href="/" target="_blank" class="btn-action">
+        <a href="/" target="_blank" class="btn-action nav-view-menu-btn" title="Abrir Carta Virtual">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Ver Carta
+          <span class="nav-view-menu-txt">Ver Carta</span>
         </a>
         <div class="nav-icon-pill-bar" role="group" aria-label="Controles rápidos">
           <button type="button" class="nav-pill-seg seg-theme" id="btnThemeToggleAdmin" onclick="toggleTheme()" title="Cambiar a Modo Noche" aria-label="Cambiar tema">
@@ -6077,7 +6281,7 @@
           <strong id="kpiTotalSales">S/ 0.00</strong>
         </div>
       </div>
-      <div style="color: var(--text-muted); font-size: 0.68rem; display: flex; align-items: center; gap: 8px;">
+      <div class="metrics-net-info" style="color: var(--text-muted); font-size: 0.68rem; display: flex; align-items: center; gap: 8px;">
         <span id="networkModeLabel">Red: Local (192.168.0.100)</span>
         <span>•</span>
         <span>Sincronización en vivo: <strong>3s</strong></span>
@@ -6959,6 +7163,30 @@
     </button>
   </nav>
 
+  <!-- BARRA INFERIOR BENTO PARA CELULAR (SOLO <= 900px) -->
+  <nav class="mobile-bento-nav" id="mobileBentoNav" aria-label="Módulos móviles">
+    <button type="button" class="mob-nav-btn active" data-mod="mod-1" onclick="mobileJumpToModule('mod-1', this)">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Pedidos</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mod="mod-2" onclick="mobileJumpToModule('mod-2', this)">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Mesas</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mod="mod-3" onclick="mobileJumpToModule('mod-3', this)">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      <span>Carta</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mod="mod-4" onclick="mobileJumpToModule('mod-4', this)">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Equipo</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mod="mod-5" onclick="mobileJumpToModule('mod-5', this)">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+      <span>Finanzas</span>
+    </button>
+  </nav>
+
   <!-- FOOTER THE FROG S.A.C -->
   <footer class="admin-footer">
     <div class="footer-inner">
@@ -7649,18 +7877,41 @@
       }
     }
 
-    // EXPANSION / FULLSCREEN DE MODULOS + BARRA DE TAGS SOBRE FOOTER
+    // EXPANSION / FULLSCREEN DE MODULOS + BARRA DE TAGS SOBRE FOOTER + NAVEGACION MOVIL
+    function mobileJumpToModule(modId, btnEl) {
+      document.querySelectorAll('#mobileBentoNav .mob-nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const expandedNow = document.querySelector('.bento-box.expanded-module');
+      if (expandedNow) {
+        if (expandedNow.id !== modId) switchExpandedModule(modId);
+        return;
+      }
+      const target = document.getElementById(modId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function syncExpandedSwitcher(activeModId) {
       document.body.classList.toggle("has-expanded-module", !!activeModId);
       const nav = document.getElementById("expandedModuleSwitcher");
-      if (!nav) return;
-      nav.querySelectorAll(".exp-mod-tag[data-mod]").forEach(btn => {
-        const mid = btn.getAttribute("data-mod");
-        const modEl = document.getElementById(mid);
-        const visible = !!(modEl && modEl.style.display !== "none");
-        btn.style.display = visible ? "" : "none";
-        btn.classList.toggle("active", mid === activeModId);
-      });
+      if (nav) {
+        nav.querySelectorAll(".exp-mod-tag[data-mod]").forEach(btn => {
+          const mid = btn.getAttribute("data-mod");
+          const modEl = document.getElementById(mid);
+          const visible = !!(modEl && modEl.style.display !== "none");
+          btn.style.display = visible ? "" : "none";
+          btn.classList.toggle("active", mid === activeModId);
+        });
+      }
+      const mobNav = document.getElementById("mobileBentoNav");
+      if (mobNav) {
+        mobNav.querySelectorAll(".mob-nav-btn[data-mod]").forEach(btn => {
+          const mid = btn.getAttribute("data-mod");
+          const modEl = document.getElementById(mid);
+          const visible = !!(modEl && modEl.style.display !== "none");
+          btn.style.display = visible ? "" : "none";
+          if (activeModId) btn.classList.toggle("active", mid === activeModId);
+        });
+      }
     }
 
     function switchExpandedModule(modId) {
