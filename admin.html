@@ -5620,6 +5620,163 @@
       65% { transform: translateX(1.5px); }
       85% { transform: translateX(3.5px); }
     }
+
+    /* NUEVAS GRAFICAS EJECUTIVAS MODULO 5 (DONUTS, AREA+BAR, CATEGORIAS, SUNAT) */
+    .mod5-donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .mod5-donut-svg-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+    .mod5-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .mod5-donut-center small {
+      font-size: 0.56rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .mod5-donut-center strong {
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+    .mod5-donut-legend {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .mod5-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+    .mod5-legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mod5-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .mod5-legend-name {
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mod5-legend-val {
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .mod5-legend-sub {
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .mod5-sunat-bar {
+      display: flex;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+      gap: 2px;
+      margin: 6px 0 10px;
+    }
+    .mod5-sunat-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mod5-sunat-pill {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mod5-sunat-pill span {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .mod5-sunat-pill strong {
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .mod5-mype-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.72rem;
+    }
+    [data-theme="dark"] .mod5-mype-box {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .sol-ico-glyph {
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 0.96rem;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sol-ico-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: rgba(43, 122, 155, 0.16);
+      color: var(--accent-blue);
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 0.64rem;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -6290,8 +6447,8 @@
 
           <div class="mod5-kpi-grid">
             <div class="mod5-kpi-card is-hero">
-              <span class="mod5-kpi-ico green">
-                <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <span class="mod5-kpi-ico green" aria-label="Soles">
+                <span class="sol-ico-glyph">S/</span>
               </span>
               <div class="mod5-kpi-body">
                 <span class="mod5-kpi-label">Ventas Hoy</span>
@@ -6354,7 +6511,7 @@
               <div class="mod5-panel-card">
                 <div class="mod5-panel-head">
                   <span class="mod5-panel-title">
-                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--accent-blue);"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span class="sol-ico-mini" aria-hidden="true">S/</span>
                     Arqueo por Medio de Pago
                   </span>
                   <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;" id="mod5PayTotalCount">0 tickets</span>
@@ -6397,7 +6554,32 @@
                   </span>
                   <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;" id="mod5PeakHourLbl">—</span>
                 </div>
-                <div id="mod5HourlyChart" style="min-height:160px; display:flex; align-items:center; justify-content:center;"></div>
+                <div id="mod5HourlyChart" style="min-height:175px; display:flex; align-items:center; justify-content:center;"></div>
+              </div>
+            </div>
+
+            <!-- NUEVA FILA: INGRESOS POR CATEGORIA + DESGLOSE SUNAT 2026 & MYPE -->
+            <div class="mod5-analytics-2col">
+              <div class="mod5-panel-card">
+                <div class="mod5-panel-head">
+                  <span class="mod5-panel-title">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#0EA5E9;"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Ventas por Categoría de Carta
+                  </span>
+                  <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;" id="mod5CatSummaryLbl">Participación %</span>
+                </div>
+                <div id="mod5CategoryChart" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+
+              <div class="mod5-panel-card">
+                <div class="mod5-panel-head">
+                  <span class="mod5-panel-title">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#10B981;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Desglose SUNAT 2026 &amp; Simulador MYPE
+                  </span>
+                  <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;">Ley 32387 · UIT S/ 5,500</span>
+                </div>
+                <div id="mod5SunatSummary"></div>
               </div>
             </div>
 
@@ -7572,7 +7754,7 @@
         if (salesEl) {
           salesEl.innerText = data.total_sales_today === null || data.total_sales_today === undefined
             ? "—"
-            : `S/ ${(data.total_sales_today || 0).toFixed(2)}`;
+            : fmtMoney(data.total_sales_today || 0);
         }
         document.getElementById("countPillsPending").innerText = data.active_orders_count || 0;
         const elDelivOpen = document.getElementById("countPillsDeliveredOpen");
@@ -7596,7 +7778,7 @@
         }
         const mod5Sales = document.getElementById("mod5SalesVal");
         if (mod5Sales && data.total_sales_today !== null && data.total_sales_today !== undefined) {
-          mod5Sales.innerText = `S/ ${Number(data.total_sales_today || 0).toFixed(2)}`;
+          mod5Sales.innerText = fmtMoney(data.total_sales_today || 0);
         }
         const mod5Fin = document.getElementById("mod5FinalizedVal");
         if (mod5Fin) mod5Fin.innerText = String(data.finalized_orders_count || 0);
@@ -9534,6 +9716,47 @@
       return (h >= 0 && h <= 23) ? h : null;
     }
 
+    function fmtMoney(val, showSymbol = true) {
+      const n = Number(val || 0);
+      const formatted = (Number.isFinite(n) ? n : 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return showSymbol ? `S/ ${formatted}` : formatted;
+    }
+
+    function fmtInt(val) {
+      const n = Math.round(Number(val || 0));
+      return (Number.isFinite(n) ? n : 0).toLocaleString('en-US');
+    }
+
+    function buildMod5DonutSvg(segments, centerLabel, centerVal) {
+      const total = segments.reduce((s, x) => s + x.value, 0);
+      const r = 42, cx = 56, cy = 56, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = total > 0 ? segments.map(seg => {
+        const frac = seg.value / total;
+        const len = Math.max(0, frac * circ - 2);
+        const dash = `${len.toFixed(2)} ${(circ - len).toFixed(2)}`;
+        const rot = (offset / total) * 360 - 90;
+        offset += seg.value;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="13" stroke-dasharray="${dash}" stroke-linecap="butt" transform="rotate(${rot.toFixed(2)} ${cx} ${cy})"><title>${escHtml(seg.label)}: ${fmtMoney(seg.value)} (${Math.round(frac * 100)}%)</title></circle>`;
+      }).join('') : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="13"/>`;
+
+      return `
+        <div class="mod5-donut-svg-wrap">
+          <svg viewBox="0 0 112 112" width="112" height="112">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="13"/>
+            ${arcs}
+          </svg>
+          <div class="mod5-donut-center">
+            <small>${escHtml(centerLabel)}</small>
+            <strong>${escHtml(centerVal)}</strong>
+          </div>
+        </div>
+      `;
+    }
+
     function renderMod5Analytics() {
       const allOrders = (allOrdersFullCache && allOrdersFullCache.length > 0) ? allOrdersFullCache : (allOrdersCache || []);
       const orders = allOrders.filter(_matchesMod5Date);
@@ -9551,32 +9774,32 @@
 
       const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       if (mod5DateMode !== 'all') {
-        setTxt('mod5SalesVal', `S/ ${totalSales.toFixed(2)}`);
-        setTxt('mod5FinalizedVal', String(paidOrders.length));
-        setTxt('mod5PendingVal', String(pendingFiltered.length));
+        setTxt('mod5SalesVal', fmtMoney(totalSales));
+        setTxt('mod5FinalizedVal', fmtInt(paidOrders.length));
+        setTxt('mod5PendingVal', fmtInt(pendingFiltered.length));
       }
-      setTxt('mod5CompactOp', `S/ ${opGravada.toFixed(2)}`);
+      setTxt('mod5CompactOp', fmtMoney(opGravada));
       setTxt('mod5CompactIgvLbl', rate > 0 ? `IGV (${rate}%)` : 'Exonerado (0%)');
-      setTxt('mod5CompactIgv', `S/ ${igvVal.toFixed(2)}`);
-      setTxt('mod5CompactAvg', `S/ ${avgTicket.toFixed(2)}`);
+      setTxt('mod5CompactIgv', fmtMoney(igvVal));
+      setTxt('mod5CompactAvg', fmtMoney(avgTicket));
 
-      setTxt('mod5TaxOp', `S/ ${opGravada.toFixed(2)}`);
+      setTxt('mod5TaxOp', fmtMoney(opGravada));
       setTxt('mod5TaxRateLabel', rate > 0 ? `Impuesto / IGV (${rate}%)` : 'Impuesto / Exonerado (0%)');
-      setTxt('mod5TaxIgv', `S/ ${igvVal.toFixed(2)}`);
-      setTxt('mod5AvgTicket', `S/ ${avgTicket.toFixed(2)}`);
-      setTxt('mod5TaxTotal', `S/ ${totalSales.toFixed(2)}`);
+      setTxt('mod5TaxIgv', fmtMoney(igvVal));
+      setTxt('mod5AvgTicket', fmtMoney(avgTicket));
+      setTxt('mod5TaxTotal', fmtMoney(totalSales));
 
       document.querySelectorAll('#mod5TaxPills .mod5-tax-pill').forEach(btn => {
         btn.classList.toggle('active', Number(btn.getAttribute('data-rate')) === rate);
         btn.style.display = isAdminUser() ? '' : (Number(btn.getAttribute('data-rate')) === rate ? '' : 'none');
       });
 
-      // 2. ARQUEO POR MEDIO DE PAGO
+      // 2. ARQUEO POR MEDIO DE PAGO (DONUT SVG + LEYENDA)
       const payEl = document.getElementById('mod5PaymentBreakdown');
-      setTxt('mod5PayTotalCount', `${receipts.length} comprobante(s)`);
+      setTxt('mod5PayTotalCount', `${fmtInt(receipts.length)} comprobante(s)`);
       if (payEl) {
         if (receipts.length === 0) {
-          payEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:14px 0; text-align:center;">Aún no hay comprobantes cobrados en este turno.</div>`;
+          payEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:18px 0; text-align:center;">Aún no hay comprobantes cobrados en este turno.</div>`;
         } else {
           const payMap = {};
           let payTotal = 0;
@@ -9587,28 +9810,29 @@
             payTotal += amt;
           });
           const payRows = Object.entries(payMap).sort((a, b) => b[1] - a[1]);
-          payEl.innerHTML = payRows.map(([method, amt]) => {
+          const payColor = (m) => m.includes('YAPE') || m.includes('PLIN') ? '#8B5CF6' : (m.includes('EFECTIVO') ? '#F59E0B' : (m.includes('TARJETA') || m.includes('POS') ? '#10B981' : '#0EA5E9'));
+          const segs = payRows.map(([m, amt]) => ({ label: m, value: amt, color: payColor(m) }));
+          const donutHtml = buildMod5DonutSvg(segs, 'Cobrado', `S/ ${fmtInt(payTotal)}`);
+          const legendHtml = payRows.map(([method, amt]) => {
             const pct = payTotal > 0 ? Math.round((amt / payTotal) * 100) : 0;
-            const cls = method.includes('EFECTIVO') ? 'amber' : (method.includes('YAPE') || method.includes('PLIN') ? 'purple' : 'green');
+            const col = payColor(method);
             return `
-              <div class="mod5-bar-item">
-                <div class="mod5-bar-top">
-                  <strong style="color:var(--text-main);">${escHtml(method)}</strong>
-                  <span><strong>S/ ${amt.toFixed(2)}</strong> <span style="color:var(--text-muted);">(${pct}%)</span></span>
-                </div>
-                <div class="mod5-bar-track"><div class="mod5-bar-fill ${cls}" style="width:${Math.max(4, pct)}%;"></div></div>
+              <div class="mod5-legend-row">
+                <span class="mod5-legend-left"><span class="mod5-legend-dot" style="background:${col};"></span><span class="mod5-legend-name">${escHtml(method)}</span></span>
+                <span class="mod5-legend-val">${fmtMoney(amt)} <span class="mod5-legend-sub">(${pct}%)</span></span>
               </div>
             `;
           }).join('');
+          payEl.innerHTML = `<div class="mod5-donut-layout">${donutHtml}<div class="mod5-donut-legend">${legendHtml}</div></div>`;
         }
       }
 
-      // 3. CANALES DE VENTA (DINAMICO MULTI-RUBRO)
+      // 3. CANALES DE VENTA (DONUT SVG + TICKET PROMEDIO POR CANAL)
       const chEl = document.getElementById('mod5ChannelBreakdown');
-      setTxt('mod5ChannelCount', `${orders.length} orden(es)`);
+      setTxt('mod5ChannelCount', `${fmtInt(orders.length)} orden(es)`);
       if (chEl) {
         if (orders.length === 0) {
-          chEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:14px 0; text-align:center;">Sin ventas registradas en este turno.</div>`;
+          chEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:18px 0; text-align:center;">Sin ventas registradas en este turno.</div>`;
         } else {
           const chMap = {};
           orders.forEach(o => {
@@ -9618,19 +9842,24 @@
             chMap[mode].total += Number(o.total || 0);
           });
           const chRows = Object.entries(chMap).sort((a, b) => b[1].total - a[1].total);
-          const chCols = ['green', 'amber', 'primary', 'purple'];
-          chEl.innerHTML = chRows.map(([mode, info], i) => {
+          const chColors = ['#10B981', '#F59E0B', '#EA580C', '#8B5CF6', '#0EA5E9'];
+          const segs = chRows.map(([mode, info], i) => ({ label: mode, value: info.total, color: chColors[i % chColors.length] }));
+          const donutHtml = buildMod5DonutSvg(segs, 'Órdenes', fmtInt(orders.length));
+          const legendHtml = chRows.map(([mode, info], i) => {
             const pct = totalSales > 0 ? Math.round((info.total / totalSales) * 100) : 0;
+            const avgCh = info.count > 0 ? (info.total / info.count) : 0;
+            const col = chColors[i % chColors.length];
             return `
-              <div class="mod5-bar-item">
-                <div class="mod5-bar-top">
-                  <strong style="color:var(--text-main);">${escHtml(mode)} <span style="font-weight:600; color:var(--text-muted);">(${info.count})</span></strong>
-                  <span><strong>S/ ${info.total.toFixed(2)}</strong> <span style="color:var(--text-muted);">(${pct}%)</span></span>
+              <div style="display:flex; flex-direction:column; gap:1px;">
+                <div class="mod5-legend-row">
+                  <span class="mod5-legend-left"><span class="mod5-legend-dot" style="background:${col};"></span><span class="mod5-legend-name">${escHtml(mode)} <span class="mod5-legend-sub">(${info.count})</span></span></span>
+                  <span class="mod5-legend-val">${fmtMoney(info.total)} <span class="mod5-legend-sub">(${pct}%)</span></span>
                 </div>
-                <div class="mod5-bar-track"><div class="mod5-bar-fill ${chCols[i % chCols.length]}" style="width:${Math.max(4, pct)}%;"></div></div>
+                <div style="font-size:0.61rem; color:var(--text-muted); padding-left:14px;">Ticket prom.: ${fmtMoney(avgCh)}</div>
               </div>
             `;
           }).join('');
+          chEl.innerHTML = `<div class="mod5-donut-layout">${donutHtml}<div class="mod5-donut-legend">${legendHtml}</div></div>`;
         }
       }
 
@@ -9662,7 +9891,7 @@
                 <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
                   <div class="mod5-bar-top">
                     <strong style="color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(it.name)}</strong>
-                    <span style="white-space:nowrap;"><strong>${it.qty}x</strong> • <strong style="color:var(--primary);">S/ ${it.rev.toFixed(2)}</strong></span>
+                    <span style="white-space:nowrap;"><strong>${fmtInt(it.qty)}x</strong> • <strong style="color:var(--primary);">${fmtMoney(it.rev)}</strong></span>
                   </div>
                   <div class="mod5-bar-track"><div class="mod5-bar-fill primary" style="width:${Math.max(6, pct)}%;"></div></div>
                 </div>
@@ -9672,51 +9901,192 @@
         }
       }
 
-      // 5. VENTAS POR HORA (SVG BAR CHART)
+      // 5. VENTAS POR HORA (GRAFICA COMBINADA AREA + BARRAS + CUADRICULA)
       const chartEl = document.getElementById('mod5HourlyChart');
       if (chartEl) {
         const hourMap = {};
+        const hourCnt = {};
         orders.forEach(o => {
           const h = _parseOrderHour(o);
-          if (h !== null) hourMap[h] = (hourMap[h] || 0) + Number(o.total || 0);
+          if (h !== null) {
+            hourMap[h] = (hourMap[h] || 0) + Number(o.total || 0);
+            hourCnt[h] = (hourCnt[h] || 0) + 1;
+          }
         });
         const hours = Object.keys(hourMap).map(Number).sort((a, b) => a - b);
         if (hours.length === 0) {
           setTxt('mod5PeakHourLbl', 'Sin datos aún');
-          chartEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center;">Las barras de ventas por hora aparecerán en cuanto ingresen pedidos.</div>`;
+          chartEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center;">Las gráficas de ventas por hora aparecerán en cuanto ingresen pedidos.</div>`;
         } else {
           let peakH = hours[0], peakV = hourMap[hours[0]];
           hours.forEach(h => { if (hourMap[h] > peakV) { peakV = hourMap[h]; peakH = h; } });
           const fmtH = h => (h === 0 ? '12a' : (h < 12 ? `${h}a` : (h === 12 ? '12p' : `${h - 12}p`)));
-          setTxt('mod5PeakHourLbl', `Pico: ${fmtH(peakH)} (S/ ${peakV.toFixed(2)})`);
-          const w = 420, hSvg = 155, padB = 24, padT = 18;
-          const barW = Math.min(36, Math.max(16, Math.floor((w - 24) / hours.length) - 8));
-          const gap = Math.max(8, Math.floor((w - 24 - barW * hours.length) / Math.max(1, hours.length - 1)));
-          const totalW = hours.length * barW + Math.max(0, hours.length - 1) * gap;
-          const startX = Math.max(12, Math.floor((w - totalW) / 2));
-          const barsSvg = hours.map((hr, idx) => {
+          setTxt('mod5PeakHourLbl', `Pico: ${fmtH(peakH)} (${fmtMoney(peakV)})`);
+
+          const w = 520, hSvg = 178, padL = 48, padR = 16, padT = 22, padB = 26;
+          const plotW = w - padL - padR;
+          const plotH = hSvg - padT - padB;
+          const baseY = padT + plotH;
+          const stepX = plotW / Math.max(1, hours.length);
+          const barW = Math.min(34, Math.max(14, Math.floor(stepX * 0.48)));
+
+          const gridLines = [0, 0.5, 1].map(f => {
+            const gy = baseY - f * plotH;
+            const gVal = Math.round(peakV * f);
+            return `
+              <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w - padR}" y2="${gy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.11" stroke-dasharray="3 3"/>
+              <text x="${padL - 6}" y="${(gy + 3).toFixed(1)}" text-anchor="end" font-size="8.5" font-weight="600" fill="currentColor" opacity="0.55">S/ ${fmtInt(gVal)}</text>
+            `;
+          }).join('');
+
+          const pts = hours.map((hr, idx) => {
             const val = hourMap[hr];
-            const barH = Math.max(8, Math.round((val / Math.max(peakV, 1)) * (hSvg - padB - padT)));
-            const x = startX + idx * (barW + gap);
-            const y = hSvg - padB - barH;
-            const isPeak = hr === peakH;
+            const cx = padL + stepX * idx + stepX / 2;
+            const barH = Math.max(6, Math.round((val / Math.max(peakV, 1)) * plotH));
+            const cy = baseY - barH;
+            return { hr, val, cnt: hourCnt[hr] || 0, cx, cy, barH };
+          });
+
+          const polyPts = pts.map(p => `${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(' ');
+          const areaPts = pts.length > 1
+            ? `${pts[0].cx.toFixed(1)},${baseY} ${polyPts} ${pts[pts.length - 1].cx.toFixed(1)},${baseY}`
+            : '';
+
+          const barsSvg = pts.map(p => {
+            const isPeak = p.hr === peakH;
+            const x = p.cx - barW / 2;
             return `
               <g>
-                <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${isPeak ? '#059669' : '#2B7A9B'}" opacity="${isPeak ? '1' : '0.78'}">
-                  <title>${fmtH(hr)}: S/ ${val.toFixed(2)}</title>
+                <rect x="${x.toFixed(1)}" y="${p.cy.toFixed(1)}" width="${barW}" height="${p.barH}" rx="5" fill="${isPeak ? 'url(#mod5PeakGrad)' : 'url(#mod5BarGrad)'}">
+                  <title>${fmtH(p.hr)}: ${fmtMoney(p.val)} (${p.cnt} orden(es))</title>
                 </rect>
-                <text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.75">S/${Math.round(val)}</text>
-                <text x="${x + barW / 2}" y="${hSvg - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity="0.7">${fmtH(hr)}</text>
+                <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${isPeak ? '4' : '3'}" fill="${isPeak ? '#10B981' : '#38BDF8'}" stroke="#0F172A" stroke-width="1.2"/>
+                <text x="${p.cx.toFixed(1)}" y="${(p.cy - 6).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${isPeak ? '#10B981' : 'currentColor'}" opacity="${isPeak ? '1' : '0.8'}">S/ ${fmtInt(p.val)}</text>
+                <text x="${p.cx.toFixed(1)}" y="${hSvg - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.72">${fmtH(p.hr)}</text>
               </g>
             `;
           }).join('');
-          chartEl.innerHTML = `<svg viewBox="0 0 ${w} ${hSvg}" style="width:100%; height:155px; color:var(--text-main);">${barsSvg}</svg>`;
+
+          chartEl.innerHTML = `
+            <svg viewBox="0 0 ${w} ${hSvg}" style="width:100%; height:178px; color:var(--text-main);">
+              <defs>
+                <linearGradient id="mod5PeakGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#10B981" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient id="mod5BarGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.82"/>
+                  <stop offset="100%" stop-color="#2B7A9B" stop-opacity="0.35"/>
+                </linearGradient>
+                <linearGradient id="mod5AreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#10B981" stop-opacity="0.01"/>
+                </linearGradient>
+              </defs>
+              ${gridLines}
+              ${areaPts ? `<polygon points="${areaPts}" fill="url(#mod5AreaGrad)"/>` : ''}
+              ${pts.length > 1 ? `<polyline points="${polyPts}" fill="none" stroke="#10B981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>` : ''}
+              ${barsSvg}
+            </svg>
+          `;
         }
+      }
+
+      // 5B. VENTAS POR CATEGORIA DE CARTA
+      const catEl = document.getElementById('mod5CategoryChart');
+      if (catEl) {
+        const dishCatLookup = {};
+        (allDishesCache || []).forEach(d => {
+          if (d && d.name) dishCatLookup[String(d.name).trim().toLowerCase()] = d.category || 'otros';
+        });
+        const catMap = {};
+        let catGrandTotal = 0;
+        orders.forEach(o => {
+          (o.items || []).forEach(it => {
+            const nm = String(it.name || '').trim().toLowerCase();
+            const rawCat = dishCatLookup[nm] || 'otros';
+            const normCat = rawCat === 'duos' ? 'combos' : (rawCat === 'arroces' ? 'wok' : rawCat);
+            const label = CATEGORY_NAMES[normCat] || (normCat === 'otros' ? 'Otros / Especiales' : normCat);
+            const rev = Number(it.price || 0) * Number(it.qty || 1);
+            const qty = Number(it.qty || 1);
+            if (!catMap[label]) catMap[label] = { rev: 0, qty: 0 };
+            catMap[label].rev += rev;
+            catMap[label].qty += qty;
+            catGrandTotal += rev;
+          });
+        });
+        const catRows = Object.entries(catMap).sort((a, b) => b[1].rev - a[1].rev);
+        setTxt('mod5CatSummaryLbl', `${catRows.length} categoría(s)`);
+        if (catRows.length === 0) {
+          catEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:16px 0; text-align:center;">Sin ventas por categoría registradas aún.</div>`;
+        } else {
+          const catColors = ['#EA580C', '#0EA5E9', '#10B981', '#8B5CF6', '#F59E0B', '#EC4899'];
+          catEl.innerHTML = catRows.slice(0, 6).map(([lbl, info], idx) => {
+            const pct = catGrandTotal > 0 ? Math.round((info.rev / catGrandTotal) * 100) : 0;
+            const col = catColors[idx % catColors.length];
+            return `
+              <div class="mod5-bar-item">
+                <div class="mod5-bar-top">
+                  <strong style="color:var(--text-main);">${escHtml(lbl)} <span style="font-weight:600; color:var(--text-muted);">(${fmtInt(info.qty)} und.)</span></strong>
+                  <span><strong>${fmtMoney(info.rev)}</strong> <span style="color:var(--text-muted);">(${pct}%)</span></span>
+                </div>
+                <div class="mod5-bar-track"><div class="mod5-bar-fill" style="width:${Math.max(4, pct)}%; background:${col};"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 5C. DESGLOSE SUNAT 2026 & SIMULADOR MYPE RESTAURANTES
+      const sunatEl = document.getElementById('mod5SunatSummary');
+      if (sunatEl) {
+        const baseGen = totalSales > 0 ? (totalSales / 1.18) : 0;
+        const igv155 = baseGen * 0.155;
+        const ipm025 = totalSales > 0 ? (totalSales - baseGen - igv155) : 0;
+        const baseMype = totalSales > 0 ? (totalSales / 1.105) : 0;
+        const impGen = totalSales - baseGen;
+        const impMype = totalSales - baseMype;
+        const ahorroMype = Math.max(0, impGen - impMype);
+
+        let cntGen = 0, cntDni = 0, cntRuc = 0;
+        receipts.forEach(r => {
+          const d = String(r.customer_doc || '').trim();
+          if (d.length === 11) cntRuc++;
+          else if (d.length === 8 && d !== '00000000') cntDni++;
+          else cntGen++;
+        });
+
+        sunatEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text-muted); font-weight:700;">
+            <span>Base Imponible: <strong style="color:var(--text-main);">${fmtMoney(baseGen)}</strong></span>
+            <span>IGV 15.5%: <strong style="color:#0EA5E9;">${fmtMoney(igv155)}</strong> · IPM 2.5%: <strong style="color:#8B5CF6;">${fmtMoney(ipm025)}</strong></span>
+          </div>
+          <div class="mod5-sunat-bar" title="Composición fiscal SUNAT 2026 (Base 84.7% · IGV 13.1% · IPM 2.1%)">
+            <div style="width:84.7%; background:#10B981;"></div>
+            <div style="width:13.2%; background:#0EA5E9;"></div>
+            <div style="width:2.1%; background:#8B5CF6;"></div>
+          </div>
+          <div class="mod5-sunat-pills">
+            <div class="mod5-sunat-pill"><span>Boleta Genérica</span><strong>${fmtInt(cntGen)}</strong></div>
+            <div class="mod5-sunat-pill"><span>Boleta con DNI</span><strong>${fmtInt(cntDni)}</strong></div>
+            <div class="mod5-sunat-pill"><span>Factura (RUC)</span><strong>${fmtInt(cntRuc)}</strong></div>
+          </div>
+          <div class="mod5-mype-box">
+            <div>
+              <div style="font-weight:800; color:var(--text-main);">Simulador MYPE Restaurantes (10.5%)</div>
+              <div style="font-size:0.64rem; color:var(--text-muted);">Débito 18%: ${fmtMoney(impGen)} vs MYPE 10.5%: ${fmtMoney(impMype)}</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:0.6rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Ahorro Ref.</div>
+              <strong style="font-family:var(--font-heading); font-size:0.95rem; color:#10B981;">${fmtMoney(ahorroMype)}</strong>
+            </div>
+          </div>
+        `;
       }
 
       // 6. HISTORIAL DE VENTAS COBRADAS
       const histBody = document.getElementById('mod5HistoryBody');
-      setTxt('mod5HistoryCount', `${paidOrders.length} cobrada(s)`);
+      setTxt('mod5HistoryCount', `${fmtInt(paidOrders.length)} cobrada(s)`);
       if (histBody) {
         if (paidOrders.length === 0) {
           histBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--text-muted);">Aún no hay ventas cobradas en este turno.</td></tr>`;
@@ -9728,8 +10098,8 @@
                 <td><strong style="font-family:var(--font-mono); font-size:0.72rem;">${escHtml(o.id)}</strong></td>
                 <td><strong>${escHtml(o.table_name || 'Local')}</strong> <span style="color:var(--text-muted); font-size:0.68rem;">(${escHtml(o.service_mode || 'Local')})</span></td>
                 <td style="font-size:0.72rem; color:var(--text-muted);">${escHtml(o.paid_at || o.time || '--')}</td>
-                <td>${cntItems} ítem(s)</td>
-                <td style="text-align:right; font-weight:800; color:#059669;">S/ ${Number(o.total || 0).toFixed(2)}</td>
+                <td>${fmtInt(cntItems)} ítem(s)</td>
+                <td style="text-align:right; font-weight:800; color:#059669;">${fmtMoney(o.total || 0)}</td>
                 <td style="text-align:right;"><button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.66rem;" onclick="openOrderDetailModal('${escHtml(o.id)}')">Ver</button></td>
               </tr>
             `;
