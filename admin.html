@@ -611,16 +611,110 @@
     }
     .bento-box.expanded-module {
       position: fixed !important;
-      top: 16px !important;
+      top: 12px !important;
       left: 16px !important;
       right: 16px !important;
-      bottom: 16px !important;
+      bottom: 92px !important;
       z-index: 9999 !important;
       height: auto !important;
-      max-height: calc(100vh - 32px) !important;
+      max-height: calc(100vh - 104px) !important;
       box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4) !important;
       border-radius: var(--radius-lg) !important;
       animation: zoomIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* FOOTER SIEMPRE VISIBLE + BARRA DE TAGS PARA CAMBIAR ENTRE MODULOS EXPANDIDOS */
+    body.has-expanded-module .admin-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10012;
+      padding: 9px 24px;
+    }
+    .expanded-mod-switcher {
+      display: none;
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10015;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(20, 25, 32, 0.12);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      max-width: calc(100vw - 32px);
+      overflow-x: auto;
+    }
+    body.has-expanded-module .expanded-mod-switcher {
+      display: inline-flex;
+    }
+    [data-theme="dark"] .expanded-mod-switcher {
+      background: rgba(18, 25, 38, 0.94);
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+    }
+    .exp-mod-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s;
+    }
+    .exp-mod-tag:hover {
+      color: var(--text-main);
+      border-color: var(--border-focus);
+      background: var(--surface);
+    }
+    .exp-mod-tag.active {
+      background: var(--text-main);
+      color: #FFFFFF;
+      border-color: var(--text-main);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+    }
+    [data-theme="dark"] .exp-mod-tag {
+      background: #172233;
+      border-color: #27374D;
+      color: #94A3B8;
+    }
+    [data-theme="dark"] .exp-mod-tag:hover {
+      background: #1F2E44;
+      color: #F8FAFC;
+    }
+    [data-theme="dark"] .exp-mod-tag.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .exp-mod-tag.btn-minimize {
+      background: rgba(201, 83, 50, 0.1);
+      border-color: rgba(201, 83, 50, 0.28);
+      color: var(--primary);
+    }
+    .exp-mod-tag.btn-minimize:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .exp-mod-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
     }
     @keyframes zoomIn {
       from { opacity: 0; transform: scale(0.96); }
@@ -1335,7 +1429,7 @@
       align-items: center;
       gap: 8px;
       position: fixed;
-      bottom: 26px;
+      bottom: 106px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 10005;
@@ -3817,7 +3911,65 @@
       border-color: rgba(16, 185, 129, 0.22);
     }
 
-    /* 4. MODO NOCHE LIMPIO Y ELEGANTE */
+    /* 4. MODO NOCHE LIMPIO Y ELEGANTE (CERO BLANCOS DESENTONADOS) */
+    [data-theme="dark"] {
+      color-scheme: dark;
+    }
+    [data-theme="dark"] * {
+      scrollbar-color: #2C3E58 #0F1622;
+    }
+    [data-theme="dark"] ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-track {
+      background: #0F1622;
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb {
+      background: #2C3E58;
+      border-radius: 999px;
+      border: 2px solid #0F1622;
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+      background: #3E5475;
+    }
+    [data-theme="dark"] .admin-footer {
+      background: #121926;
+      border-top-color: #233044;
+      color: #94A3B8;
+    }
+    [data-theme="dark"] .dish-expanded-analytics {
+      background: #111A29 !important;
+      border-color: #253449 !important;
+      color: #CBD5E1;
+    }
+    [data-theme="dark"] .dish-demand-row {
+      border-top-color: #253449 !important;
+    }
+    [data-theme="dark"] .progress-bar-wrap {
+      background: #243349 !important;
+    }
+    [data-theme="dark"] .dish-card-bottom,
+    [data-theme="dark"] .table-row-top,
+    [data-theme="dark"] .order-foot {
+      border-color: #243349 !important;
+    }
+    [data-theme="dark"] .tag-table-live {
+      background: rgba(225, 29, 72, 0.16);
+      border-color: rgba(244, 63, 94, 0.42);
+      color: #FDA4AF;
+    }
+    [data-theme="dark"] .time-filter-seg {
+      background: #162030;
+      border-color: #27374D;
+    }
+    [data-theme="dark"] .btn-time-seg {
+      color: #94A3B8;
+    }
+    [data-theme="dark"] .btn-time-seg.active {
+      background: #253650;
+      color: #F8FAFC;
+    }
     [data-theme="dark"] .admin-navbar {
       background: #121926;
       border-bottom-color: #233044;
@@ -5623,6 +5775,20 @@
 
   </main>
 
+  <!-- BARRA DE TAGS DE MODULOS (ENCIMA DEL FOOTER AL EXPANDIR) -->
+  <nav class="expanded-mod-switcher" id="expandedModuleSwitcher" aria-label="Navegación rápida entre módulos">
+    <button type="button" class="exp-mod-tag" data-mod="mod-1" onclick="switchExpandedModule('mod-1')">Mód. 1 · Pedidos</button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-2" onclick="switchExpandedModule('mod-2')">Mód. 2 · Mesas</button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-3" onclick="switchExpandedModule('mod-3')">Mód. 3 · Catálogo</button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-4" onclick="switchExpandedModule('mod-4')">Mód. 4 · Gestión Humana</button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-5" onclick="switchExpandedModule('mod-5')">Mód. 5 · Finanzas</button>
+    <span class="exp-mod-sep" aria-hidden="true"></span>
+    <button type="button" class="exp-mod-tag btn-minimize" onclick="collapseAllModules()" title="Volver a la vista general Bento">
+      <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      Minimizar
+    </button>
+  </nav>
+
   <!-- FOOTER THE FROG S.A.C -->
   <footer class="admin-footer">
     <div class="footer-inner">
@@ -6306,7 +6472,27 @@
       }
     }
 
-    // EXPANSION / FULLSCREEN DE MODULOS
+    // EXPANSION / FULLSCREEN DE MODULOS + BARRA DE TAGS SOBRE FOOTER
+    function syncExpandedSwitcher(activeModId) {
+      document.body.classList.toggle("has-expanded-module", !!activeModId);
+      const nav = document.getElementById("expandedModuleSwitcher");
+      if (!nav) return;
+      nav.querySelectorAll(".exp-mod-tag[data-mod]").forEach(btn => {
+        const mid = btn.getAttribute("data-mod");
+        const modEl = document.getElementById(mid);
+        const visible = !!(modEl && modEl.style.display !== "none");
+        btn.style.display = visible ? "" : "none";
+        btn.classList.toggle("active", mid === activeModId);
+      });
+    }
+
+    function switchExpandedModule(modId) {
+      const box = document.getElementById(modId);
+      if (!box || box.style.display === "none") return;
+      if (box.classList.contains("expanded-module")) return;
+      toggleExpandModule(modId);
+    }
+
     function toggleExpandModule(modId) {
       if (typeof closeQuickEditorModal === "function") closeQuickEditorModal();
       const box = document.getElementById(modId);
@@ -6319,6 +6505,7 @@
         backdrop.classList.remove("active");
         if (btnText) btnText.innerText = "Expandir";
         if (modId === 'mod-1') { const h = document.getElementById('mod1ColHint'); if (h) h.innerText = '2 columnas de comandas'; }
+        syncExpandedSwitcher(null);
       } else {
         document.querySelectorAll(".bento-box.expanded-module").forEach(b => {
           b.classList.remove("expanded-module");
@@ -6335,6 +6522,7 @@
           if (typeof loadReceipts === 'function') loadReceipts();
           if (typeof renderMod5Analytics === 'function') renderMod5Analytics();
         }
+        syncExpandedSwitcher(modId);
       }
     }
 
@@ -6347,6 +6535,7 @@
       const h = document.getElementById('mod1ColHint');
       if (h) h.innerText = '2 columnas de comandas';
       document.getElementById("expandedBackdrop").classList.remove("active");
+      syncExpandedSwitcher(null);
     }
 
     document.addEventListener("keydown", (e) => {
