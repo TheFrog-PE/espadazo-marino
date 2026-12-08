@@ -1482,6 +1482,45 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+    .hold-hover-tooltip {
+      position: fixed;
+      z-index: 10060;
+      max-width: 310px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+      font-size: 0.72rem;
+      line-height: 1.4;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .hold-hover-tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hold-hover-tooltip .tip-body {
+      color: #E2E8F0;
+      margin-bottom: 6px;
+    }
+    .hold-hover-tooltip .tip-warn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      color: #FBBF24;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 5px;
+      width: 100%;
+    }
+    .hold-hover-tooltip.is-danger .tip-warn {
+      color: #FDA4AF;
+    }
     .bento-box.mod-5.expanded-module .mod5-kpi-val {
       font-size: 1.4rem;
     }
@@ -5529,7 +5568,7 @@
           <span>Caja lista</span>
         </span>
         <span class="dock-sep" aria-hidden="true"></span>
-        <button type="button" class="dock-btn hold-2s hold-blue" data-hold-action="exportBoxPackage" title="Mantén presionado 2 segundos para descargar respaldo (.caja)">
+        <button type="button" class="dock-btn hold-2s hold-blue" data-hold-action="exportBoxPackage" data-hold-tip="Descarga un archivo .caja con tu catálogo, fotos, puntos de venta, ajustes y ventas actuales." data-hold-warn="Mantén presionado 2 segundos para descargar el respaldo.">
           <span class="box-icon-pill blue" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </span>
@@ -5538,7 +5577,7 @@
             <span>Mantener 2s • .caja</span>
           </span>
         </button>
-        <button type="button" class="dock-btn hold-2s hold-green" data-hold-action="triggerQuickImportBox" title="Mantén presionado 2 segundos para importar respaldo (.caja)">
+        <button type="button" class="dock-btn hold-2s hold-green" data-hold-action="triggerQuickImportBox" data-hold-tip="Restaura un archivo .caja o .zip reemplazando los datos actuales (se guarda copia preventiva)." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
           <span class="box-icon-pill green" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </span>
@@ -5547,7 +5586,7 @@
             <span>Mantener 2s • .caja</span>
           </span>
         </button>
-        <button type="button" class="dock-btn hold-2s hold-amber" data-hold-action="startNewBox" data-hold-arg="new_shift" title="Mantén presionado 2 segundos para cerrar turno">
+        <button type="button" class="dock-btn hold-2s hold-amber" data-hold-action="startNewBox" data-hold-arg="new_shift" data-hold-tip="Archiva las ventas actuales, limpia órdenes y libera puntos de venta conservando tu catálogo y ajustes." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
           <span class="box-icon-pill amber" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </span>
@@ -5556,7 +5595,7 @@
             <span>Mantener 2s • Cierre</span>
           </span>
         </button>
-        <button type="button" class="dock-btn hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" title="Mantén presionado 2 segundos para reiniciar caja en blanco">
+        <button type="button" class="dock-btn hold-2s hold-red" data-hold-action="startNewBox" data-hold-arg="clean_start" data-hold-tip="¡ATENCIÓN! Inicia una caja limpia en blanco. Se archivarán y limpiarán todas las ventas y mesas actuales." data-hold-warn="Mantén presionado 2 segundos para ejecutar esta acción irreversible." data-hold-danger="1">
           <span class="box-icon-pill red" style="width:32px; height:32px; border-radius:9px;">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </span>
@@ -7267,7 +7306,7 @@
                   Carta
                 </a>
                 ${isOccupied && hasPerm('cashier') ? `
-                  <button class="btn-table-settle hold-2s hold-green" data-hold-action="openTableSettleModal" data-hold-arg="${escHtml(t.id)}" title="Mantén presionado 2 segundos para cobrar y liberar">
+                  <button class="btn-table-settle hold-2s hold-green" data-hold-action="openTableSettleModal" data-hold-arg="${escHtml(t.id)}" data-hold-tip="Abre el cobro final de esta cuenta para emitir comprobante y liberar el punto de venta." data-hold-warn="Mantén presionado 2 segundos para cobrar.">
                     <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
                     Cobrar
                   </button>
@@ -8413,9 +8452,6 @@
         return;
       }
       const file = fileInput.files[0];
-      if (!confirm(`¿Estás seguro de restaurar la caja desde "${file.name}"? Se generará un respaldo preventivo de los datos actuales.`)) {
-        return;
-      }
       const formData = new FormData();
       formData.append("package", file);
       try {
@@ -8436,11 +8472,6 @@
       }
     }
     async function startNewBox(mode) {
-      const isShift = (mode === 'new_shift');
-      const question = isShift
-        ? "¿Deseas iniciar un NUEVO TURNO / DÍA? Se archivará el estado actual en copias de seguridad, se limpiarán las órdenes y se liberarán todas las mesas, conservando la carta y ajustes."
-        : "¡ATENCIÓN! ¿Deseas iniciar una caja limpia en blanco? Se archivarán las ventas y mesas actuales.";
-      if (!confirm(question)) return;
       try {
         const res = await fetch("/api/box/new", {
           method: "POST",
@@ -8965,6 +8996,47 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
       };
+
+      let tipEl = document.getElementById('holdHoverTooltip');
+      if (!tipEl) {
+        tipEl = document.createElement('div');
+        tipEl.id = 'holdHoverTooltip';
+        tipEl.className = 'hold-hover-tooltip';
+        document.body.appendChild(tipEl);
+      }
+      let hoveredTipBtn = null;
+      const showHoverTip = (btn) => {
+        const bodyTxt = btn.getAttribute('data-hold-tip');
+        if (!bodyTxt) return;
+        const warnTxt = btn.getAttribute('data-hold-warn') || 'Mantén presionado 2 segundos para ejecutar esta acción irreversible.';
+        const isDanger = btn.getAttribute('data-hold-danger') === '1';
+        tipEl.classList.toggle('is-danger', isDanger);
+        tipEl.innerHTML = `<div class="tip-body">${escHtml(bodyTxt)}</div><div class="tip-warn">${ICO.alert} <span>${escHtml(warnTxt)}</span></div>`;
+        tipEl.classList.add('show');
+        const rect = btn.getBoundingClientRect();
+        const tipRect = tipEl.getBoundingClientRect();
+        let left = rect.left + (rect.width - tipRect.width) / 2;
+        left = Math.max(12, Math.min(window.innerWidth - tipRect.width - 12, left));
+        let top = rect.top - tipRect.height - 10;
+        if (top < 10) top = rect.bottom + 10;
+        tipEl.style.left = `${Math.round(left)}px`;
+        tipEl.style.top = `${Math.round(top)}px`;
+        hoveredTipBtn = btn;
+      };
+      const hideHoverTip = () => {
+        tipEl.classList.remove('show');
+        hoveredTipBtn = null;
+      };
+
+      document.addEventListener('pointerover', (e) => {
+        const btn = e.target.closest('.hold-2s[data-hold-tip]');
+        if (btn && btn !== hoveredTipBtn) showHoverTip(btn);
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (hoveredTipBtn && (!e.relatedTarget || !hoveredTipBtn.contains(e.relatedTarget))) {
+          hideHoverTip();
+        }
+      });
 
       let activeBtn = null;
       let holdTimer = null;
