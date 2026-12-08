@@ -4451,13 +4451,13 @@
     }
 
     .inline-editor-head {
-      padding: 11px 13px;
+      padding: 10px 13px;
       border-bottom: 1px solid var(--border);
       background: linear-gradient(180deg, #FFF7F4 0%, #FFFFFF 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 10px;
       flex-shrink: 0;
     }
     #tableEditorPane .inline-editor-head,
@@ -4479,15 +4479,20 @@
       background: #5B21B6;
     }
     .inline-editor-title-wrap {
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 9px;
+      row-gap: 3px;
       align-items: center;
-      gap: 8px;
+      flex: 1;
       min-width: 0;
     }
     .inline-editor-icon-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      grid-row: 1 / span 2;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: rgba(201, 83, 50, 0.13);
       color: var(--primary);
       display: inline-flex;
@@ -4500,14 +4505,19 @@
       color: var(--accent-blue);
     }
     .inline-editor-title-wrap h3 {
+      grid-column: 2;
+      grid-row: 1;
       font-family: var(--font-heading);
-      font-size: 1.04rem;
+      font-size: 0.92rem;
+      line-height: 1.15;
       font-weight: 900;
       letter-spacing: 0.025em;
       text-transform: uppercase;
       color: var(--primary);
       margin: 0;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     #tableEditorPane .inline-editor-title-wrap h3 {
       color: var(--accent-blue);
@@ -4522,11 +4532,16 @@
       flex-shrink: 0;
     }
     .editor-mode-pill {
-      font-size: 0.58rem;
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+      width: fit-content;
+      font-size: 0.55rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 2px 7px;
+      padding: 1px 7px;
+      line-height: 1.35;
       border-radius: var(--radius-full);
       background: var(--primary-light);
       color: var(--primary);
@@ -4541,6 +4556,11 @@
       background: rgba(245, 158, 11, 0.16);
       color: #B45309;
       border-color: rgba(245, 158, 11, 0.35);
+    }
+    [data-theme="dark"] .editor-mode-pill.editing {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FBBF24;
+      border-color: rgba(245, 158, 11, 0.42);
     }
     .btn-editor-reset {
       background: var(--surface-subtle);
@@ -4584,12 +4604,23 @@
     .form-group textarea,
     .inline-editor-body .form-group textarea {
       resize: none;
-      height: 68px;
-      min-height: 68px;
-      max-height: 68px;
+      height: 112px;
+      min-height: 112px;
+      max-height: 112px;
       overflow-y: auto;
-      line-height: 1.42;
+      line-height: 1.45;
       scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    }
+    .form-group textarea::-webkit-scrollbar {
+      width: 5px;
+    }
+    .form-group textarea::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .form-group textarea::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
     }
     .editor-two-col {
       display: grid;
