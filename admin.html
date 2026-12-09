@@ -5792,6 +5792,7 @@
 
     .lbl-mob,
     .mob-collapse-btn,
+    .mob-tag-chev,
     .mob-collapsed-summary { display: none; }
     /* BARRA INFERIOR BENTO + MENU DESPLEGABLE CON DESENFOQUE (SOLO MOVIL) */
     .mobile-bento-nav,
@@ -6153,14 +6154,28 @@
         display: inline-flex !important;
         align-items: center;
         justify-content: center;
-        width: 22px !important;
-        height: 22px !important;
-        min-width: 22px !important;
-        padding: 0 !important;
+        gap: 3px;
+        height: 24px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 0 7px 0 8px !important;
         border-radius: 999px !important;
-        font-size: 0.68rem !important;
+        font-size: 0.7rem !important;
         font-weight: 900 !important;
         flex-shrink: 0;
+        cursor: pointer;
+      }
+      .mob-tag-chev {
+        display: inline-flex !important;
+        color: var(--text-muted);
+        transition: transform 0.22s ease;
+        flex-shrink: 0;
+      }
+      .bento-box.mob-collapsed .mob-tag-chev {
+        transform: rotate(-90deg);
+      }
+      .bento-box.expanded-module .mob-tag-chev {
+        display: none !important;
       }
       .bento-title {
         font-size: 0.85rem !important;
@@ -6763,10 +6778,7 @@
     <section class="bento-box mod-1" id="mod-1">
       <div class="bento-box-header">
         <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-1')) toggleMobileModuleCollapse('mod-1')">
-          <span class="bento-tag"><span class="lbl-pc">Módulo </span>1</span>
-          <button type="button" class="mob-collapse-btn" onclick="event.stopPropagation(); toggleMobileModuleCollapse('mod-1')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
-            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>1<svg class="mob-tag-chev line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--primary);"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></svg>
             Pedidos Activos en Cocina
@@ -6804,10 +6816,7 @@
     <section class="bento-box mod-2" id="mod-2">
       <div class="bento-box-header">
         <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-2')) toggleMobileModuleCollapse('mod-2')">
-          <span class="bento-tag"><span class="lbl-pc">Módulo </span>2</span>
-          <button type="button" class="mob-collapse-btn" onclick="event.stopPropagation(); toggleMobileModuleCollapse('mod-2')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
-            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>2<svg class="mob-tag-chev line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--accent-blue);"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>
             Mesas y Códigos QR
@@ -6895,10 +6904,7 @@
     <section class="bento-box mod-3" id="mod-3">
       <div class="bento-box-header">
         <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-3')) toggleMobileModuleCollapse('mod-3')">
-          <span class="bento-tag"><span class="lbl-pc">Módulo </span>3</span>
-          <button type="button" class="mob-collapse-btn" onclick="event.stopPropagation(); toggleMobileModuleCollapse('mod-3')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
-            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>3<svg class="mob-tag-chev line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
             Catálogo de Platillos y Precios
@@ -7061,10 +7067,7 @@
     <section class="bento-box mod-4" id="mod-4">
       <div class="bento-box-header">
         <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-4')) toggleMobileModuleCollapse('mod-4')">
-          <span class="bento-tag"><span class="lbl-pc">Módulo </span>4</span>
-          <button type="button" class="mob-collapse-btn" onclick="event.stopPropagation(); toggleMobileModuleCollapse('mod-4')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
-            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>4<svg class="mob-tag-chev line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--accent-blue);"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Gestión Humana
@@ -7297,10 +7300,7 @@
     <section class="bento-box mod-5" id="mod-5">
       <div class="bento-box-header">
         <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-5')) toggleMobileModuleCollapse('mod-5')">
-          <span class="bento-tag"><span class="lbl-pc">Módulo </span>5</span>
-          <button type="button" class="mob-collapse-btn" onclick="event.stopPropagation(); toggleMobileModuleCollapse('mod-5')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
-            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>5<svg class="mob-tag-chev line-ico" width="11" height="11" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:#059669;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
             Finanzas y Caja
