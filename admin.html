@@ -5793,7 +5793,27 @@
     .lbl-mob,
     .mob-collapse-btn,
     .mob-tag-chev,
-    .mob-collapsed-summary { display: none; }
+    .mob-collapsed-summary,
+    .btn-modal-back-arrow { display: none; }
+    .inline-editor-pane.in-modal .btn-modal-back-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-right: 4px;
+      transition: background 0.14s, transform 0.12s;
+    }
+    .inline-editor-pane.in-modal .btn-modal-back-arrow:hover {
+      background: var(--surface-subtle);
+      transform: translateX(-2px);
+    }
     /* BARRA INFERIOR BENTO + MENU DESPLEGABLE CON DESENFOQUE (SOLO MOVIL) */
     .mobile-bento-nav,
     .mobile-menu-trigger,
@@ -6413,12 +6433,33 @@
         flex-direction: column !important;
       }
       .bento-box.expanded-module .inline-editor-pane {
+        display: none !important;
+      }
+      .bento-box.mod-2.expanded-module .btn-module-cta,
+      .bento-box.mod-3.expanded-module .btn-module-cta,
+      .bento-box.mod-4.expanded-module .btn-module-cta {
+        display: inline-flex !important;
+      }
+      #quickEditorModal {
+        z-index: 10060 !important;
+        padding: 10px !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      #quickEditorDialog {
+        width: 100% !important;
+        max-width: 440px !important;
+        max-height: 90vh !important;
+      }
+      .inline-editor-pane.in-modal {
+        display: flex !important;
         width: 100% !important;
         min-width: 0 !important;
         max-width: none !important;
+        max-height: 90vh !important;
+        border-radius: 16px !important;
         border-right: none !important;
-        border-bottom: 1px solid var(--border);
-        flex-shrink: 0;
+        overflow: hidden !important;
       }
       .bento-box.mod-5.expanded-module .bento-box-header {
         flex-wrap: wrap !important;
@@ -10173,6 +10214,10 @@
       return !!(box && box.classList.contains("expanded-module"));
     }
 
+    function shouldUseFloatingEditor(modId) {
+      return window.innerWidth <= 900 || !isModuleExpanded(modId);
+    }
+
     function openQuickEditorModal(paneId) {
       closeQuickEditorModal();
       const pane = document.getElementById(paneId);
@@ -10182,15 +10227,28 @@
       dialog.classList.toggle("table-dialog", paneId === "tableEditorPane");
       dialog.classList.toggle("cust-dialog", paneId === "custEditorPane");
       dialog.classList.toggle("staff-dialog", paneId === "staffEditorPane");
+      const head = pane.querySelector(".inline-editor-head");
+      if (head && !head.querySelector(".btn-modal-back-arrow")) {
+        const backBtn = document.createElement("button");
+        backBtn.type = "button";
+        backBtn.className = "btn-modal-back-arrow";
+        backBtn.title = "Volver";
+        backBtn.setAttribute("aria-label", "Volver");
+        backBtn.innerHTML = `<svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`;
+        backBtn.onclick = () => closeQuickEditorModal();
+        head.insertBefore(backBtn, head.firstChild);
+      }
       pane.classList.add("in-modal");
       dialog.appendChild(pane);
       modal.classList.add("active");
+      document.body.classList.add("mob-drawer-lock");
       activeQuickModalPane = paneId;
     }
 
     function closeQuickEditorModal() {
       const modal = document.getElementById("quickEditorModal");
       if (modal) modal.classList.remove("active");
+      document.body.classList.remove("mob-drawer-lock");
       if (activeQuickModalPane) {
         const pane = document.getElementById(activeQuickModalPane);
         if (pane) {
@@ -10287,7 +10345,7 @@
       renderDishPhotoSlots();
       renderDishesGrid();
 
-      if (!isModuleExpanded("mod-3")) {
+      if (shouldUseFloatingEditor("mod-3")) {
         openQuickEditorModal("dishEditorPane");
       }
       setTimeout(() => document.getElementById("dishNameInput")?.focus(), 80);
@@ -10295,7 +10353,7 @@
 
     function openDishModal() {
       resetDishEditor(false);
-      if (!isModuleExpanded("mod-3")) {
+      if (shouldUseFloatingEditor("mod-3")) {
         openQuickEditorModal("dishEditorPane");
       }
       setTimeout(() => document.getElementById("dishNameInput")?.focus(), 80);
@@ -10430,7 +10488,7 @@
       syncTableCapChips(cap);
       loadTables();
 
-      if (!isModuleExpanded("mod-2")) {
+      if (shouldUseFloatingEditor("mod-2")) {
         openQuickEditorModal("tableEditorPane");
       }
       setTimeout(() => document.getElementById("tableNameInput")?.focus(), 80);
@@ -10438,7 +10496,7 @@
 
     function openTableModal() {
       resetTableEditor(false);
-      if (!isModuleExpanded("mod-2")) {
+      if (shouldUseFloatingEditor("mod-2")) {
         openQuickEditorModal("tableEditorPane");
       }
       setTimeout(() => document.getElementById("tableNameInput")?.focus(), 80);
@@ -11450,14 +11508,14 @@
       if (activeMod4Tab === 'staff') {
         if (!isAdminUser()) return;
         resetStaffForm(false);
-        if (!isModuleExpanded('mod-4')) {
+        if (shouldUseFloatingEditor('mod-4')) {
           openQuickEditorModal('staffEditorPane');
         }
         setTimeout(() => document.getElementById('staffNameInput')?.focus(), 60);
       } else {
         if (!hasPerm('customers')) return;
         resetCustomerForm(false);
-        if (!isModuleExpanded('mod-4')) {
+        if (shouldUseFloatingEditor('mod-4')) {
           openQuickEditorModal('custEditorPane');
         }
         setTimeout(() => document.getElementById('custMgrDoc')?.focus(), 60);
@@ -11569,7 +11627,7 @@
       if (pillEl) { pillEl.textContent = 'Editando'; pillEl.className = 'editor-mode-pill is-edit'; }
       if (saveLbl) saveLbl.textContent = 'Actualizar Cliente';
       if (cancelBtn) cancelBtn.style.display = 'inline-flex';
-      if (!isModuleExpanded('mod-4')) {
+      if (shouldUseFloatingEditor('mod-4')) {
         openQuickEditorModal('custEditorPane');
       }
       setTimeout(() => document.getElementById('custMgrName')?.focus(), 60);
@@ -11735,7 +11793,7 @@
       if (pillEl) { pillEl.textContent = 'Editando'; pillEl.className = 'editor-mode-pill is-edit'; }
       if (saveSpan) saveSpan.textContent = 'Actualizar Rol';
       if (cancelBtn) cancelBtn.style.display = 'inline-flex';
-      if (!isModuleExpanded('mod-4')) {
+      if (shouldUseFloatingEditor('mod-4')) {
         openQuickEditorModal('staffEditorPane');
       }
       setTimeout(() => document.getElementById('staffNameInput')?.focus(), 60);
