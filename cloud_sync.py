@@ -828,15 +828,18 @@ def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
 def pull_cloud_updates(conn, min_interval: float = 3.0) -> bool:
     """Sincroniza actualizaciones ligeras desde Supabase hacia SQLite local con control de frecuencia."""
     global _last_pull_ts
+    eff_interval = min(min_interval, 1.2) if (IS_SERVERLESS and min_interval > 0) else min_interval
     now = time.time()
-    if min_interval > 0 and (now - _last_pull_ts) < min_interval:
+    if eff_interval > 0 and (now - _last_pull_ts) < eff_interval:
         return False
     if not is_cloud_enabled(conn):
         return False
-    if not _sync_lock.acquire(blocking=False):
+    if not _sync_lock.acquire(timeout=4.0):
         return False
     try:
-        _last_pull_ts = now
+        # Re-evaluar tras adquirir el lock: si otra peticion paralela acaba de sincronizar, ya tenemos datos frescos
+        if eff_interval > 0 and (time.time() - _last_pull_ts) < eff_interval:
+            return False
         ok, remote, _ = _fetch_all_cloud_tables(conn=conn)
         if not ok:
             return False
@@ -900,6 +903,7 @@ def pull_cloud_updates(conn, min_interval: float = 3.0) -> bool:
                 cur_val = int(cur_row["val"]) if cur_row else 0
                 if qval > cur_val:
                     conn.execute("INSERT OR REPLACE INTO sequences (name, val) VALUES (?, ?)", (qname, qval))
+        _last_pull_ts = time.time()
         return True
     except Exception as e:
         print(f"[CLOUD PULL WARN] {e}")
@@ -910,13 +914,14 @@ def pull_cloud_updates(conn, min_interval: float = 3.0) -> bool:
 
 def maybe_pull_cloud(min_interval: float = 3.0) -> bool:
     """Atajo ligero para rutas GET: evita abrir transaccion de escritura si aun no toca sincronizar."""
-    if min_interval > 0 and (time.time() - _last_pull_ts) < min_interval:
+    eff_interval = min(min_interval, 1.2) if (IS_SERVERLESS and min_interval > 0) else min_interval
+    if eff_interval > 0 and (time.time() - _last_pull_ts) < eff_interval:
         return False
     if not is_cloud_enabled():
         return False
     try:
         with get_db(write=True) as conn:
-            return pull_cloud_updates(conn, min_interval=min_interval)
+            return pull_cloud_updates(conn, min_interval=eff_interval)
     except Exception:
         return False
 

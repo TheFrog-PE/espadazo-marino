@@ -776,6 +776,7 @@
     /* TARJETAS DE PEDIDO: SIN FRANJA LATERAL, BORDE PINTADO AL HOVER */
     .order-card {
       min-width: 0;
+      overflow: hidden;
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -805,12 +806,22 @@
     .order-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      margin-bottom: 5px;
       border-bottom: 1px solid #F2EFE9;
-      padding: 0 6px 4px 0; white-space: nowrap;
+      padding: 0 0 5px 0;
     }
     .order-table-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.25;
+      word-break: break-word;
       font-size: 0.8rem;
       font-family: var(--font-heading);
       font-size: 0.84rem;
@@ -9126,13 +9137,17 @@
     // ========================================================
     // MODULO 1: COMANDAS EN 2 COLUMNAS
     // ========================================================
+    let _ordersReqSeq = 0;
     async function loadOrders() {
+      const mySeq = ++_ordersReqSeq;
       try {
         if (isHoldingConfirm) return;
-        let url = '/api/orders';
-        if (activeFilter !== 'all') url += `?status=${activeFilter}`;
+        let url = `/api/orders?_=${Date.now()}`;
+        if (activeFilter !== 'all') url = `/api/orders?status=${encodeURIComponent(activeFilter)}&_=${Date.now()}`;
         const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
         const orders = await res.json();
+        if (mySeq !== _ordersReqSeq || !Array.isArray(orders)) return;
         allOrdersCache = orders;
         // Sincronizar mesas y tags de platillos cuando actualizan las comandas
         setTimeout(() => {
