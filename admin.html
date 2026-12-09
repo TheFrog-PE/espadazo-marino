@@ -5790,7 +5790,9 @@
       flex-shrink: 0;
     }
 
-    .lbl-mob { display: none; }
+    .lbl-mob,
+    .mob-collapse-btn,
+    .mob-collapsed-summary { display: none; }
     /* BARRA INFERIOR BENTO + MENU DESPLEGABLE CON DESENFOQUE (SOLO MOVIL) */
     .mobile-bento-nav,
     .mobile-menu-trigger,
@@ -6114,7 +6116,7 @@
         display: flex !important;
         flex-direction: column !important;
         gap: 12px !important;
-        padding: 10px 10px 84px !important;
+        padding: 10px 10px 18px !important;
         height: auto !important;
         min-height: 0 !important;
         max-height: none !important;
@@ -6145,20 +6147,88 @@
       .bento-box-header .header-left {
         min-width: 0;
         flex: 1;
-        gap: 6px !important;
+        gap: 7px !important;
       }
       .bento-tag {
-        display: none !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 22px !important;
+        height: 22px !important;
+        min-width: 22px !important;
+        padding: 0 !important;
+        border-radius: 999px !important;
+        font-size: 0.68rem !important;
+        font-weight: 900 !important;
+        flex-shrink: 0;
       }
       .bento-title {
-        font-size: 0.86rem !important;
+        font-size: 0.85rem !important;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .bento-box-header .header-right {
+      .bento-box-header .header-right,
+      .bento-box-header .header-actions {
+        display: inline-flex !important;
+        align-items: center;
         flex-shrink: 0;
         gap: 6px !important;
+      }
+      .mob-collapse-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+        flex-shrink: 0;
+        transition: transform 0.2s ease, background 0.15s, color 0.15s;
+      }
+      .mob-collapse-btn svg {
+        transition: transform 0.22s ease;
+      }
+      .bento-box.mob-collapsed .mob-collapse-btn svg {
+        transform: rotate(-90deg);
+      }
+      .bento-box.expanded-module .mob-collapse-btn,
+      .bento-box.expanded-module .mob-collapsed-summary {
+        display: none !important;
+      }
+      .bento-box.mob-collapsed > .mod-1-body,
+      .bento-box.mob-collapsed > .mod-2-body,
+      .bento-box.mob-collapsed > .mod-3-body,
+      .bento-box.mob-collapsed > .mod-4-body,
+      .bento-box.mob-collapsed > .mod-5-body {
+        display: none !important;
+      }
+      .bento-box.mob-collapsed .mob-collapsed-summary {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 13px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        background: var(--surface-subtle);
+        border-top: 1px solid var(--border);
+        cursor: pointer;
+      }
+      .mob-collapsed-summary strong {
+        color: var(--text-main);
+        font-weight: 800;
+      }
+      .mob-collapsed-summary .mob-sum-hint {
+        font-size: 0.62rem;
+        color: var(--primary);
+        font-weight: 700;
+        white-space: nowrap;
       }
       .btn-module-cta {
         padding: 5px 10px !important;
@@ -6383,17 +6453,17 @@
         min-width: 520px;
       }
 
-      /* 4. BARRA INFERIOR FIJA TIPO APP NATIVA EN MOVIL */
+      /* 4. BARRA INFERIOR FIJA EN MOVIL: SOLO VISIBLE AL MAXIMIZAR UN MODULO (COMO EN DESKTOP) */
       .mobile-bento-nav {
-        display: grid;
+        display: none !important;
         grid-template-columns: repeat(5, minmax(0, 1fr));
         position: fixed;
         left: 0;
         right: 0;
-        bottom: 0;
-        height: 60px;
-        padding: 4px 6px env(safe-area-inset-bottom, 6px);
-        background: rgba(255, 255, 255, 0.94);
+        bottom: 26px;
+        height: 54px;
+        padding: 4px 6px;
+        background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         border-top: 1px solid var(--border);
@@ -6401,8 +6471,14 @@
         z-index: 10020;
         gap: 2px;
       }
+      body.has-expanded-module .mobile-bento-nav {
+        display: grid !important;
+      }
+      .bento-box.expanded-module {
+        inset: 52px 0 80px 0 !important;
+      }
       [data-theme="dark"] .mobile-bento-nav {
-        background: rgba(15, 23, 42, 0.94);
+        background: rgba(15, 23, 42, 0.96);
         border-top-color: rgba(148, 163, 184, 0.2);
         box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
       }
@@ -6430,8 +6506,31 @@
         color: #FF8E6B;
         background: rgba(201, 83, 50, 0.2);
       }
-      .expanded-mod-switcher,
+      .expanded-mod-switcher {
+        display: none !important;
+      }
       .admin-footer {
+        display: flex !important;
+        padding: 6px 12px !important;
+        font-size: 0.62rem !important;
+        min-height: 26px !important;
+      }
+      .admin-footer .footer-inner {
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        text-align: center !important;
+        gap: 4px 10px !important;
+      }
+      body.has-expanded-module .admin-footer {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        height: 26px !important;
+        padding: 2px 10px !important;
+        z-index: 10022 !important;
+      }
+      body.has-expanded-module .admin-footer .footer-inner > span:last-child {
         display: none !important;
       }
       .modal-card {
@@ -6658,19 +6757,26 @@
     <!-- MODULO 1: COMANDAS EN VIVO (2 COLUMNAS) -->
     <section class="bento-box mod-1" id="mod-1">
       <div class="bento-box-header">
-        <div class="header-left">
-          <span class="bento-tag">Módulo 1</span>
+        <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-1')) toggleMobileModuleCollapse('mod-1')">
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>1</span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--primary);"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></svg>
             Pedidos Activos en Cocina
           </h2>
         </div>
         <div class="header-actions">
+          <button type="button" class="mob-collapse-btn" onclick="toggleMobileModuleCollapse('mod-1')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <button class="btn-expand" onclick="toggleExpandModule('mod-1')">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span class="expand-text">Expandir</span>
           </button>
         </div>
+      </div>
+      <div class="mob-collapsed-summary" id="mobSumMod1" onclick="toggleMobileModuleCollapse('mod-1')">
+        <span><strong id="mobSumMod1Txt">0 pendientes • 0 entregados</strong></span>
+        <span class="mob-sum-hint">Ver más ⌄</span>
       </div>
       <div class="mod-1-body">
         <div class="orders-filter-row">
@@ -6692,8 +6798,8 @@
     <!-- MODULO 2: GESTION DE MESAS & CODIGOS QR (PANEL LATERAL IZQUIERDO + GRILLA) -->
     <section class="bento-box mod-2" id="mod-2">
       <div class="bento-box-header">
-        <div class="header-left">
-          <span class="bento-tag">Módulo 2</span>
+        <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-2')) toggleMobileModuleCollapse('mod-2')">
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>2</span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--accent-blue);"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>
             Mesas y Códigos QR
@@ -6704,11 +6810,18 @@
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Crear Mesa
           </button>
+          <button type="button" class="mob-collapse-btn" onclick="toggleMobileModuleCollapse('mod-2')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <button class="btn-expand" onclick="toggleExpandModule('mod-2')">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span class="expand-text">Expandir</span>
           </button>
         </div>
+      </div>
+      <div class="mob-collapsed-summary" id="mobSumMod2" onclick="toggleMobileModuleCollapse('mod-2')">
+        <span><strong id="mobSumMod2Txt">0/0 mesas ocupadas</strong></span>
+        <span class="mob-sum-hint">Ver más ⌄</span>
       </div>
       <div class="mod-2-body">
         <!-- BLOQUE LATERAL IZQUIERDO: CREAR / EDITAR MESA -->
@@ -6776,8 +6889,8 @@
     <!-- MODULO 3: CATALOGO DE PLATILLOS (PANEL LATERAL IZQUIERDO + CATALOGO) -->
     <section class="bento-box mod-3" id="mod-3">
       <div class="bento-box-header">
-        <div class="header-left">
-          <span class="bento-tag">Módulo 3</span>
+        <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-3')) toggleMobileModuleCollapse('mod-3')">
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>3</span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
             Catálogo de Platillos y Precios
@@ -6795,11 +6908,18 @@
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Nuevo Platillo
           </button>
+          <button type="button" class="mob-collapse-btn" onclick="toggleMobileModuleCollapse('mod-3')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <button class="btn-expand" onclick="toggleExpandModule('mod-3')">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span class="expand-text">Expandir</span>
           </button>
         </div>
+      </div>
+      <div class="mob-collapsed-summary" id="mobSumMod3" onclick="toggleMobileModuleCollapse('mod-3')">
+        <span><strong id="mobSumMod3Txt">0 platillos en carta</strong></span>
+        <span class="mob-sum-hint">Ver más ⌄</span>
       </div>
       <div class="mod-3-body">
         <!-- BLOQUE LATERAL IZQUIERDO: CREAR / EDITAR PLATILLO -->
@@ -6935,8 +7055,8 @@
     <!-- MODULO 4: GESTION HUMANA (CLIENTES DNI/RUC + PERSONAL Y PERMISOS) -->
     <section class="bento-box mod-4" id="mod-4">
       <div class="bento-box-header">
-        <div class="header-left">
-          <span class="bento-tag">Módulo 4</span>
+        <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-4')) toggleMobileModuleCollapse('mod-4')">
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>4</span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:var(--accent-blue);"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Gestión Humana
@@ -6947,11 +7067,18 @@
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span id="btnMod4CreateLabel">Nuevo Cliente</span>
           </button>
+          <button type="button" class="mob-collapse-btn" onclick="toggleMobileModuleCollapse('mod-4')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <button class="btn-expand" onclick="toggleExpandModule('mod-4')" title="Expandir a Pantalla Completa">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span class="expand-text">Expandir</span>
           </button>
         </div>
+      </div>
+      <div class="mob-collapsed-summary" id="mobSumMod4" onclick="toggleMobileModuleCollapse('mod-4')">
+        <span><strong id="mobSumMod4Txt">0 clientes • 0 personal</strong></span>
+        <span class="mob-sum-hint">Ver más ⌄</span>
       </div>
       <div class="mod-4-body">
         <!-- PESTAÑAS INTERNAS: CLIENTES / PERSONAL -->
@@ -7164,8 +7291,8 @@
     <!-- MODULO 5: FINANZAS Y CAJA (REPORTES CSV + GESTION DE CAJA) -->
     <section class="bento-box mod-5" id="mod-5">
       <div class="bento-box-header">
-        <div class="header-left">
-          <span class="bento-tag">Módulo 5</span>
+        <div class="header-left" onclick="if(window.innerWidth<=900 && !isModuleExpanded('mod-5')) toggleMobileModuleCollapse('mod-5')">
+          <span class="bento-tag"><span class="lbl-pc">Módulo </span>5</span>
           <h2 class="bento-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24" style="color:#059669;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
             Finanzas y Caja
@@ -7216,11 +7343,18 @@
           </button>
         </div>
         <div class="header-right">
+          <button type="button" class="mob-collapse-btn" onclick="toggleMobileModuleCollapse('mod-5')" title="Guardar / desplegar información" aria-label="Contraer o desplegar módulo">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <button class="btn-expand" onclick="toggleExpandModule('mod-5')" title="Expandir a Pantalla Completa">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span class="expand-text">Expandir</span>
           </button>
         </div>
+      </div>
+      <div class="mob-collapsed-summary" id="mobSumMod5" onclick="toggleMobileModuleCollapse('mod-5')">
+        <span><strong id="mobSumMod5Txt">Ventas Hoy: S/ 0.00 • 0 cobradas</strong></span>
+        <span class="mob-sum-hint">Ver más ⌄</span>
       </div>
       <div class="mod-5-body">
         <div class="mod4-tabs-bar">
@@ -8344,6 +8478,32 @@
       if (e.key === 'Escape') closeMobileNavDrawer();
     });
 
+    function toggleMobileModuleCollapse(modId) {
+      const el = document.getElementById(modId);
+      if (!el || el.classList.contains('expanded-module')) return;
+      el.classList.toggle('mob-collapsed');
+      updateMobileModuleSummaries();
+    }
+
+    function updateMobileModuleSummaries() {
+      const setS = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+      const pend = document.getElementById('kpiActiveOrders')?.textContent || '0';
+      const deliv = document.getElementById('kpiDeliveredOrders')?.textContent || '0';
+      const tables = document.getElementById('kpiTablesOccupied')?.textContent || '0/0';
+      const sales = document.getElementById('mod5SalesVal')?.textContent || 'S/ 0.00';
+      const paid = document.getElementById('mod5FinalizedVal')?.textContent || '0';
+      const dishesArr = allDishesCache || [];
+      const pubDishes = dishesArr.filter(d => d.published).length;
+      const custCnt = (allCustomersCache || []).length;
+      const staffCnt = (allStaffCache || []).length;
+
+      setS('mobSumMod1Txt', `${pend} pendiente(s) • ${deliv} entregados hoy`);
+      setS('mobSumMod2Txt', `${tables} mesas ocupadas`);
+      setS('mobSumMod3Txt', `${pubDishes} publicados de ${dishesArr.length} platillos`);
+      setS('mobSumMod4Txt', `${custCnt} clientes • ${staffCnt} personal`);
+      setS('mobSumMod5Txt', `Ventas: ${sales} • ${paid} cobradas`);
+    }
+
     function mobileJumpToModule(modId, btnEl) {
       document.querySelectorAll('#mobileBentoNav .mob-nav-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
@@ -8702,6 +8862,7 @@
         const mod5Pend = document.getElementById("mod5PendingVal");
         if (mod5Pend) mod5Pend.innerText = String(data.active_orders_count || 0);
         if (typeof renderMod5Analytics === "function") renderMod5Analytics();
+        if (typeof updateMobileModuleSummaries === "function") updateMobileModuleSummaries();
 
         window._lastCloudState = {
           configured: !!data.cloud_configured,
