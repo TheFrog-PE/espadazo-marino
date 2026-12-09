@@ -5834,9 +5834,16 @@
         padding-top: 52px !important;
       }
       html.mob-drawer-lock,
-      body.mob-drawer-lock {
+      body.mob-drawer-lock,
+      html.has-expanded-module,
+      body.has-expanded-module {
         overflow: hidden !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
         overscroll-behavior: none !important;
+      }
+      html.mob-drawer-lock,
+      body.mob-drawer-lock {
         touch-action: none !important;
       }
 
@@ -6424,6 +6431,7 @@
       .bento-box.expanded-module .mod-5-body {
         flex: 1 !important;
         overflow-y: auto !important;
+        overscroll-behavior: contain !important;
         -webkit-overflow-scrolling: touch;
       }
       .bento-box.mod-2.expanded-module .mod-2-body,
@@ -6607,6 +6615,7 @@
         padding: 6px 14px !important;
         font-size: 0.66rem !important;
         line-height: 1.3 !important;
+        background: var(--surface) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -8589,6 +8598,7 @@
     }
 
     function syncExpandedSwitcher(activeModId) {
+      document.documentElement.classList.toggle("has-expanded-module", !!activeModId);
       document.body.classList.toggle("has-expanded-module", !!activeModId);
       const nav = document.getElementById("expandedModuleSwitcher");
       if (nav) {
@@ -8632,6 +8642,11 @@
         if (btnText) btnText.innerText = "Expandir";
         if (modId === 'mod-1') { const h = document.getElementById('mod1ColHint'); if (h) h.innerText = '2 columnas de comandas'; }
         syncExpandedSwitcher(null);
+        if (window.innerWidth <= 900) {
+          requestAnimationFrame(() => {
+            box.scrollIntoView({ behavior: "auto", block: "start" });
+          });
+        }
       } else {
         box.classList.remove("mob-collapsed");
         document.querySelectorAll(".bento-box.expanded-module").forEach(b => {
@@ -8654,6 +8669,7 @@
     }
 
     function collapseAllModules() {
+      const lastExpanded = document.querySelector(".bento-box.expanded-module");
       document.querySelectorAll(".bento-box.expanded-module").forEach(b => {
         b.classList.remove("expanded-module");
         const t = b.querySelector(".btn-expand .expand-text");
@@ -8663,6 +8679,11 @@
       if (h) h.innerText = '2 columnas de comandas';
       document.getElementById("expandedBackdrop").classList.remove("active");
       syncExpandedSwitcher(null);
+      if (lastExpanded && window.innerWidth <= 900) {
+        requestAnimationFrame(() => {
+          lastExpanded.scrollIntoView({ behavior: "auto", block: "start" });
+        });
+      }
     }
 
     document.addEventListener("keydown", (e) => {
