@@ -614,16 +614,16 @@
       top: 12px !important;
       left: 16px !important;
       right: 16px !important;
-      bottom: 92px !important;
+      bottom: 112px !important;
       z-index: 9999 !important;
       height: auto !important;
-      max-height: calc(100vh - 104px) !important;
+      max-height: calc(100vh - 124px) !important;
       box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4) !important;
       border-radius: var(--radius-lg) !important;
       animation: zoomIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* FOOTER SIEMPRE VISIBLE + BARRA DE TAGS PARA CAMBIAR ENTRE MODULOS EXPANDIDOS */
+    /* FOOTER SIEMPRE VISIBLE + DOCK FLOTANTE MODERNO (MISMO ESTILO QUE MOBILE) */
     body.has-expanded-module .admin-footer {
       position: fixed;
       left: 0;
@@ -639,15 +639,15 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 10015;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 8px;
-      border-radius: 999px;
+      align-items: stretch;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 20px;
       background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(20, 25, 32, 0.12);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.05);
       max-width: calc(100vw - 32px);
       overflow-x: auto;
     }
@@ -655,64 +655,78 @@
       display: inline-flex;
     }
     [data-theme="dark"] .expanded-mod-switcher {
-      background: rgba(18, 25, 38, 0.94);
-      border-color: rgba(148, 163, 184, 0.22);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+      background: rgba(17, 25, 42, 0.94);
+      border-color: rgba(148, 163, 184, 0.24);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
     .exp-mod-tag {
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 5px;
-      height: 28px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
+      justify-content: center;
+      gap: 3px;
+      min-width: 78px;
+      height: 48px;
+      padding: 5px 12px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--text-muted);
-      font-family: var(--font-body);
-      font-size: 0.7rem;
+      font-family: inherit;
+      font-size: 0.65rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.16s;
+      transition: background 0.16s, color 0.16s, transform 0.14s;
+    }
+    .exp-mod-tag svg {
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
     }
     .exp-mod-tag:hover {
       color: var(--text-main);
-      border-color: var(--border-focus);
-      background: var(--surface);
+      background: rgba(15, 23, 42, 0.05);
+    }
+    .exp-mod-tag:hover svg {
+      transform: translateY(-1px);
     }
     .exp-mod-tag.active {
-      background: var(--text-main);
-      color: #FFFFFF;
-      border-color: var(--text-main);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+      background: rgba(201, 83, 50, 0.12);
+      color: var(--primary);
+      font-weight: 800;
     }
     [data-theme="dark"] .exp-mod-tag {
-      background: #172233;
-      border-color: #27374D;
       color: #94A3B8;
     }
     [data-theme="dark"] .exp-mod-tag:hover {
-      background: #1F2E44;
+      background: rgba(255, 255, 255, 0.07);
       color: #F8FAFC;
     }
     [data-theme="dark"] .exp-mod-tag.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #FFFFFF;
+      background: rgba(201, 83, 50, 0.22);
+      color: #FF8E6B;
     }
     .exp-mod-tag.btn-minimize {
-      background: rgba(201, 83, 50, 0.1);
-      border-color: rgba(201, 83, 50, 0.28);
+      min-width: 74px;
       color: var(--primary);
+      background: rgba(201, 83, 50, 0.07);
     }
     .exp-mod-tag.btn-minimize:hover {
       background: var(--primary);
       color: #FFFFFF;
     }
+    [data-theme="dark"] .exp-mod-tag.btn-minimize {
+      color: #FF8E6B;
+      background: rgba(201, 83, 50, 0.14);
+    }
+    [data-theme="dark"] .exp-mod-tag.btn-minimize:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
     .exp-mod-sep {
       width: 1px;
-      height: 18px;
+      align-self: stretch;
+      margin: 7px 3px;
       background: var(--border);
       flex-shrink: 0;
     }
@@ -7809,17 +7823,32 @@
 
   </main>
 
-  <!-- BARRA DE TAGS DE MODULOS (ENCIMA DEL FOOTER AL EXPANDIR) -->
+  <!-- BARRA FLOTANTE DE MODULOS (ENCIMA DEL FOOTER AL EXPANDIR — ESTILO BENTO UNIFICADO) -->
   <nav class="expanded-mod-switcher" id="expandedModuleSwitcher" aria-label="Navegación rápida entre módulos">
-    <button type="button" class="exp-mod-tag" data-mod="mod-1" onclick="switchExpandedModule('mod-1')">Mód. 1 · Comandas</button>
-    <button type="button" class="exp-mod-tag" data-mod="mod-2" onclick="switchExpandedModule('mod-2')">Mód. 2 · Salón</button>
-    <button type="button" class="exp-mod-tag" data-mod="mod-3" onclick="switchExpandedModule('mod-3')">Mód. 3 · Carta</button>
-    <button type="button" class="exp-mod-tag" data-mod="mod-4" onclick="switchExpandedModule('mod-4')">Mód. 4 · Directorio</button>
-    <button type="button" class="exp-mod-tag" data-mod="mod-5" onclick="switchExpandedModule('mod-5')">Mód. 5 · Caja</button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-1" onclick="switchExpandedModule('mod-1')">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Comandas</span>
+    </button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-2" onclick="switchExpandedModule('mod-2')">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Salón</span>
+    </button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-3" onclick="switchExpandedModule('mod-3')">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      <span>Carta</span>
+    </button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-4" onclick="switchExpandedModule('mod-4')">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Directorio</span>
+    </button>
+    <button type="button" class="exp-mod-tag" data-mod="mod-5" onclick="switchExpandedModule('mod-5')">
+      <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+      <span>Caja</span>
+    </button>
     <span class="exp-mod-sep" aria-hidden="true"></span>
     <button type="button" class="exp-mod-tag btn-minimize" onclick="collapseAllModules()" title="Volver a la vista general Bento">
-      <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-      Minimizar
+      <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <span>Minimizar</span>
     </button>
   </nav>
 
