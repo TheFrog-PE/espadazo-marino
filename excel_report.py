@@ -1025,3 +1025,319 @@ def build_sunat_2026_xlsx(receipts: list, orders: list, settings: dict = None) -
         zf.writestr("xl/worksheets/sheet4.xml", sheet4_xml.encode("utf-8"))
         zf.writestr("xl/worksheets/sheet5.xml", sheet5_xml.encode("utf-8"))
     return out.getvalue()
+
+
+def build_internal_sales_xlsx(receipts: list, orders: list, settings: dict = None) -> bytes:
+    """
+    Genera Reporte Ejecutivo de Control Interno (.xlsx, 3 hojas, sin campos SUNAT/IGV):
+      1. Resumen Ejecutivo
+      2. Cobros
+      3. Órdenes
+    100% compatible con Microsoft Excel (PC) y Google Drive / Sheets.
+    """
+    settings = settings or {}
+    restaurant_name = str(settings.get("restaurant_name") or "Espadazo Marino").strip()
+    fecha_cierre = time.strftime("%d/%m/%Y")
+
+    comp_rows_data = []
+    for idx, r in enumerate(receipts or [], start=1):
+        items_txt = "; ".join(f"{it.get('qty', 1)}x {it.get('name', '')}" for it in (r.get("items") or []))
+        tot = round(float(r.get("total") or 0.0), 2)
+        pay_m = _norm_pay_method(r.get("payment_method"))
+        canal_raw = str(r.get("table_name") or "Mesa").strip()
+        canal_grp = _norm_channel(canal_raw)
+        issued_at = str(r.get("issued_at") or f"{fecha_cierre} {time.strftime('%H:%M:%S')}")
+        franja = _extract_hour_band(issued_at)
+        comp_rows_data.append({
+            "number": str(r.get("number") or f"T001 - {idx:08d}"),
+            "issued_at": issued_at,
+            "canal_raw": canal_raw,
+            "cliente": str(r.get("customer_name") or "CLIENTES VARIOS").strip() or "CLIENTES VARIOS",
+            "pay_m": pay_m,
+            "op_num": str(r.get("op_number") or ""),
+            "tot": tot,
+            "detalle": items_txt,
+            "canal_grp": canal_grp,
+            "franja": franja,
+        })
+
+    ord_rows_data = []
+    for o in (orders or []):
+        items_txt = "; ".join(f"{it.get('qty', 1)}x {it.get('name', '')}" for it in (o.get("items") or []))
+        tot = round(float(o.get("total") or 0.0), 2)
+        ord_rows_data.append({
+            "id": str(o.get("id") or ""),
+            "time": str(o.get("time") or ""),
+            "canal": f"{o.get('table_name') or ''} ({o.get('service_mode') or ''})".strip(),
+            "status": str(o.get("status") or ""),
+            "paid": "SI" if o.get("paid") else "NO",
+            "tot": tot,
+            "detalle": items_txt,
+        })
+
+    tot_comp = round(sum(x["tot"] for x in comp_rows_data), 2)
+    cnt_comp = len(comp_rows_data)
+    avg_ticket = round(tot_comp / cnt_comp, 2) if cnt_comp else 0.0
+    tot_ord = round(sum(x["tot"] for x in ord_rows_data), 2)
+    cnt_ord = len(ord_rows_data)
+    diff_tot = round(tot_comp - tot_ord, 2)
+    estado_cuadre = "CUADRE EXACTO" if abs(diff_tot) <= 0.05 else "REVISAR DIFERENCIA"
+
+    max_data_row = max(1001, cnt_comp + 10)
+    max_ord_row = max(1001, cnt_ord + 10)
+
+    # HOJA 1: Resumen Ejecutivo (Control Interno)
+    s1_rows = {}
+    s1_merges = [
+        "A1:H1", "A2:H2", "A3:H3",
+        "A5:B5", "C5:D5", "E5:F5", "G5:H5",
+        "A6:B6", "C6:D6", "E6:F6", "G6:H6",
+        "A7:B7", "C7:D7", "E7:F7", "G7:H7",
+    ]
+    s1_heights = {1: 28, 2: 20, 3: 24, 6: 26}
+
+    s1_rows[1] = [_cell_str(1, 1, "REPORTE EJECUTIVO DE VENTAS — CONTROL INTERNO", 1)] + [_cell_str(1, c, "", 1) for c in range(2, 9)]
+    s1_rows[2] = [_cell_str(2, 1, f"Negocio: {restaurant_name} | Fecha de cierre: {fecha_cierre} | Modo: Control Interno (sin desglose SUNAT)", 2)] + [_cell_str(2, c, "", 2) for c in range(2, 9)]
+    s1_rows[3] = [_cell_str(3, 1, "Los indicadores y tablas se recalculan automáticamente desde las hojas 'Cobros' y 'Órdenes'. Compatible con Excel PC y Google Drive.", 3)] + [_cell_str(3, c, "", 3) for c in range(2, 9)]
+
+    cuadre_style = 9 if estado_cuadre == "CUADRE EXACTO" else 22
+    s1_rows[5] = [
+        _cell_str(5, 1, "TOTAL RECAUDADO (S/)", 6), _cell_str(5, 2, "", 6),
+        _cell_str(5, 3, "COBROS REGISTRADOS", 6), _cell_str(5, 4, "", 6),
+        _cell_str(5, 5, "TICKET PROMEDIO (S/)", 6), _cell_str(5, 6, "", 6),
+        _cell_str(5, 7, "ESTADO DE CAJA", 6), _cell_str(5, 8, "", 6),
+    ]
+    s1_rows[6] = [
+        _cell_formula(6, 1, f"SUM(Cobros!G2:G{max_data_row})", tot_comp, 7), _cell_str(6, 2, "", 7),
+        _cell_formula(6, 3, f"COUNTA(Cobros!A2:A{max_data_row})", cnt_comp, 8), _cell_str(6, 4, "", 8),
+        _cell_formula(6, 5, "IFERROR(A6/C6,0)", avg_ticket, 7), _cell_str(6, 6, "", 7),
+        _cell_formula(6, 7, f'IF(ABS(SUM(Cobros!G2:G{max_data_row})-SUM(\'Órdenes\'!F2:F{max_ord_row}))<=0.05,"CUADRE EXACTO","REVISAR DIFERENCIA")', estado_cuadre, cuadre_style, is_str=True), _cell_str(6, 8, "", cuadre_style),
+    ]
+    s1_rows[7] = [
+        _cell_str(7, 1, "Suma total de ventas cobradas", 10), _cell_str(7, 2, "", 10),
+        _cell_str(7, 3, f"Sobre {cnt_ord} orden(es) operativas", 10), _cell_str(7, 4, "", 10),
+        _cell_str(7, 5, "Promedio por cobro realizado", 10), _cell_str(7, 6, "", 10),
+        _cell_str(7, 7, "Cruce automático Cobros vs. Órdenes", 10), _cell_str(7, 8, "", 10),
+    ]
+
+    # Tabla 1: MEDIOS DE PAGO
+    cur = 9
+    s1_merges.append(f"A{cur}:E{cur}")
+    s1_heights[cur] = 22
+    s1_rows[cur] = [_cell_str(cur, 1, "1. VENTAS POR MEDIO DE PAGO", 4)] + [_cell_str(cur, c, "", 4) for c in range(2, 6)]
+    cur += 1
+    s1_rows[cur] = [
+        _cell_str(cur, 1, "Medio de Pago", 5),
+        _cell_str(cur, 2, "Cobros", 5),
+        _cell_str(cur, 3, "Total (S/)", 5),
+        _cell_str(cur, 4, "Ticket Prom. (S/)", 5),
+        _cell_str(cur, 5, "% del Total", 5),
+    ]
+    pay_start = cur + 1
+    pay_methods = ["YAPE / PLIN", "EFECTIVO", "TARJETA / POS", "TRANSFERENCIA"]
+    pay_end = pay_start + len(pay_methods) - 1
+    pay_tot_row = pay_end + 1
+    for i, pm in enumerate(pay_methods):
+        r = pay_start + i
+        c_cnt = sum(1 for x in comp_rows_data if x["pay_m"] == pm)
+        c_tot = round(sum(x["tot"] for x in comp_rows_data if x["pay_m"] == pm), 2)
+        c_avg = round(c_tot / c_cnt, 2) if c_cnt else 0.0
+        c_pct = round(c_tot / tot_comp, 4) if tot_comp else 0.0
+        s1_rows[r] = [
+            _cell_str(r, 1, pm, 11),
+            _cell_formula(r, 2, f"COUNTIFS(Cobros!$E$2:$E${max_data_row},A{r})", c_cnt, 14),
+            _cell_formula(r, 3, f"SUMIFS(Cobros!$G$2:$G${max_data_row},Cobros!$E$2:$E${max_data_row},A{r})", c_tot, 13),
+            _cell_formula(r, 4, f"IFERROR(C{r}/B{r},0)", c_avg, 13),
+            _cell_formula(r, 5, f"IFERROR(C{r}/$C${pay_tot_row},0)", c_pct, 15),
+        ]
+    s1_rows[pay_tot_row] = [
+        _cell_str(pay_tot_row, 1, "Total", 16),
+        _cell_formula(pay_tot_row, 2, f"SUM(B{pay_start}:B{pay_end})", cnt_comp, 18),
+        _cell_formula(pay_tot_row, 3, f"SUM(C{pay_start}:C{pay_end})", tot_comp, 17),
+        _cell_formula(pay_tot_row, 4, f"IFERROR(C{pay_tot_row}/B{pay_tot_row},0)", avg_ticket, 17),
+        _cell_formula(pay_tot_row, 5, f"SUM(E{pay_start}:E{pay_end})", 1.0 if tot_comp else 0.0, 19),
+    ]
+
+    # Tabla 2: CANALES DE ATENCIÓN
+    cur = pay_tot_row + 2
+    s1_merges.append(f"A{cur}:E{cur}")
+    s1_heights[cur] = 22
+    s1_rows[cur] = [_cell_str(cur, 1, "2. VENTAS POR CANAL DE ATENCIÓN", 4)] + [_cell_str(cur, c, "", 4) for c in range(2, 6)]
+    cur += 1
+    s1_rows[cur] = [
+        _cell_str(cur, 1, "Canal", 5),
+        _cell_str(cur, 2, "Cobros", 5),
+        _cell_str(cur, 3, "Total (S/)", 5),
+        _cell_str(cur, 4, "Ticket Prom. (S/)", 5),
+        _cell_str(cur, 5, "% del Total", 5),
+    ]
+    ch_start = cur + 1
+    channels = ["Mesa", "Barra", "Para Llevar", "Delivery"]
+    ch_end = ch_start + len(channels) - 1
+    ch_tot_row = ch_end + 1
+    for i, ch in enumerate(channels):
+        r = ch_start + i
+        c_cnt = sum(1 for x in comp_rows_data if x["canal_grp"] == ch)
+        c_tot = round(sum(x["tot"] for x in comp_rows_data if x["canal_grp"] == ch), 2)
+        c_avg = round(c_tot / c_cnt, 2) if c_cnt else 0.0
+        c_pct = round(c_tot / tot_comp, 4) if tot_comp else 0.0
+        s1_rows[r] = [
+            _cell_str(r, 1, ch, 11),
+            _cell_formula(r, 2, f"COUNTIFS(Cobros!$I$2:$I${max_data_row},A{r})", c_cnt, 14),
+            _cell_formula(r, 3, f"SUMIFS(Cobros!$G$2:$G${max_data_row},Cobros!$I$2:$I${max_data_row},A{r})", c_tot, 13),
+            _cell_formula(r, 4, f"IFERROR(C{r}/B{r},0)", c_avg, 13),
+            _cell_formula(r, 5, f"IFERROR(C{r}/$C${ch_tot_row},0)", c_pct, 15),
+        ]
+    s1_rows[ch_tot_row] = [
+        _cell_str(ch_tot_row, 1, "Total", 16),
+        _cell_formula(ch_tot_row, 2, f"SUM(B{ch_start}:B{ch_end})", cnt_comp, 18),
+        _cell_formula(ch_tot_row, 3, f"SUM(C{ch_start}:C{ch_end})", tot_comp, 17),
+        _cell_formula(ch_tot_row, 4, f"IFERROR(C{ch_tot_row}/B{ch_tot_row},0)", avg_ticket, 17),
+        _cell_formula(ch_tot_row, 5, f"SUM(E{ch_start}:E{ch_end})", 1.0 if tot_comp else 0.0, 19),
+    ]
+
+    # Tabla 3: FRANJA HORARIA
+    cur = ch_tot_row + 2
+    s1_merges.append(f"A{cur}:E{cur}")
+    s1_heights[cur] = 22
+    s1_rows[cur] = [_cell_str(cur, 1, "3. VENTAS POR FRANJA HORARIA", 4)] + [_cell_str(cur, c, "", 4) for c in range(2, 6)]
+    cur += 1
+    s1_rows[cur] = [
+        _cell_str(cur, 1, "Franja Horaria", 5),
+        _cell_str(cur, 2, "Cobros", 5),
+        _cell_str(cur, 3, "Total (S/)", 5),
+        _cell_str(cur, 4, "Ticket Prom. (S/)", 5),
+        _cell_str(cur, 5, "% del Total", 5),
+    ]
+    hr_start = cur + 1
+    hour_bands = [
+        "Antes de 18:00",
+        "18:00 - 19:00",
+        "19:00 - 20:00",
+        "20:00 - 21:00",
+        "21:00 - 22:00",
+        "22:00 - 23:00",
+        "23:00 - 24:00",
+    ]
+    hr_end = hr_start + len(hour_bands) - 1
+    hr_tot_row = hr_end + 1
+    for i, hb in enumerate(hour_bands):
+        r = hr_start + i
+        c_cnt = sum(1 for x in comp_rows_data if x["franja"] == hb)
+        c_tot = round(sum(x["tot"] for x in comp_rows_data if x["franja"] == hb), 2)
+        c_avg = round(c_tot / c_cnt, 2) if c_cnt else 0.0
+        c_pct = round(c_tot / tot_comp, 4) if tot_comp else 0.0
+        s1_rows[r] = [
+            _cell_str(r, 1, hb, 12),
+            _cell_formula(r, 2, f"COUNTIFS(Cobros!$J$2:$J${max_data_row},A{r})", c_cnt, 14),
+            _cell_formula(r, 3, f"SUMIFS(Cobros!$G$2:$G${max_data_row},Cobros!$J$2:$J${max_data_row},A{r})", c_tot, 13),
+            _cell_formula(r, 4, f"IFERROR(C{r}/B{r},0)", c_avg, 13),
+            _cell_formula(r, 5, f"IFERROR(C{r}/$C${hr_tot_row},0)", c_pct, 15),
+        ]
+    s1_rows[hr_tot_row] = [
+        _cell_str(hr_tot_row, 1, "Total", 16),
+        _cell_formula(hr_tot_row, 2, f"SUM(B{hr_start}:B{hr_end})", cnt_comp, 18),
+        _cell_formula(hr_tot_row, 3, f"SUM(C{hr_start}:C{hr_end})", tot_comp, 17),
+        _cell_formula(hr_tot_row, 4, f"IFERROR(C{hr_tot_row}/B{hr_tot_row},0)", avg_ticket, 17),
+        _cell_formula(hr_tot_row, 5, f"SUM(E{hr_start}:E{hr_end})", 1.0 if tot_comp else 0.0, 19),
+    ]
+
+    sheet1_xml = _build_sheet_xml(s1_rows, [22, 16, 18, 18, 15, 16, 18, 18], s1_merges, freeze_row=0, row_heights=s1_heights)
+
+    # HOJA 2: Cobros
+    s2_rows = {}
+    s2_headers = [
+        "Nro Ticket", "Fecha / Hora", "Canal / Origen", "Cliente",
+        "Medio de Pago", "Nro Operación", "Total (S/)", "Detalle",
+        "Canal Agrupado [Auto]", "Franja Horaria [Auto]",
+    ]
+    s2_rows[1] = [_cell_str(1, c, h, 5) for c, h in enumerate(s2_headers, start=1)]
+    for idx, x in enumerate(comp_rows_data, start=2):
+        f_canal = f'IF(ISNUMBER(SEARCH("delivery",C{idx})),"Delivery",IF(OR(ISNUMBER(SEARCH("llevar",C{idx})),ISNUMBER(SEARCH("recojo",C{idx}))),"Para Llevar",IF(ISNUMBER(SEARCH("barra",C{idx})),"Barra","Mesa")))'
+        s2_rows[idx] = [
+            _cell_str(idx, 1, x["number"], 12),
+            _cell_str(idx, 2, x["issued_at"], 12),
+            _cell_str(idx, 3, x["canal_raw"], 11),
+            _cell_str(idx, 4, x["cliente"], 11),
+            _cell_str(idx, 5, x["pay_m"], 12),
+            _cell_str(idx, 6, x["op_num"], 12),
+            _cell_num(idx, 7, x["tot"], 13),
+            _cell_str(idx, 8, x["detalle"], 11),
+            _cell_formula(idx, 9, f_canal, x["canal_grp"], 12, is_str=True),
+            _cell_str(idx, 10, x["franja"], 12),
+        ]
+    sheet2_xml = _build_sheet_xml(
+        s2_rows,
+        [19, 20, 18, 24, 16, 15, 15, 44, 18, 16],
+        freeze_row=1,
+        row_heights={1: 26},
+    )
+
+    # HOJA 3: Órdenes
+    s3_rows = {}
+    s3_headers = ["ID Orden", "Hora", "Canal / Origen", "Estado", "Cobrado", "Total (S/)", "Detalle"]
+    s3_rows[1] = [_cell_str(1, c, h, 5) for c, h in enumerate(s3_headers, start=1)]
+    for idx, o in enumerate(ord_rows_data, start=2):
+        s3_rows[idx] = [
+            _cell_str(idx, 1, o["id"], 12),
+            _cell_str(idx, 2, o["time"], 12),
+            _cell_str(idx, 3, o["canal"], 11),
+            _cell_str(idx, 4, o["status"], 12),
+            _cell_str(idx, 5, o["paid"], 20 if o["paid"] == "SI" else 22),
+            _cell_num(idx, 6, o["tot"], 13),
+            _cell_str(idx, 7, o["detalle"], 11),
+        ]
+    sheet3_xml = _build_sheet_xml(
+        s3_rows,
+        [15, 13, 24, 14, 11, 15, 48],
+        freeze_row=1,
+        row_heights={1: 26},
+    )
+
+    content_types_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>"""
+
+    root_rels_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>"""
+
+    workbook_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+          xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <workbookPr date1904="false"/>
+  <sheets>
+    <sheet name="Resumen Ejecutivo" sheetId="1" r:id="rId1"/>
+    <sheet name="Cobros" sheetId="2" r:id="rId2"/>
+    <sheet name="Órdenes" sheetId="3" r:id="rId3"/>
+  </sheets>
+  <calcPr fullCalcOnLoad="1"/>
+</workbook>"""
+
+    wb_rels_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>"""
+
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types_xml.encode("utf-8"))
+        zf.writestr("_rels/.rels", root_rels_xml.encode("utf-8"))
+        zf.writestr("xl/workbook.xml", workbook_xml.encode("utf-8"))
+        zf.writestr("xl/_rels/workbook.xml.rels", wb_rels_xml.encode("utf-8"))
+        zf.writestr("xl/styles.xml", _styles_xml().encode("utf-8"))
+        zf.writestr("xl/worksheets/sheet1.xml", sheet1_xml.encode("utf-8"))
+        zf.writestr("xl/worksheets/sheet2.xml", sheet2_xml.encode("utf-8"))
+        zf.writestr("xl/worksheets/sheet3.xml", sheet3_xml.encode("utf-8"))
+    return out.getvalue()

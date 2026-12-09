@@ -5760,6 +5760,66 @@
       gap: 10px;
       font-size: 0.72rem;
     }
+    .mod5-sunat-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.16s, background 0.16s;
+    }
+    .mod5-sunat-toggle:has(input:checked) {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .mod5-sunat-toggle input {
+      display: none;
+    }
+    .sunat-switch-track {
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.42);
+      position: relative;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+    .sunat-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mod5-sunat-toggle input:checked + .sunat-switch-track {
+      background: #059669;
+    }
+    .mod5-sunat-toggle input:checked + .sunat-switch-track .sunat-switch-thumb {
+      transform: translateX(13px);
+    }
+    .sunat-switch-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .mod-5:not(.sunat-active) .sunat-only-el {
+      display: none !important;
+    }
+    .mod-5.sunat-active .internal-only-el {
+      display: none !important;
+    }
+    .mod-5:not(.sunat-active) #mod5CategoryCard {
+      grid-column: 1 / -1;
+    }
     [data-theme="dark"] .mod5-mype-box {
       background: rgba(16, 185, 129, 0.12);
       border-color: rgba(16, 185, 129, 0.3);
@@ -7466,9 +7526,14 @@
               <button type="button" class="mod5-date-pill" data-range="yesterday" onclick="setMod5DateFilter('yesterday')">Ayer</button>
               <button type="button" class="mod5-date-pill" data-range="7d" onclick="setMod5DateFilter('7d')">7 días</button>
             </div>
-            <div style="display:inline-flex; align-items:center; gap:6px;">
+            <div style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <label for="mod5DateInput" style="font-size:0.67rem; font-weight:700; color:var(--text-muted);">Fecha exacta:</label>
               <input type="date" id="mod5DateInput" class="mod5-date-input" onchange="setMod5DateFilter('custom', this.value)">
+              <label class="mod5-sunat-toggle" title="Activar solo si tu empresa declara impuestos (IGV / RVIE SUNAT). Desactivado = Reporte de Control Interno.">
+                <input type="checkbox" id="mod5SunatToggle" onchange="toggleSunatMode(this.checked)">
+                <span class="sunat-switch-track"><span class="sunat-switch-thumb"></span></span>
+                <span class="sunat-switch-lbl">Modo SUNAT</span>
+              </label>
             </div>
           </div>
 
@@ -7501,8 +7566,9 @@
               </div>
             </div>
             <div class="mod5-secondary-tags">
-              <span class="mod5-sec-tag"><span>Op. Grav.</span><strong id="mod5CompactOp">S/ 0.00</strong></span>
-              <span class="mod5-sec-tag"><span id="mod5CompactIgvLbl">IGV 18%</span><strong id="mod5CompactIgv">S/ 0.00</strong></span>
+              <span class="mod5-sec-tag sunat-only-el"><span>Op. Grav.</span><strong id="mod5CompactOp">S/ 0.00</strong></span>
+              <span class="mod5-sec-tag sunat-only-el"><span id="mod5CompactIgvLbl">IGV 18%</span><strong id="mod5CompactIgv">S/ 0.00</strong></span>
+              <span class="mod5-sec-tag internal-only-el"><span>Modo</span><strong>Control Interno</strong></span>
               <span class="mod5-sec-tag"><span>Prom.</span><strong id="mod5CompactAvg">S/ 0.00</strong></span>
             </div>
             <button type="button" class="mod5-btn-csv-bottom" id="btnExportReportsCsv" onclick="exportReportsCsv()" title="Descargar Reporte Contable SUNAT 2026 (.xlsx) — Compatible con Excel PC y Google Drive">
@@ -7514,24 +7580,29 @@
           <!-- DASHBOARD FINANCIERO EXPANDIDO (MULTI-RUBRO) -->
           <div class="mod5-expanded-only">
             <div class="mod5-analytics-3col">
-              <!-- 1. RESUMEN TRIBUTARIO & TICKET PROMEDIO -->
+              <!-- 1. RESUMEN DE VENTAS / RESUMEN TRIBUTARIO -->
               <div class="mod5-panel-card">
                 <div class="mod5-panel-head">
                   <span class="mod5-panel-title">
                     <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#059669;"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                    Resumen Tributario
+                    <span class="sunat-only-el">Resumen Tributario</span>
+                    <span class="internal-only-el">Resumen de Ventas</span>
                   </span>
-                  <div class="mod5-tax-pills" id="mod5TaxPills" title="Configurar tasa de impuesto / IGV">
+                  <div class="mod5-tax-pills sunat-only-el" id="mod5TaxPills" title="Configurar tasa de impuesto / IGV">
                     <button type="button" class="mod5-tax-pill active" data-rate="18" onclick="setTaxRate(18)">18%</button>
                     <button type="button" class="mod5-tax-pill" data-rate="10" onclick="setTaxRate(10)">10%</button>
                     <button type="button" class="mod5-tax-pill" data-rate="0" onclick="setTaxRate(0)">0%</button>
                   </div>
+                  <span class="internal-only-el" style="font-size:0.64rem; font-weight:700; color:#059669; background:rgba(16,185,129,0.12); padding:2px 8px; border-radius:999px;">Control Interno</span>
                 </div>
-                <div class="mod5-kv-row"><span>Operación Gravada / Base</span><strong id="mod5TaxOp">S/ 0.00</strong></div>
-                <div class="mod5-kv-row"><span id="mod5TaxRateLabel">Impuesto / IGV (18%)</span><strong id="mod5TaxIgv">S/ 0.00</strong></div>
+                <div class="mod5-kv-row sunat-only-el"><span>Operación Gravada / Base</span><strong id="mod5TaxOp">S/ 0.00</strong></div>
+                <div class="mod5-kv-row sunat-only-el"><span id="mod5TaxRateLabel">Impuesto / IGV (18%)</span><strong id="mod5TaxIgv">S/ 0.00</strong></div>
+                <div class="mod5-kv-row internal-only-el"><span>Órdenes Cobradas</span><strong id="mod5IntPaidCnt">0</strong></div>
+                <div class="mod5-kv-row internal-only-el"><span>Órdenes Pendientes</span><strong id="mod5IntPendCnt">0</strong></div>
                 <div class="mod5-kv-row"><span>Ticket Promedio</span><strong id="mod5AvgTicket">S/ 0.00</strong></div>
                 <div class="mod5-kv-row total"><span>Total Recaudado</span><strong id="mod5TaxTotal">S/ 0.00</strong></div>
-                <div class="mod5-legal-note">Control interno contable. Los comprobantes emitidos son notas de control (listo para integrar PSE/OSE SUNAT).</div>
+                <div class="mod5-legal-note sunat-only-el">Control interno contable. Los comprobantes emitidos son notas de control (listo para integrar PSE/OSE SUNAT).</div>
+                <div class="mod5-legal-note internal-only-el">Modo Control Interno activo. Activa <strong>Modo SUNAT</strong> arriba si deseas ver desglose de IGV, RVIE y auditoría fiscal.</div>
               </div>
 
               <!-- 2. ARQUEO POR MEDIO DE PAGO -->
@@ -7587,7 +7658,7 @@
 
             <!-- NUEVA FILA: INGRESOS POR CATEGORIA + DESGLOSE SUNAT 2026 & MYPE -->
             <div class="mod5-analytics-2col">
-              <div class="mod5-panel-card">
+              <div class="mod5-panel-card" id="mod5CategoryCard">
                 <div class="mod5-panel-head">
                   <span class="mod5-panel-title">
                     <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#0EA5E9;"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
@@ -7598,7 +7669,7 @@
                 <div id="mod5CategoryChart" style="display:flex; flex-direction:column; gap:8px;"></div>
               </div>
 
-              <div class="mod5-panel-card">
+              <div class="mod5-panel-card sunat-only-el" id="mod5SunatCard">
                 <div class="mod5-panel-head">
                   <span class="mod5-panel-title">
                     <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:#10B981;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -8071,8 +8142,27 @@
       showLoginOverlay('');
     }
 
+    let sunatModeEnabled = false;
+    function applySunatModeUI(enabled) {
+      sunatModeEnabled = !!enabled;
+      const mod5 = document.getElementById('mod-5');
+      if (mod5) mod5.classList.toggle('sunat-active', sunatModeEnabled);
+      const chk = document.getElementById('mod5SunatToggle');
+      if (chk) chk.checked = sunatModeEnabled;
+    }
+    async function toggleSunatMode(enabled) {
+      applySunatModeUI(enabled);
+      showAppToast(enabled ? 'Modo SUNAT activado (IGV + Reporte 5 hojas)' : 'Modo Control Interno activo (Reporte limpio 3 hojas)', 'info');
+      try {
+        await fetch('/api/reports/sunat-mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sunat_mode: !!enabled })
+        });
+      } catch (e) {}
+    }
     function exportReportsCsv() {
-      window.location.href = `/api/reports/export.xlsx?t=${encodeURIComponent(getAdminToken())}`;
+      window.location.href = `/api/reports/export.xlsx?sunat=${sunatModeEnabled ? 1 : 0}&t=${encodeURIComponent(getAdminToken())}`;
     }
 
     async function submitAdminLogin(ev) {
@@ -8946,6 +9036,9 @@
 
         if (typeof data.tax_rate === "number" && !Number.isNaN(data.tax_rate)) {
           currentTaxRate = data.tax_rate;
+        }
+        if (typeof data.sunat_mode === "boolean") {
+          applySunatModeUI(data.sunat_mode);
         }
         const mod5Sales = document.getElementById("mod5SalesVal");
         if (mod5Sales && data.total_sales_today !== null && data.total_sales_today !== undefined) {
@@ -10976,6 +11069,8 @@
       setTxt('mod5TaxOp', fmtMoney(opGravada));
       setTxt('mod5TaxRateLabel', rate > 0 ? `Impuesto / IGV (${rate}%)` : 'Impuesto / Exonerado (0%)');
       setTxt('mod5TaxIgv', fmtMoney(igvVal));
+      setTxt('mod5IntPaidCnt', fmtInt(paidOrders.length));
+      setTxt('mod5IntPendCnt', fmtInt(pendingFiltered.length));
       setTxt('mod5AvgTicket', fmtMoney(avgTicket));
       setTxt('mod5TaxTotal', fmtMoney(totalSales));
 

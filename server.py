@@ -671,6 +671,7 @@ def api_stats():
             "broadcast_msg": settings.get("broadcast_msg", ""),
             "phone": settings.get("phone", "51987654321"),
             "tax_rate": float(settings.get("tax_rate", 18.0)) if settings.get("tax_rate", 18.0) is not None else 18.0,
+            "sunat_mode": bool(settings.get("sunat_mode", False)),
             "public_url": settings.get("public_url", ""),
             "detected_ip": get_local_ip(),
             "cloud_configured": cloud_configured,
@@ -2075,11 +2076,29 @@ def api_reports_export_csv():
     return send_file(io.BytesIO(raw_bytes), mimetype="text/csv; charset=utf-8", as_attachment=True, download_name=fname)
 
 
+@app.route("/api/reports/sunat-mode", methods=["POST"])
+@perm_required("reports")
+def api_set_sunat_mode():
+    """Activa o desactiva el Modo Tributario SUNAT (Módulo 5 y Reporte Excel)."""
+    data = request.get_json(silent=True) or {}
+    enabled = bool(data.get("sunat_mode", False))
+    with get_db(write=True) as conn:
+        set_setting(conn, "sunat_mode", enabled)
+        cloud_on = is_cloud_enabled(conn)
+    if cloud_on:
+        push_entity_to_cloud(
+            "settings",
+            [{"key": "sunat_mode", "value": json.dumps(enabled)}],
+            on_conflict="key",
+        )
+    return jsonify({"success": True, "sunat_mode": enabled})
+
+
 @app.route("/api/reports/export.xlsx", methods=["GET"])
 @perm_required("reports")
 def api_reports_export_xlsx():
-    """Exporta Reporte Contable Ejecutivo SUNAT Perú 2026 (.xlsx, 5 hojas, Excel PC + Google Drive)."""
-    from excel_report import build_sunat_2026_xlsx
+    """Exporta Reporte Excel (.xlsx): 5 hojas SUNAT 2026 si sunat_mode=True, o 3 hojas Control Interno si False."""
+    from excel_report import build_internal_sales_xlsx, build_sunat_2026_xlsx
 
     maybe_pull_cloud(min_interval=3.0)
     with get_db() as conn:
@@ -2087,8 +2106,21 @@ def api_reports_export_xlsx():
         orders = [row_to_order(r) for r in conn.execute("SELECT * FROM orders ORDER BY timestamp DESC").fetchall()]
         receipts = [row_to_receipt(r) for r in conn.execute("SELECT * FROM receipts ORDER BY seq DESC").fetchall()]
 
-    xlsx_bytes = build_sunat_2026_xlsx(receipts, orders, settings)
-    fname = f"Reporte_Contable_SUNAT_2026_{time.strftime('%Y%m%d_%H%M')}.xlsx"
+    q_sunat = request.args.get("sunat")
+    if q_sunat in ("1", "true", "True"):
+        sunat_on = True
+    elif q_sunat in ("0", "false", "False"):
+        sunat_on = False
+    else:
+        sunat_on = bool(settings.get("sunat_mode", False))
+
+    if sunat_on:
+        xlsx_bytes = build_sunat_2026_xlsx(receipts, orders, settings)
+        fname = f"Reporte_Contable_SUNAT_2026_{time.strftime('%Y%m%d_%H%M')}.xlsx"
+    else:
+        xlsx_bytes = build_internal_sales_xlsx(receipts, orders, settings)
+        fname = f"Reporte_Ventas_Interno_{time.strftime('%Y%m%d_%H%M')}.xlsx"
+
     return send_file(
         io.BytesIO(xlsx_bytes),
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
