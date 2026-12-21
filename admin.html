@@ -8201,8 +8201,44 @@
         });
       } catch (e) {}
     }
+    async function downloadAuthenticatedFile(url, fallbackFilename) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          let errMsg = 'No se pudo descargar el archivo.';
+          try {
+            const j = await res.json();
+            if (j && j.error) errMsg = j.error;
+          } catch (e) {}
+          showAppToast(errMsg, 'err');
+          return false;
+        }
+        const blob = await res.blob();
+        let filename = fallbackFilename || 'descarga';
+        const disp = res.headers.get('Content-Disposition') || '';
+        const match = disp.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)/i);
+        if (match && match[1]) {
+          filename = decodeURIComponent(match[1].replace(/"/g, '').trim());
+        }
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+        return true;
+      } catch (e) {
+        showAppToast('Error de conexión al descargar el archivo.', 'err');
+        return false;
+      }
+    }
     function exportReportsCsv() {
-      window.location.href = `/api/reports/export.xlsx?sunat=${sunatModeEnabled ? 1 : 0}&t=${encodeURIComponent(getAdminToken())}`;
+      downloadAuthenticatedFile(
+        `/api/reports/export.xlsx?sunat=${sunatModeEnabled ? 1 : 0}`,
+        sunatModeEnabled ? 'Reporte_Contable_SUNAT.xlsx' : 'Reporte_Interno_Caja.xlsx'
+      );
     }
 
     async function submitAdminLogin(ev) {
@@ -8660,6 +8696,7 @@
         });
         const data = await res.json();
         if (res.ok && data.success) {
+          if (data.new_token) setAdminToken(data.new_token);
           if (key === 'admin_pin') inp.value = '';
           showAppToast(okMsg || 'Ajuste guardado', 'ok');
           loadStats();
@@ -9909,8 +9946,7 @@
         buildClientReceiptPdf(currentReceiptData, fname);
         return true;
       }
-      const sep = currentReceiptExternalPdf.includes('?') ? '&' : '?';
-      triggerPdfDownload(`/api/receipts/${currentReceiptData.id}/pdf?t=${encodeURIComponent(getAdminToken())}`, fname);
+      await downloadAuthenticatedFile(`/api/receipts/${currentReceiptData.id}/pdf`, fname);
       return true;
     }
 
@@ -10790,11 +10826,15 @@
       if (supabase_key) payload.supabase_key = supabase_key;
       if (postgres_url) payload.postgres_url = postgres_url;
 
-      await fetch('/api/settings', {
+      const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
+      try {
+        const data = await res.json();
+        if (data && data.new_token) setAdminToken(data.new_token);
+      } catch (e) {}
       closeSettingsModal();
       loadStats();
       alert("Ajustes guardados correctamente. Si ingresaste un dominio de Internet, los códigos QR se han actualizado con esa URL.");
@@ -11491,7 +11531,7 @@
       if (isModuleExpanded('mod-5')) toggleExpandModule('mod-5');
     }
     function exportBoxPackage() {
-      window.location.href = `/api/box/export?t=${encodeURIComponent(getAdminToken())}`;
+      downloadAuthenticatedFile('/api/box/export', 'Respaldo_Espadazo_Marino.caja');
     }
     async function importBoxPackage() {
       const fileInput = document.getElementById("boxImportFileInput");
@@ -11919,14 +11959,9 @@
         box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Aún no has creado accesos de personal. Usa el panel <strong>Nuevo Rol</strong> para crear accesos para Cocina, Mozos, Caja o Contador.</div>`;
         return;
       }
-      const eyeSvg = '<svg class="line-ico" width="12" height="12" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
       box.innerHTML = allStaffCache.map(u => {
         const pills = (u.perms || []).map(k => `<span class="staff-perm-pill">${escHtml(PERM_LABELS[k] || k)}</span>`).join('');
-        const isShown = _revealedStaffPins.has(u.id);
-        const hasPin = !!(u.pin_plain && String(u.pin_plain).trim());
-        const pinLabel = hasPin
-          ? (isShown ? escHtml(u.pin_plain) : '•'.repeat(Math.max(4, String(u.pin_plain).length)))
-          : 'Sin guardar';
+        const pinLabel = u.pin_configured === false ? 'Sin configurar' : '•••• (Cifrado)';
         return `
           <div class="staff-pin-card ${u.active ? '' : 'is-paused'}">
             <div style="display:flex; flex-direction:column; gap:5px; min-width:0;">
@@ -11937,7 +11972,6 @@
               <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
                 <span class="staff-pin-chip">
                   <span>PIN: ${pinLabel}</span>
-                  ${hasPin ? `<button type="button" class="btn-pin-eye" onclick="toggleStaffPinReveal('${escHtml(u.id)}')" title="${isShown ? 'Ocultar PIN' : 'Ver PIN'}">${eyeSvg}</button>` : ''}
                 </span>
               </div>
               ${u.notes ? `<div style="font-size:0.66rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escHtml(u.notes)}">${escHtml(u.notes)}</div>` : ''}
@@ -11959,9 +11993,9 @@
       editingStaffId = u.id;
       document.getElementById('staffNameInput').value = u.name || '';
       const pinEl = document.getElementById('staffPinInput');
-      pinEl.type = 'text';
-      pinEl.value = u.pin_plain || '';
-      pinEl.placeholder = u.pin_plain ? 'PIN actual guardado' : 'Ingresa nuevo PIN para guardarlo';
+      pinEl.type = 'password';
+      pinEl.value = '';
+      pinEl.placeholder = 'Dejar vacío para mantener PIN actual';
       document.getElementById('staffNotesInput').value = u.notes || '';
       const pset = new Set(u.perms || []);
       document.querySelectorAll('#staffPermsGrid input[type="checkbox"]').forEach(cb => {

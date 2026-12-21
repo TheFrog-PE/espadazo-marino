@@ -75,20 +75,23 @@ def issue_token(
     user_id: str = "admin",
     user_name: str = "Administrador",
     perms=None,
+    token_version: int = 1,
+    pin_fingerprint: str = "",
 ) -> str:
     clean_role = "admin" if role == "admin" else "worker"
     clean_perms = list(ALL_WORKER_PERMS) if clean_role == "admin" else [p for p in (perms or []) if p in ALL_WORKER_PERMS]
-    payload = json.dumps(
-        {
-            "exp": int(time.time() + ttl),
-            "r": clean_role,
-            "uid": str(user_id or clean_role),
-            "un": str(user_name or ("Administrador" if clean_role == "admin" else "Trabajador"))[:60],
-            "p": clean_perms,
-            "n": secrets.token_hex(4),
-        },
-        separators=(",", ":"),
-    )
+    payload_dict = {
+        "exp": int(time.time() + ttl),
+        "r": clean_role,
+        "uid": str(user_id or clean_role),
+        "un": str(user_name or ("Administrador" if clean_role == "admin" else "Trabajador"))[:60],
+        "p": clean_perms,
+        "tv": int(token_version or 1),
+        "n": secrets.token_hex(4),
+    }
+    if pin_fingerprint:
+        payload_dict["pf"] = str(pin_fingerprint)[:16]
+    payload = json.dumps(payload_dict, separators=(",", ":"))
     body = _b64(payload.encode("utf-8"))
     return f"{body}.{_sign(body)}"
 
@@ -109,6 +112,8 @@ def parse_token(token: str):
             "user_id": str(payload.get("uid") or role),
             "user_name": str(payload.get("un") or ("Administrador" if role == "admin" else "Trabajador")),
             "perms": perms,
+            "tv": int(payload.get("tv", 1)),
+            "pf": str(payload.get("pf") or ""),
             "exp": int(payload.get("exp", 0)),
         }
     except Exception:

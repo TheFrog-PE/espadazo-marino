@@ -201,10 +201,12 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     order_cols = {r[1] for r in conn.execute("PRAGMA table_info(orders)").fetchall()}
     if "stage" not in order_cols:
         conn.execute("ALTER TABLE orders ADD COLUMN stage TEXT NOT NULL DEFAULT ''")
-    # Migracion: pin_plain visible solo para el administrador en staff_users
+    # Migracion de seguridad: limpiar cualquier PIN en texto plano heredado en staff_users
     staff_cols = {r[1] for r in conn.execute("PRAGMA table_info(staff_users)").fetchall()}
     if "pin_plain" not in staff_cols:
         conn.execute("ALTER TABLE staff_users ADD COLUMN pin_plain TEXT DEFAULT ''")
+    else:
+        conn.execute("UPDATE staff_users SET pin_plain = '' WHERE pin_plain IS NOT NULL AND pin_plain != ''")
 
 
 def _extract_numeric_suffix(value: str, default: int = 0) -> int:
@@ -587,7 +589,7 @@ def row_to_staff(row: sqlite3.Row, include_pin: bool = False) -> dict:
             perms = []
     except Exception:
         perms = []
-    out = {
+    return {
         "id": row["id"],
         "name": row["name"] or "",
         "role": row["role"] or "worker",
@@ -595,10 +597,5 @@ def row_to_staff(row: sqlite3.Row, include_pin: bool = False) -> dict:
         "notes": row["notes"] or "",
         "active": bool(row["active"]),
         "created_at": row["created_at"] or "",
+        "pin_configured": bool(row["pin_hash"]),
     }
-    if include_pin:
-        try:
-            out["pin_plain"] = row["pin_plain"] or ""
-        except Exception:
-            out["pin_plain"] = ""
-    return out

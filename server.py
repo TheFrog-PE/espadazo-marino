@@ -12,7 +12,7 @@ from functools import wraps
 from urllib.parse import urlparse
 
 import qrcode
-from flask import Flask, jsonify, request, send_file, send_from_directory
+from flask import Flask, g, jsonify, request, send_file, send_from_directory
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from waitress import serve
 
@@ -108,13 +108,49 @@ def _extract_token() -> str:
     tok = request.headers.get("X-Admin-Token", "")
     if tok:
         return tok.strip()
-    if request.method == "GET":
-        return str(request.args.get("t", "")).strip()
     return ""
 
 
 def get_current_session():
-    return parse_token(_extract_token())
+    if hasattr(g, "_validated_session"):
+        return g._validated_session
+    sess = parse_token(_extract_token())
+    if not sess:
+        g._validated_session = None
+        return None
+    try:
+        with get_db() as conn:
+            if sess.get("role") == "admin":
+                settings = get_all_settings(conn)
+                current_tv = int(settings.get("admin_token_version", 1) or 1)
+                if int(sess.get("tv", 1)) != current_tv:
+                    g._validated_session = None
+                    return None
+            else:
+                srow = conn.execute(
+                    "SELECT id, name, active, perms, pin_hash FROM staff_users WHERE id = ?",
+                    (str(sess.get("user_id") or ""),),
+                ).fetchone()
+                if not srow or not bool(srow["active"]):
+                    g._validated_session = None
+                    return None
+                expected_pf = str(srow["pin_hash"] or "")[-16:]
+                tok_pf = str(sess.get("pf") or "")
+                if tok_pf and expected_pf and not secrets.compare_digest(tok_pf, expected_pf):
+                    g._validated_session = None
+                    return None
+                try:
+                    live_perms = json.loads(srow["perms"] or "[]")
+                    if isinstance(live_perms, list):
+                        sess["perms"] = [p for p in live_perms if p in ALL_WORKER_PERMS]
+                except Exception:
+                    pass
+                sess["user_name"] = str(srow["name"] or sess.get("user_name") or "Trabajador")
+    except Exception:
+        g._validated_session = None
+        return None
+    g._validated_session = sess
+    return sess
 
 
 def is_authenticated() -> bool:
@@ -551,7 +587,8 @@ def api_login():
                     on_conflict="key",
                 )
         user_obj = {"id": "admin", "name": "Administrador", "role": "admin", "perms": list(ALL_WORKER_PERMS), "notes": ""}
-        return jsonify({"success": True, "token": issue_token(role="admin"), "user": user_obj})
+        admin_tv = int(settings.get("admin_token_version", 1) or 1)
+        return jsonify({"success": True, "token": issue_token(role="admin", token_version=admin_tv), "user": user_obj})
 
     # Verificar PIN de Trabajadores activos
     for srow in staff_rows:
@@ -559,7 +596,8 @@ def api_login():
             with _rate_lock:
                 LOGIN_ATTEMPTS.pop(client_ip, None)
             u = row_to_staff(srow)
-            tok = issue_token(role="worker", user_id=u["id"], user_name=u["name"], perms=u["perms"])
+            pin_fp = str(srow["pin_hash"] or "")[-16:]
+            tok = issue_token(role="worker", user_id=u["id"], user_name=u["name"], perms=u["perms"], pin_fingerprint=pin_fp)
             return jsonify({"success": True, "token": tok, "user": u})
 
     with _rate_lock:
@@ -1118,6 +1156,49 @@ def api_orders():
         if is_cloud_enabled(conn):
             pull_cloud_updates(conn, min_interval=1.0)
 
+        # Validar platillos y recalcular precios/total desde la BD (evita manipulacion de precios en cliente)
+        if len(items) > 100:
+            return jsonify({"success": False, "error": "Demasiados platillos en un solo pedido."}), 400
+
+        dish_rows = conn.execute("SELECT id, name, price, img FROM dishes WHERE published = 1").fetchall()
+        dishes_by_id = {str(r["id"]).strip(): r for r in dish_rows}
+        dishes_by_name = {str(r["name"]).strip().lower(): r for r in dish_rows}
+
+        validated_items = []
+        computed_total = 0.0
+        for raw_it in items:
+            if not isinstance(raw_it, dict):
+                return jsonify({"success": False, "error": "Formato de platillo inválido."}), 400
+            raw_id = str(raw_it.get("id") or "").strip()
+            raw_name = str(raw_it.get("name") or "").strip()
+            try:
+                qty = int(raw_it.get("qty", 0))
+            except (TypeError, ValueError):
+                return jsonify({"success": False, "error": "Cantidad de platillo inválida."}), 400
+            if qty < 1 or qty > 99:
+                return jsonify({"success": False, "error": "La cantidad por platillo debe estar entre 1 y 99."}), 400
+
+            dish_row = dishes_by_id.get(raw_id) if raw_id else None
+            if dish_row is None and raw_name:
+                dish_row = dishes_by_name.get(raw_name.lower())
+            if dish_row is None:
+                label = raw_name or raw_id or "desconocido"
+                return jsonify({"success": False, "error": f"El platillo '{label}' no está disponible en la carta."}), 400
+
+            unit_price = round(max(0.0, float(dish_row["price"])), 2)
+            validated_items.append({
+                "id": str(dish_row["id"]),
+                "name": str(dish_row["name"]),
+                "price": unit_price,
+                "qty": qty,
+                "option": normalize_text(raw_it.get("option") or "", 160),
+                "img": str(dish_row["img"] or ""),
+            })
+            computed_total = round(computed_total + (unit_price * qty), 2)
+
+        if not validated_items:
+            return jsonify({"success": False, "error": "Debes agregar al menos un platillo válido a tu pedido."}), 400
+
         if is_delivery:
             final_tid = "delivery"
             final_tname = f"Delivery — {contact_record['name']}"
@@ -1197,8 +1278,8 @@ def api_orders():
             "service_mode": service_mode,
             "time": now_str,
             "timestamp": now_ts,
-            "items": items,
-            "total": float(data.get("total", 0.0)),
+            "items": validated_items,
+            "total": computed_total,
             "notes": normalize_text(data.get("notes", ""), 240),
             "status": "pedido",
             "paid": False,
@@ -1745,20 +1826,26 @@ def api_settings():
 
     data = request.get_json(silent=True) or {}
     cloud_push_rows = []
+    new_admin_token = None
     with get_db(write=True) as conn:
         for k, v in data.items():
             if k == "admin_pin":
                 pin_val = str(v or "").strip()
                 if pin_val:
                     new_hash = hash_pin(pin_val)
+                    cur_settings = get_all_settings(conn)
+                    new_tv = int(cur_settings.get("admin_token_version", 1) or 1) + 1
                     set_setting(conn, "admin_pin_hash", new_hash)
+                    set_setting(conn, "admin_token_version", new_tv)
                     conn.execute("DELETE FROM settings WHERE key = 'admin_pin'")
                     cloud_push_rows.append({"key": "admin_pin_hash", "value": json.dumps(new_hash, ensure_ascii=False)})
+                    cloud_push_rows.append({"key": "admin_token_version", "value": json.dumps(new_tv)})
+                    new_admin_token = issue_token(role="admin", token_version=new_tv)
             elif k in ("supabase_key", "postgres_url"):
                 val_str = str(v or "").strip()
                 if val_str:
                     set_setting(conn, k, val_str)
-            elif k not in ("admin_pin_hash", "detected_local_ip", "cloud_enabled", "supabase_key_configured", "postgres_url_configured", "admin_pin_configured"):
+            elif k not in ("admin_pin_hash", "admin_token_version", "detected_local_ip", "cloud_enabled", "supabase_key_configured", "postgres_url_configured", "admin_pin_configured"):
                 set_setting(conn, k, v)
                 if k not in SENSITIVE_SETTING_KEYS:
                     cloud_push_rows.append({"key": str(k), "value": json.dumps(v, ensure_ascii=False)})
@@ -1780,7 +1867,10 @@ def api_settings():
     updated["supabase_url"] = cfg.get("supabase_url", "")
     updated["supabase_key_configured"] = bool(cfg.get("supabase_key"))
     updated["postgres_url_configured"] = bool(cfg.get("postgres_url"))
-    return jsonify({"success": True, "settings": updated})
+    resp_payload = {"success": True, "settings": updated}
+    if new_admin_token:
+        resp_payload["new_token"] = new_admin_token
+    return jsonify(resp_payload)
 
 
 @app.route("/api/cloud/status", methods=["GET"])
@@ -1899,7 +1989,7 @@ def api_staff():
         maybe_pull_cloud(min_interval=3.0)
         with get_db() as conn:
             rows = conn.execute("SELECT * FROM staff_users ORDER BY created_at DESC, name ASC").fetchall()
-        return jsonify([row_to_staff(r, include_pin=True) for r in rows])
+        return jsonify([row_to_staff(r) for r in rows])
 
     data = request.get_json(silent=True) or {}
     name = normalize_text(data.get("name") or "", 60)
@@ -1926,9 +2016,9 @@ def api_staff():
         conn.execute(
             """
             INSERT INTO staff_users (id, name, role, pin_hash, pin_plain, perms, notes, active, created_at)
-            VALUES (?, ?, 'worker', ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, 'worker', ?, '', ?, ?, ?, ?)
             """,
-            (staff_id, name, pin_h, pin, json.dumps(perms, ensure_ascii=False), notes, 1 if active else 0, now_txt),
+            (staff_id, name, pin_h, json.dumps(perms, ensure_ascii=False), notes, 1 if active else 0, now_txt),
         )
         saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (staff_id,)).fetchone())
 
@@ -1937,7 +2027,7 @@ def api_staff():
             ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
             push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
 
-    return jsonify({"success": True, "staff": row_to_staff(saved_row, include_pin=True)})
+    return jsonify({"success": True, "staff": row_to_staff(saved_row)})
 
 
 @app.route("/api/staff/<staff_id>", methods=["PATCH", "DELETE"])
@@ -1974,7 +2064,6 @@ def api_staff_detail(staff_id):
             perms_json = cur["perms"]
 
         pin_h = cur["pin_hash"]
-        pin_p = cur["pin_plain"] if "pin_plain" in cur.keys() else ""
         raw_new_pin = re.sub(r"\D", "", str(data.get("pin") or ""))
         if raw_new_pin:
             if not (4 <= len(raw_new_pin) <= 8):
@@ -1982,15 +2071,14 @@ def api_staff_detail(staff_id):
             if _pin_collides(conn, raw_new_pin, exclude_staff_id=str(staff_id)):
                 return jsonify({"success": False, "error": "Ese PIN ya está en uso. Elige un PIN distinto."}), 409
             pin_h = hash_pin(raw_new_pin)
-            pin_p = raw_new_pin
 
         conn.execute(
             """
             UPDATE staff_users
-            SET name = ?, pin_hash = ?, pin_plain = ?, perms = ?, notes = ?, active = ?
+            SET name = ?, pin_hash = ?, pin_plain = '', perms = ?, notes = ?, active = ?
             WHERE id = ?
             """,
-            (name, pin_h, pin_p, perms_json, notes, 1 if active else 0, str(staff_id)),
+            (name, pin_h, perms_json, notes, 1 if active else 0, str(staff_id)),
         )
         saved_row = dict(conn.execute("SELECT * FROM staff_users WHERE id = ?", (str(staff_id),)).fetchone())
 
@@ -1999,7 +2087,7 @@ def api_staff_detail(staff_id):
             ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
             push_entity_to_cloud("staff_users", _staff_to_cloud(saved_row), on_conflict="id")
 
-    return jsonify({"success": True, "staff": row_to_staff(saved_row, include_pin=True)})
+    return jsonify({"success": True, "staff": row_to_staff(saved_row)})
 
 
 @app.route("/api/reports/export.csv", methods=["GET"])

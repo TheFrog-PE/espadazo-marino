@@ -85,6 +85,21 @@ def import_box_package(pkg_path_or_bytes) -> dict:
             except Exception:
                 pass
 
+        # Validar previamente todas las rutas de uploads/ para prevenir Zip Slip (Path Traversal)
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
+        upload_root = os.path.realpath(UPLOAD_DIR)
+        safe_upload_targets = []
+        for name in namelist:
+            if name.startswith("uploads/") and not name.endswith("/"):
+                norm_name = name.replace("\\", "/")
+                rel_fname = norm_name[len("uploads/"):]
+                if not rel_fname or os.path.isabs(rel_fname) or ".." in rel_fname.split("/"):
+                    raise ValueError(f"Ruta inválida detectada en el paquete .caja: {name}")
+                target_p = os.path.realpath(os.path.join(upload_root, rel_fname))
+                if not target_p.startswith(upload_root + os.sep):
+                    raise ValueError(f"Ruta fuera de destino detectada en el paquete .caja: {name}")
+                safe_upload_targets.append((name, target_p))
+
         # 1. Respaldo preventivo antes de sobrescribir
         if os.path.exists(DB_PATH):
             backup_database()
@@ -114,17 +129,13 @@ def import_box_package(pkg_path_or_bytes) -> dict:
                 except OSError:
                     pass
 
-        # 3. Restaurar fotos de platos
-        os.makedirs(UPLOAD_DIR, exist_ok=True)
+        # 3. Restaurar fotos de platos (rutas ya validadas contra Zip Slip)
         restored_files = 0
-        for name in namelist:
-            if name.startswith("uploads/") and not name.endswith("/"):
-                rel_fname = os.path.relpath(name, "uploads")
-                target_p = os.path.join(UPLOAD_DIR, rel_fname)
-                os.makedirs(os.path.dirname(target_p), exist_ok=True)
-                with open(target_p, "wb") as out_f:
-                    out_f.write(zf.read(name))
-                restored_files += 1
+        for name, target_p in safe_upload_targets:
+            os.makedirs(os.path.dirname(target_p), exist_ok=True)
+            with open(target_p, "wb") as out_f:
+                out_f.write(zf.read(name))
+            restored_files += 1
 
     return {
         "success": True,
