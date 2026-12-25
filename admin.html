@@ -8178,6 +8178,76 @@
     </div>
   </div>
 
+  <!-- MODAL: CUENTA CORRIENTE / FIADO DEL CLIENTE -->
+  <div class="modal-backdrop" id="customerLedgerModal" onclick="if(event.target===this) closeCustomerLedgerModal()">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--primary); flex-shrink:0;"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <div style="min-width:0;">
+            <h3 id="ledgerCustName" style="font-family:var(--font-heading); font-size:1.02rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cuenta del Cliente</h3>
+            <div id="ledgerCustSub" style="font-size:0.74rem; color:var(--text-muted);">DNI • WhatsApp</div>
+          </div>
+        </div>
+        <button class="modal-close" onclick="closeCustomerLedgerModal()" title="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height:76vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px; border-radius:12px; background:var(--surface-subtle); border:1px solid var(--border); flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Saldo Pendiente (Fiado)</div>
+            <div id="ledgerBalanceVal" style="font-family:var(--font-heading); font-size:1.65rem; font-weight:900; color:#059669;">S/ 0.00</div>
+            <div id="ledgerTotalsSub" style="font-size:0.72rem; color:var(--text-muted);">Fiado: S/ 0.00 • Abonado: S/ 0.00</div>
+          </div>
+          <button type="button" class="btn-action" onclick="sendCustomerLedgerWhatsApp()" style="background:#25D366; color:#FFFFFF; border-color:#25D366; font-size:0.76rem; white-space:nowrap;">
+            Enviar Estado (WhatsApp)
+          </button>
+        </div>
+
+        <div style="padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:9px;">
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btnLedgerModePayment" class="btn-action primary" onclick="setLedgerEntryMode('payment')" style="flex:1; justify-content:center; font-size:0.78rem;">Registrar Abono (-)</button>
+            <button type="button" id="btnLedgerModeCharge" class="btn-action" onclick="setLedgerEntryMode('charge')" style="flex:1; justify-content:center; font-size:0.78rem;">Anotar Fiado (+)</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Monto (S/)</label>
+              <input type="number" step="0.10" min="0.10" id="ledgerAmountInput" placeholder="Ej: 25.00" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-subtle); color:var(--text-main); font-weight:800; font-size:0.9rem;">
+            </div>
+            <div id="ledgerPayMethodWrap">
+              <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Medio de Pago</label>
+              <select id="ledgerPayMethodInput" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-subtle); color:var(--text-main); font-weight:700; font-size:0.8rem;">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="YAPE / PLIN">Yape / Plin</option>
+                <option value="VISA / MASTERCARD">Visa / Mastercard</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Detalle / Nota</label>
+            <input type="text" id="ledgerNoteInput" maxlength="200" placeholder="Ej: Abono en efectivo o 2 kg arroz + 1 aceite" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-subtle); color:var(--text-main); font-size:0.82rem;">
+          </div>
+          <label id="ledgerCashCheckWrap" style="display:flex; align-items:center; gap:7px; font-size:0.75rem; color:var(--text-main); cursor:pointer;">
+            <input type="checkbox" id="ledgerRegisterCash" checked style="accent-color:var(--primary); width:15px; height:15px;">
+            <span>Registrar este abono como ingreso en la Caja del día</span>
+          </label>
+          <button type="button" id="btnSubmitLedger" class="btn-action primary" onclick="submitCustomerLedgerEntry()" style="width:100%; justify-content:center; padding:9px;">
+            Guardar Abono
+          </button>
+        </div>
+
+        <div>
+          <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; letter-spacing:0.04em;">Historial de Movimientos</div>
+          <div id="ledgerEntriesList" style="display:flex; flex-direction:column; gap:6px;">
+            <div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.78rem;">Sin movimientos registrados aún.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-action" onclick="closeCustomerLedgerModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: VISTA DE TARJETA QR DE MESA -->
   <div class="modal-backdrop" id="qrModal">
     <div class="modal-card" style="max-width: 480px; text-align: center;">
@@ -12116,25 +12186,32 @@
       const tbody = document.getElementById('customersTableBody');
       if (!tbody) return;
       const canWriteCust = hasPerm('customers');
+      const ledgerFlagOn = !!(currentBusinessConfig && currentBusinessConfig.feature_flags && currentBusinessConfig.feature_flags.use_credit_ledger);
       if (rows.length === 0) {
         tbody.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--text-muted); font-size:0.76rem; border:1px dashed var(--border); border-radius:10px;">No hay clientes memorizados aún.</div>`;
         return;
       }
       tbody.innerHTML = rows.map(c => {
         const initials = (c.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+        const bal = Number(c.credit_balance || 0);
+        const showLedgerBtn = ledgerFlagOn || bal > 0;
+        const debtPillHtml = bal > 0
+          ? `<span style="font-size:0.65rem; font-weight:800; color:#DC2626; background:rgba(220,38,38,0.12); border:1px solid rgba(220,38,38,0.32); padding:2px 7px; border-radius:999px; white-space:nowrap;">Debe ${fmtMoney(bal)}</span>`
+          : '';
         return `
           <div class="cust-card">
             <div class="cust-card-top">
               <span class="cust-avatar">${escHtml(initials)}</span>
               <div style="min-width:0; flex:1;">
                 <div class="cust-name" title="${escHtml(c.name)}">${escHtml(c.name)}</div>
-                <div class="cust-doc-chip">${escHtml(c.doc_type)} • ${escHtml(c.doc)}</div>
+                <div class="cust-doc-chip">${escHtml(c.doc_type)} • ${escHtml(c.doc)} ${debtPillHtml}</div>
               </div>
               <span class="cust-spent-pill">${fmtMoney(c.total_spent || 0)}</span>
             </div>
             <div class="cust-card-meta">
               <span>${c.phone ? `WA: ${escHtml(c.phone)}` : 'Sin WhatsApp'} • <strong>${c.visits || 0}</strong> vis.</span>
               <div class="cust-card-actions">
+                ${showLedgerBtn ? `<button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.65rem; ${bal > 0 ? 'color:#DC2626; border-color:rgba(220,38,38,0.4);' : 'color:var(--accent-blue); border-color:rgba(2,132,199,0.35);'}" onclick="openCustomerLedgerModal('${escHtml(c.doc)}')" title="Ver cuenta corriente / fiado">Cuenta</button>` : ''}
                 ${canWriteCust ? `
                   <button type="button" class="btn-action" style="height:24px; padding:0 8px; font-size:0.65rem;" onclick="editCustomerRow('${escHtml(c.doc)}')" title="Editar cliente"><span class="lbl-pc">Editar</span><span class="lbl-mob">✎</span></button>
                   <button type="button" class="btn-action" style="height:24px; padding:0 7px; font-size:0.68rem; color:#E11D48;" onclick="deleteCustomerRow('${escHtml(c.doc)}')" title="Eliminar">×</button>
@@ -12144,6 +12221,160 @@
           </div>
         `;
       }).join('');
+    }
+
+    let currentLedgerDoc = null;
+    let currentLedgerData = null;
+    let currentLedgerMode = 'payment';
+
+    function setLedgerEntryMode(mode) {
+      currentLedgerMode = mode === 'charge' ? 'charge' : 'payment';
+      const btnPay = document.getElementById('btnLedgerModePayment');
+      const btnChg = document.getElementById('btnLedgerModeCharge');
+      const payWrap = document.getElementById('ledgerPayMethodWrap');
+      const cashWrap = document.getElementById('ledgerCashCheckWrap');
+      const submitBtn = document.getElementById('btnSubmitLedger');
+      if (btnPay) btnPay.classList.toggle('primary', currentLedgerMode === 'payment');
+      if (btnChg) btnChg.classList.toggle('primary', currentLedgerMode === 'charge');
+      if (payWrap) payWrap.style.display = currentLedgerMode === 'payment' ? 'block' : 'none';
+      if (cashWrap) cashWrap.style.display = currentLedgerMode === 'payment' ? 'flex' : 'none';
+      if (submitBtn) submitBtn.textContent = currentLedgerMode === 'payment' ? 'Guardar Abono' : 'Anotar Fiado en Cuenta';
+    }
+
+    function renderLedgerModalData(data) {
+      currentLedgerData = data;
+      const c = data.customer || {};
+      const bal = Number(data.balance || 0);
+      document.getElementById('ledgerCustName').textContent = c.name || 'Cliente';
+      document.getElementById('ledgerCustSub').textContent = `${c.doc_type || 'DNI'} ${c.doc || ''} • ${c.phone ? 'WA: ' + c.phone : 'Sin WhatsApp'}`;
+      const balEl = document.getElementById('ledgerBalanceVal');
+      if (balEl) {
+        balEl.textContent = fmtMoney(bal);
+        balEl.style.color = bal > 0 ? '#DC2626' : '#059669';
+      }
+      const subEl = document.getElementById('ledgerTotalsSub');
+      if (subEl) subEl.textContent = `Fiado total: ${fmtMoney(data.total_charged || 0)} • Abonado: ${fmtMoney(data.total_paid || 0)}`;
+
+      const listEl = document.getElementById('ledgerEntriesList');
+      const entries = data.entries || [];
+      if (!entries.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.78rem; border:1px dashed var(--border); border-radius:10px;">Sin movimientos en cuenta corriente aún.</div>`;
+        return;
+      }
+      listEl.innerHTML = entries.map(e => {
+        const isPay = e.entry_type === 'payment';
+        const sign = isPay ? '-' : '+';
+        const color = isPay ? '#059669' : '#DC2626';
+        const badge = isPay ? 'ABONO' : 'FIADO';
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:var(--surface);">
+            <div style="min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-size:0.62rem; font-weight:800; padding:1px 6px; border-radius:999px; background:${isPay ? 'rgba(16,185,129,0.14)' : 'rgba(220,38,38,0.12)'}; color:${color};">${badge}</span>
+                <span style="font-size:0.72rem; color:var(--text-muted);">${escHtml(e.created_at || '')}</span>
+                ${e.payment_method && isPay ? `<span style="font-size:0.68rem; color:var(--text-muted);">• ${escHtml(e.payment_method)}</span>` : ''}
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-main); margin-top:2px;">${escHtml(e.note || (isPay ? 'Abono a cuenta' : 'Consumo al crédito'))}</div>
+            </div>
+            <strong style="font-family:var(--font-heading); font-size:0.95rem; color:${color}; white-space:nowrap;">${sign} ${fmtMoney(e.amount || 0)}</strong>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openCustomerLedgerModal(doc) {
+      currentLedgerDoc = doc;
+      setLedgerEntryMode('payment');
+      const amtEl = document.getElementById('ledgerAmountInput');
+      const noteEl = document.getElementById('ledgerNoteInput');
+      if (amtEl) amtEl.value = '';
+      if (noteEl) noteEl.value = '';
+      try {
+        const res = await fetch(`/api/customers/${encodeURIComponent(doc)}/ledger?_=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAppToast(data.error || 'No se pudo cargar la cuenta del cliente.', 'err');
+          return;
+        }
+        renderLedgerModalData(data);
+        document.getElementById('customerLedgerModal').classList.add('active');
+      } catch (e) {
+        showAppToast('Error al cargar cuenta del cliente.', 'err');
+      }
+    }
+
+    function closeCustomerLedgerModal() {
+      document.getElementById('customerLedgerModal').classList.remove('active');
+    }
+
+    async function submitCustomerLedgerEntry() {
+      if (!currentLedgerDoc) return;
+      const amtEl = document.getElementById('ledgerAmountInput');
+      const noteEl = document.getElementById('ledgerNoteInput');
+      const payEl = document.getElementById('ledgerPayMethodInput');
+      const cashEl = document.getElementById('ledgerRegisterCash');
+      const btn = document.getElementById('btnSubmitLedger');
+      const amount = parseFloat(amtEl?.value || '0');
+      if (!amount || amount <= 0) {
+        showAppToast('Ingresa un monto válido mayor a 0.', 'warn');
+        if (amtEl) amtEl.focus();
+        return;
+      }
+      const origTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+      try {
+        const res = await fetch(`/api/customers/${encodeURIComponent(currentLedgerDoc)}/ledger`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            entry_type: currentLedgerMode,
+            amount,
+            payment_method: payEl ? payEl.value : 'EFECTIVO',
+            note: (noteEl ? noteEl.value : '').trim(),
+            register_in_cash: cashEl ? !!cashEl.checked : true
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAppToast(data.error || 'No se pudo registrar el movimiento.', 'err');
+          return;
+        }
+        if (amtEl) amtEl.value = '';
+        if (noteEl) noteEl.value = '';
+        renderLedgerModalData({ ...data, customer: currentLedgerData?.customer });
+        showAppToast(currentLedgerMode === 'payment' ? 'Abono registrado correctamente.' : 'Fiado anotado en cuenta.', 'ok');
+        loadCustomers();
+        if (currentLedgerMode === 'payment') {
+          loadStats();
+          if (typeof loadReportsData === 'function') loadReportsData();
+        }
+      } catch (e) {
+        showAppToast('Error de conexión al guardar movimiento.', 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      }
+    }
+
+    function sendCustomerLedgerWhatsApp() {
+      if (!currentLedgerData || !currentLedgerData.customer) return;
+      const c = currentLedgerData.customer;
+      const phone = String(c.phone || '').replace(/\D/g, '');
+      if (!phone || phone.length < 9) {
+        showAppToast('Este cliente no tiene un número de WhatsApp registrado.', 'warn');
+        return;
+      }
+      const bName = (currentBusinessConfig && currentBusinessConfig.restaurant_name) ? currentBusinessConfig.restaurant_name : 'Espadazo Marino';
+      const bal = Number(currentLedgerData.balance || 0);
+      const recent = (currentLedgerData.entries || []).slice(0, 5).map(e => {
+        const sign = e.entry_type === 'payment' ? 'Abono -' : 'Fiado +';
+        return `• ${e.created_at}: ${sign}S/ ${Number(e.amount || 0).toFixed(2)}${e.note ? ' (' + e.note + ')' : ''}`;
+      }).join('\n');
+      const msg = [
+        `Hola *${c.name}*, te enviamos tu estado de cuenta en *${bName}*:`,
+        bal > 0 ? `💰 *Saldo pendiente: S/ ${bal.toFixed(2)}*` : `✅ *Cuenta al día (S/ 0.00)*`,
+        recent ? `Últimos movimientos:\n${recent}` : ''
+      ].filter(Boolean).join('\n\n');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
     function resetCustomerForm(shouldFocus) {
       editingCustomerDoc = null;
@@ -12901,6 +13132,9 @@
         if (labels[mid]) setModuleHeaderTitle(mid, labels[mid]);
       });
       document.documentElement.setAttribute('data-business-profile', cfg.business_profile || 'gastronomia');
+      if (typeof renderCustomersTable === 'function' && Array.isArray(allCustomersCache) && allCustomersCache.length > 0) {
+        renderCustomersTable();
+      }
     }
 
     async function loadBusinessProfile() {
@@ -13191,6 +13425,7 @@
               <option value="YAPE / PLIN">Yape / Plin</option>
               <option value="EFECTIVO">Efectivo</option>
               <option value="VISA / MASTERCARD">Visa / Mastercard</option>
+              <option value="A CUENTA / FIADO">A Cuenta / Fiado</option>
             </select>
           </div>
           <div>
@@ -13349,6 +13584,7 @@
                   <option value="YAPE / PLIN">Yape / Plin</option>
                   <option value="EFECTIVO">Efectivo</option>
                   <option value="VISA / MASTERCARD">Visa / Mastercard</option>
+                  <option value="A CUENTA / FIADO">A Cuenta / Fiado</option>
                 </select>
               </div>
             </div>

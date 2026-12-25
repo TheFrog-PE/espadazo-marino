@@ -111,6 +111,19 @@ CREATE TABLE IF NOT EXISTS public.staff_users (
     active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TEXT DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS public.customer_ledger (
+    id TEXT PRIMARY KEY,
+    customer_doc TEXT NOT NULL,
+    entry_type TEXT NOT NULL,
+    amount NUMERIC NOT NULL DEFAULT 0,
+    payment_method TEXT DEFAULT '',
+    note TEXT DEFAULT '',
+    receipt_id TEXT DEFAULT '',
+    created_at TEXT DEFAULT '',
+    timestamp DOUBLE PRECISION NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_ledger_doc_ts ON public.customer_ledger(customer_doc, timestamp);
+
 ALTER TABLE public.staff_users ADD COLUMN IF NOT EXISTS pin_plain TEXT DEFAULT '';
 NOTIFY pgrst, 'reload schema';
 

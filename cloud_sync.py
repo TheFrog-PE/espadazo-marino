@@ -507,6 +507,20 @@ def _contact_to_cloud(c: dict) -> dict:
     }
 
 
+def _ledger_to_cloud(entry: dict) -> dict:
+    return {
+        "id": str(entry["id"]),
+        "customer_doc": str(entry["customer_doc"]),
+        "entry_type": str(entry.get("entry_type") or "charge"),
+        "amount": float(entry.get("amount") or 0),
+        "payment_method": str(entry.get("payment_method") or ""),
+        "note": str(entry.get("note") or ""),
+        "receipt_id": str(entry.get("receipt_id") or ""),
+        "created_at": str(entry.get("created_at") or ""),
+        "timestamp": float(entry.get("timestamp") or 0),
+    }
+
+
 def _customer_to_cloud(c: dict) -> dict:
     return {
         "doc": str(c["doc"]),
@@ -679,6 +693,27 @@ def _upsert_local_contact(conn, c: dict) -> None:
     )
 
 
+def _upsert_local_ledger(conn, e: dict) -> None:
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO customer_ledger
+        (id, customer_doc, entry_type, amount, payment_method, note, receipt_id, created_at, timestamp)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            str(e["id"]),
+            str(e["customer_doc"]),
+            str(e.get("entry_type") or "charge"),
+            float(e.get("amount") or 0),
+            str(e.get("payment_method") or ""),
+            str(e.get("note") or ""),
+            str(e.get("receipt_id") or ""),
+            str(e.get("created_at") or ""),
+            float(e.get("timestamp") or 0),
+        ),
+    )
+
+
 def _upsert_local_customer(conn, c: dict) -> None:
     conn.execute(
         """
@@ -803,6 +838,7 @@ def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
     ok_c, _, r_contacts = supabase_request("GET", "order_contacts", query="select=*", conn=conn)
     ok_u, _, r_customers = supabase_request("GET", "customers", query="select=*", conn=conn)
     ok_st, _, r_staff = supabase_request("GET", "staff_users", query="select=*", conn=conn)
+    ok_lg, _, r_ledger = supabase_request("GET", "customer_ledger", query="select=*", conn=conn)
 
     if not (ok_t and ok_o and ok_r):
         return False, {}, "Algunas tablas (tables/orders/receipts) faltan en Supabase. Ejecuta 'supabase_schema.sql'."
@@ -819,9 +855,11 @@ def _fetch_all_cloud_tables(conn=None) -> tuple[bool, dict, str]:
             "order_contacts": (r_contacts or []) if ok_c and isinstance(r_contacts, list) else [],
             "customers": (r_customers or []) if ok_u and isinstance(r_customers, list) else [],
             "staff_users": (r_staff or []) if ok_st and isinstance(r_staff, list) else [],
+            "customer_ledger": (r_ledger or []) if ok_lg and isinstance(r_ledger, list) else [],
             "_contacts_ok": bool(ok_c),
             "_customers_ok": bool(ok_u),
             "_staff_ok": bool(ok_st),
+            "_ledger_ok": bool(ok_lg),
         },
         "",
     )
@@ -875,6 +913,11 @@ def pull_cloud_updates(conn, min_interval: float = 3.0) -> bool:
                 for lr in conn.execute("SELECT id FROM staff_users").fetchall():
                     if str(lr["id"]) not in rem_st:
                         conn.execute("DELETE FROM staff_users WHERE id = ?", (lr["id"],))
+            if remote.get("_ledger_ok"):
+                rem_lg = {str(x["id"]) for x in remote["customer_ledger"]}
+                for lr in conn.execute("SELECT id FROM customer_ledger").fetchall():
+                    if str(lr["id"]) not in rem_lg:
+                        conn.execute("DELETE FROM customer_ledger WHERE id = ?", (lr["id"],))
 
         for c in remote.get("order_contacts", []):
             _upsert_local_contact(conn, c)
@@ -882,6 +925,8 @@ def pull_cloud_updates(conn, min_interval: float = 3.0) -> bool:
             _upsert_local_customer(conn, cu)
         for st_u in remote.get("staff_users", []):
             _upsert_local_staff(conn, st_u)
+        for lg in remote.get("customer_ledger", []):
+            _upsert_local_ledger(conn, lg)
         for d in remote["dishes"]:
             _upsert_local_dish(conn, d)
         for t in remote["tables"]:

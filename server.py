@@ -31,6 +31,7 @@ from db import (
     row_to_contact,
     row_to_customer,
     row_to_dish,
+    row_to_ledger,
     row_to_order,
     row_to_receipt,
     row_to_staff,
@@ -60,6 +61,7 @@ from cloud_sync import (
     _contact_to_cloud,
     _customer_to_cloud,
     _dish_to_cloud,
+    _ledger_to_cloud,
     _order_to_cloud,
     _receipt_to_cloud,
     _staff_to_cloud,
@@ -1862,6 +1864,11 @@ def api_receipts():
         op_num = f"#OP-{secrets.randbelow(900000) + 100000}"
         hash_code = secrets.token_hex(5)
 
+        pay_method_clean = (payload.get("payment_method") or "YAPE / PLIN").strip().upper()
+        is_credit_sale = "FIADO" in pay_method_clean or "A CUENTA" in pay_method_clean
+        if is_credit_sale and (not doc_type or clean_doc == GENERIC_DOC):
+            return jsonify({"success": False, "error": "Para vender A Cuenta / Fiado debes ingresar el DNI o RUC del cliente."}), 400
+
         rec = {
             "id": rec_id,
             "number": series_num,
@@ -1872,7 +1879,7 @@ def api_receipts():
             "customer_name": cust_name,
             "customer_doc": clean_doc,
             "customer_phone": raw_phone,
-            "payment_method": (payload.get("payment_method") or "YAPE / PLIN").strip().upper(),
+            "payment_method": pay_method_clean,
             "op_number": op_num,
             "hash": hash_code,
             "items": payload.get("items", []),
@@ -1920,6 +1927,24 @@ def api_receipts():
             )
             rec["customer_name"] = saved_customer["name"]
             conn.execute("UPDATE receipts SET customer_name = ? WHERE id = ?", (rec["customer_name"], rec["id"]))
+
+        created_ledger_entry = None
+        if is_credit_sale and total > 0 and doc_type:
+            lg_id = f"ldg_{int(time.time())}_{uuid.uuid4().hex[:6]}"
+            lg_ts = time.time()
+            lg_now = time.strftime("%d/%m/%Y %H:%M")
+            lg_note = normalize_text(f"Venta al crédito {rec['number']} ({rec['table_name']})", 200)
+            conn.execute(
+                """
+                INSERT INTO customer_ledger
+                (id, customer_doc, entry_type, amount, payment_method, note, receipt_id, created_at, timestamp)
+                VALUES (?, ?, 'charge', ?, 'A CUENTA / FIADO', ?, ?, ?, ?)
+                """,
+                (lg_id, clean_doc, total, lg_note, rec["id"], lg_now, lg_ts),
+            )
+            created_ledger_entry = row_to_ledger(
+                conn.execute("SELECT * FROM customer_ledger WHERE id = ?", (lg_id,)).fetchone()
+            )
         settings = get_all_settings(conn)
 
     if is_cloud_enabled():
@@ -1927,6 +1952,10 @@ def api_receipts():
         push_entity_to_cloud("sequences", {"name": "receipt", "val": seq}, on_conflict="name")
         if saved_customer:
             push_entity_to_cloud("customers", _customer_to_cloud(saved_customer), on_conflict="doc")
+        if created_ledger_entry:
+            if not push_entity_to_cloud("customer_ledger", _ledger_to_cloud(created_ledger_entry), on_conflict="id"):
+                ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
+                push_entity_to_cloud("customer_ledger", _ledger_to_cloud(created_ledger_entry), on_conflict="id")
 
     base_url = _resolve_base_url(settings)
     sig = sign_receipt(rec["id"])
@@ -2046,7 +2075,20 @@ def api_customers():
             rows = conn.execute(
                 "SELECT * FROM customers ORDER BY visits DESC, total_spent DESC, name ASC LIMIT 300"
             ).fetchall()
-        customers = [row_to_customer(r) for r in rows]
+            bal_rows = conn.execute(
+                """
+                SELECT customer_doc,
+                       ROUND(SUM(CASE WHEN entry_type = 'charge' THEN amount ELSE -amount END), 2) AS balance
+                FROM customer_ledger
+                GROUP BY customer_doc
+                """
+            ).fetchall()
+        bal_map = {str(r["customer_doc"]): max(0.0, float(r["balance"] or 0.0)) for r in bal_rows}
+        customers = []
+        for r in rows:
+            c = row_to_customer(r)
+            c["credit_balance"] = round(bal_map.get(str(c["doc"]), 0.0), 2)
+            customers.append(c)
         if q:
             customers = [
                 c
@@ -2084,6 +2126,165 @@ def api_customers():
     if is_cloud_enabled() and saved:
         push_entity_to_cloud("customers", _customer_to_cloud(saved), on_conflict="doc")
     return jsonify({"success": True, "customer": saved})
+
+
+@app.route("/api/customers/<doc>/ledger", methods=["GET", "POST"])
+@perm_required("customers", "cashier", "reports")
+def api_customer_ledger(doc):
+    ok_doc, doc_type, clean_doc, doc_err = validate_doc(doc)
+    if not ok_doc or not doc_type:
+        return jsonify({"success": False, "error": doc_err or "Documento inválido."}), 400
+
+    if request.method == "GET":
+        maybe_pull_cloud(min_interval=2.0)
+        with get_db() as conn:
+            cust = get_customer(conn, clean_doc)
+            if not cust:
+                return jsonify({"success": False, "error": "Cliente no encontrado."}), 404
+            rows = conn.execute(
+                "SELECT * FROM customer_ledger WHERE customer_doc = ? ORDER BY timestamp DESC, rowid DESC LIMIT 200",
+                (clean_doc,),
+            ).fetchall()
+        entries = [row_to_ledger(r) for r in rows]
+        total_charged = round(sum(e["amount"] for e in entries if e["entry_type"] == "charge"), 2)
+        total_paid = round(sum(e["amount"] for e in entries if e["entry_type"] == "payment"), 2)
+        balance = round(max(0.0, total_charged - total_paid), 2)
+        cust["credit_balance"] = balance
+        return jsonify(
+            {
+                "success": True,
+                "customer": cust,
+                "balance": balance,
+                "total_charged": total_charged,
+                "total_paid": total_paid,
+                "entries": entries,
+            }
+        )
+
+    if not has_any_perm("customers", "cashier"):
+        return jsonify({"success": False, "error": "No tienes permiso para registrar movimientos de cuenta."}), 403
+
+    data = request.get_json(silent=True) or {}
+    entry_type = "payment" if str(data.get("entry_type") or "").strip().lower() == "payment" else "charge"
+    try:
+        amount = round(float(data.get("amount", 0)), 2)
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "error": "Monto inválido."}), 400
+    if amount <= 0 or amount > 1000000:
+        return jsonify({"success": False, "error": "El monto debe ser mayor a S/ 0.00."}), 400
+
+    pay_method = normalize_text(data.get("payment_method") or ("EFECTIVO" if entry_type == "payment" else "A CUENTA / FIADO"), 40).upper()
+    note = normalize_text(data.get("note") or "", 200)
+    register_in_cash = bool(data.get("register_in_cash", True)) if entry_type == "payment" else False
+
+    created_receipt = None
+    created_seq = None
+    with get_db(write=True) as conn:
+        cust = get_customer(conn, clean_doc)
+        if not cust:
+            return jsonify({"success": False, "error": "Cliente no encontrado en el directorio."}), 404
+
+        receipt_id = ""
+        if register_in_cash:
+            settings = get_all_settings(conn)
+            try:
+                tax_rate = float(settings.get("tax_rate", 18.0))
+            except Exception:
+                tax_rate = 18.0
+            divisor = 1.0 + (tax_rate / 100.0) if tax_rate > 0 else 1.0
+            op_gravada = round(amount / divisor, 2) if tax_rate > 0 else amount
+            igv = round(amount - op_gravada, 2) if tax_rate > 0 else 0.0
+            created_seq = next_sequence(conn, "receipt", initial=4812)
+            receipt_id = f"RCP-{created_seq}"
+            rec_num = f"T001 - {created_seq:08d}"
+            op_num = f"#OP-{secrets.randbelow(900000) + 100000}"
+            hash_code = secrets.token_hex(5)
+            created_receipt = {
+                "id": receipt_id,
+                "number": rec_num,
+                "issued_at": time.strftime("%d/%m/%Y %H:%M:%S"),
+                "table_id": "fiado",
+                "table_name": "Abono Cuenta Corriente",
+                "mode": "ABONO FIADO",
+                "customer_name": cust["name"],
+                "customer_doc": clean_doc,
+                "customer_phone": cust.get("phone") or "",
+                "payment_method": pay_method,
+                "op_number": op_num,
+                "hash": hash_code,
+                "items": [{"name": "Abono a cuenta corriente", "qty": 1, "price": amount, "option": note}],
+                "op_gravada": op_gravada,
+                "igv": igv,
+                "total": amount,
+            }
+            conn.execute(
+                """
+                INSERT INTO receipts
+                (id, seq, number, issued_at, table_id, table_name, mode, customer_name, customer_doc,
+                 customer_phone, payment_method, op_number, hash, items, op_gravada, igv, total)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    created_receipt["id"],
+                    created_seq,
+                    created_receipt["number"],
+                    created_receipt["issued_at"],
+                    created_receipt["table_id"],
+                    created_receipt["table_name"],
+                    created_receipt["mode"],
+                    created_receipt["customer_name"],
+                    created_receipt["customer_doc"],
+                    created_receipt["customer_phone"],
+                    created_receipt["payment_method"],
+                    created_receipt["op_number"],
+                    created_receipt["hash"],
+                    json.dumps(created_receipt["items"], ensure_ascii=False),
+                    created_receipt["op_gravada"],
+                    created_receipt["igv"],
+                    created_receipt["total"],
+                ),
+            )
+
+        lg_id = f"ldg_{int(time.time())}_{uuid.uuid4().hex[:6]}"
+        lg_ts = time.time()
+        lg_now = time.strftime("%d/%m/%Y %H:%M")
+        conn.execute(
+            """
+            INSERT INTO customer_ledger
+            (id, customer_doc, entry_type, amount, payment_method, note, receipt_id, created_at, timestamp)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (lg_id, clean_doc, entry_type, amount, pay_method, note, receipt_id, lg_now, lg_ts),
+        )
+        saved_entry = row_to_ledger(conn.execute("SELECT * FROM customer_ledger WHERE id = ?", (lg_id,)).fetchone())
+        rows = conn.execute(
+            "SELECT * FROM customer_ledger WHERE customer_doc = ? ORDER BY timestamp DESC, rowid DESC LIMIT 200",
+            (clean_doc,),
+        ).fetchall()
+
+    if is_cloud_enabled():
+        if not push_entity_to_cloud("customer_ledger", _ledger_to_cloud(saved_entry), on_conflict="id"):
+            ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
+            push_entity_to_cloud("customer_ledger", _ledger_to_cloud(saved_entry), on_conflict="id")
+        if created_receipt and created_seq is not None:
+            push_entity_to_cloud("receipts", _receipt_to_cloud({**created_receipt, "seq": created_seq}))
+            push_entity_to_cloud("sequences", {"name": "receipt", "val": created_seq}, on_conflict="name")
+
+    entries = [row_to_ledger(r) for r in rows]
+    total_charged = round(sum(e["amount"] for e in entries if e["entry_type"] == "charge"), 2)
+    total_paid = round(sum(e["amount"] for e in entries if e["entry_type"] == "payment"), 2)
+    balance = round(max(0.0, total_charged - total_paid), 2)
+    return jsonify(
+        {
+            "success": True,
+            "entry": saved_entry,
+            "balance": balance,
+            "total_charged": total_charged,
+            "total_paid": total_paid,
+            "entries": entries,
+            "receipt": created_receipt,
+        }
+    )
 
 
 @app.route("/api/customers/<doc>", methods=["GET", "PATCH", "DELETE"])

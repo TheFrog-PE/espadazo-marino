@@ -195,6 +195,20 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             created_at TEXT DEFAULT ''
         )
         """,
+        """
+        CREATE TABLE IF NOT EXISTS customer_ledger (
+            id TEXT PRIMARY KEY,
+            customer_doc TEXT NOT NULL,
+            entry_type TEXT NOT NULL,
+            amount REAL NOT NULL DEFAULT 0,
+            payment_method TEXT DEFAULT '',
+            note TEXT DEFAULT '',
+            receipt_id TEXT DEFAULT '',
+            created_at TEXT DEFAULT '',
+            timestamp REAL NOT NULL DEFAULT 0
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_ledger_doc_ts ON customer_ledger(customer_doc, timestamp)",
     ]
     for stmt in statements:
         conn.execute(stmt)
@@ -589,6 +603,20 @@ def row_to_contact(row: sqlite3.Row) -> dict:
         "track_token": row["track_token"],
         "courier_url": courier_url,
         "created_at": float(row["created_at"] or 0),
+    }
+
+
+def row_to_ledger(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "customer_doc": row["customer_doc"],
+        "entry_type": row["entry_type"],
+        "amount": round(float(row["amount"] or 0), 2),
+        "payment_method": row["payment_method"] or "",
+        "note": row["note"] or "",
+        "receipt_id": row["receipt_id"] or "",
+        "created_at": row["created_at"] or "",
+        "timestamp": float(row["timestamp"] or 0),
     }
 
 
