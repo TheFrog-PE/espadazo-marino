@@ -591,8 +591,10 @@
 
       document.getElementById('trTotal').textContent = `S/ ${Number(data.total || 0).toFixed(2)}`;
 
+      const bizName = String(data.restaurant_name || 'Espadazo Marino').trim();
+      document.title = `Seguimiento de Pedido — ${bizName}`;
       const waPhone = String(data.restaurant_phone || '51987654321').replace(/\D/g, '');
-      const waMsg = encodeURIComponent(`¡Hola Espadazo Marino! Quisiera saber cómo va mi pedido ${data.order_id} (${cur.label}).`);
+      const waMsg = encodeURIComponent(`¡Hola ${bizName}! Quisiera saber cómo va mi pedido ${data.order_id} (${cur.label}).`);
       document.getElementById('trWaLink').href = `https://wa.me/${waPhone}?text=${waMsg}`;
     }
 

@@ -289,6 +289,204 @@ def _allowed_origin(origin: str) -> bool:
     return False
 
 
+ALL_FEATURE_FLAGS = (
+    "use_tables_qr",
+    "use_kitchen_kds",
+    "use_stock",
+    "use_barcode",
+    "use_weight_measure",
+    "use_credit_ledger",
+    "use_variants",
+    "use_expiry_lots",
+)
+
+BUSINESS_PROFILES = {
+    "gastronomia": {
+        "id": "gastronomia",
+        "label": "Gastronomía",
+        "subtitle": "Restaurantes, cevicherías, cafés, pollerías, bares y dark kitchens",
+        "module_labels": {
+            "mod-1": "Comandas",
+            "mod-2": "Salón",
+            "mod-3": "Carta",
+            "mod-4": "Directorio",
+            "mod-5": "Caja",
+        },
+        "default_flags": {
+            "use_tables_qr": True,
+            "use_kitchen_kds": True,
+            "use_stock": False,
+            "use_barcode": False,
+            "use_weight_measure": False,
+            "use_credit_ledger": False,
+            "use_variants": False,
+            "use_expiry_lots": False,
+        },
+    },
+    "bodega": {
+        "id": "bodega",
+        "label": "Bodega & Minimarket",
+        "subtitle": "Bodegas, minimarkets, licorerías, verdulerías, carnicerías y pet shops",
+        "module_labels": {
+            "mod-1": "Pedidos",
+            "mod-2": "Venta Rápida",
+            "mod-3": "Almacén",
+            "mod-4": "Clientes",
+            "mod-5": "Caja",
+        },
+        "default_flags": {
+            "use_tables_qr": False,
+            "use_kitchen_kds": False,
+            "use_stock": True,
+            "use_barcode": True,
+            "use_weight_measure": True,
+            "use_credit_ledger": True,
+            "use_variants": False,
+            "use_expiry_lots": False,
+        },
+    },
+    "tienda": {
+        "id": "tienda",
+        "label": "Tienda & Ferretería",
+        "subtitle": "Ferreterías, zapaterías, ropa, librerías, bazares y electrónica",
+        "module_labels": {
+            "mod-1": "Pedidos",
+            "mod-2": "Mostrador",
+            "mod-3": "Catálogo",
+            "mod-4": "Clientes",
+            "mod-5": "Caja",
+        },
+        "default_flags": {
+            "use_tables_qr": False,
+            "use_kitchen_kds": False,
+            "use_stock": True,
+            "use_barcode": True,
+            "use_weight_measure": True,
+            "use_credit_ledger": True,
+            "use_variants": True,
+            "use_expiry_lots": False,
+        },
+    },
+    "farmacia": {
+        "id": "farmacia",
+        "label": "Botica & Farmacia",
+        "subtitle": "Farmacias, boticas, tiendas naturistas y ópticas",
+        "module_labels": {
+            "mod-1": "Despacho",
+            "mod-2": "Mostrador",
+            "mod-3": "Inventario",
+            "mod-4": "Clientes",
+            "mod-5": "Caja",
+        },
+        "default_flags": {
+            "use_tables_qr": False,
+            "use_kitchen_kds": False,
+            "use_stock": True,
+            "use_barcode": True,
+            "use_weight_measure": False,
+            "use_credit_ledger": False,
+            "use_variants": False,
+            "use_expiry_lots": True,
+        },
+    },
+}
+
+
+def _resolve_business_config(settings: dict) -> dict:
+    env_profile = str(os.environ.get("BUSINESS_PROFILE", "")).strip().lower()
+    raw_profile = str(settings.get("business_profile") or env_profile or "gastronomia").strip().lower()
+    if raw_profile not in BUSINESS_PROFILES:
+        raw_profile = "gastronomia"
+    prof = BUSINESS_PROFILES[raw_profile]
+
+    saved_flags = settings.get("feature_flags")
+    if isinstance(saved_flags, str):
+        try:
+            saved_flags = json.loads(saved_flags)
+        except Exception:
+            saved_flags = {}
+    if not isinstance(saved_flags, dict):
+        saved_flags = {}
+
+    merged_flags = {}
+    for k in ALL_FEATURE_FLAGS:
+        if k in saved_flags:
+            merged_flags[k] = bool(saved_flags[k])
+        else:
+            merged_flags[k] = bool(prof["default_flags"].get(k, False))
+
+    b_name = str(settings.get("restaurant_name") or os.environ.get("BUSINESS_NAME") or "Espadazo Marino").strip()
+    b_logo = str(settings.get("business_logo") or "").strip()
+    if "onboarding_completed" in settings:
+        onboarding_done = bool(settings.get("onboarding_completed"))
+    else:
+        # En instalaciones nuevas con env REQUIRE_ONBOARDING=1 se abre el asistente inicial
+        onboarding_done = str(os.environ.get("REQUIRE_ONBOARDING", "0")).strip().lower() not in ("1", "true", "yes")
+
+    return {
+        "restaurant_name": b_name,
+        "business_logo": b_logo,
+        "business_profile": raw_profile,
+        "profile_label": prof["label"],
+        "profile_subtitle": prof["subtitle"],
+        "module_labels": dict(prof["module_labels"]),
+        "feature_flags": merged_flags,
+        "onboarding_completed": onboarding_done,
+    }
+
+
+def _check_license_status():
+    """Control remoto de licencia SaaS via variables de entorno en Vercel (LICENSE_ACTIVE / LICENSE_EXPIRES)."""
+    raw_active = str(os.environ.get("LICENSE_ACTIVE", "1")).strip().lower()
+    if raw_active in ("0", "false", "off", "paused", "suspended", "no"):
+        return False, "Tu licencia de uso se encuentra temporalmente pausada."
+    exp_str = str(os.environ.get("LICENSE_EXPIRES", "")).strip()
+    if exp_str and re.fullmatch(r"\d{4}-\d{2}-\d{2}", exp_str):
+        today_str = time.strftime("%Y-%m-%d")
+        if today_str > exp_str:
+            return False, f"Tu periodo de suscripción venció el {exp_str}."
+    return True, ""
+
+
+def _render_license_suspended_html(reason: str) -> str:
+    contact = str(os.environ.get("LICENSE_CONTACT", "The Frog S.A.C.")).strip()
+    wa_raw = re.sub(r"\D", "", str(os.environ.get("LICENSE_WHATSAPP", "")))
+    wa_btn = (
+        f'<a href="https://wa.me/{wa_raw}?text=Hola%2C%20deseo%20reactivar%20mi%20licencia%20del%20sistema." '
+        f'target="_blank" rel="noopener" style="display:inline-block;margin-top:18px;padding:12px 22px;'
+        f'border-radius:12px;background:#25D366;color:#fff;font-weight:700;text-decoration:none;">'
+        f'Contactar a Soporte por WhatsApp</a>'
+        if len(wa_raw) >= 9
+        else ""
+    )
+    return f"""<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Licencia Pausada — {contact}</title></head>
+<body style="margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0B111A;color:#F1F5F9;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <div style="max-width:440px;width:100%;background:#151D2A;border:1px solid #29384D;border-radius:18px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.4);">
+    <div style="width:52px;height:52px;border-radius:14px;background:rgba(224,93,56,0.16);color:#E05D38;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:24px;font-weight:800;">!</div>
+    <h1 style="margin:0 0 10px;font-size:1.3rem;">Servicio temporalmente pausado</h1>
+    <p style="margin:0 0 12px;color:#94A3B8;font-size:0.92rem;line-height:1.5;">{reason}</p>
+    <p style="margin:0;color:#CBD5E1;font-size:0.84rem;line-height:1.5;">Tus datos y registros están seguros y respaldados. Comunícate con <strong>{contact}</strong> para reactivar el acceso.</p>
+    {wa_btn}
+  </div>
+</body></html>"""
+
+
+@app.before_request
+def enforce_license_guard():
+    if request.method == "OPTIONS":
+        return None
+    if request.path in ("/api/health",) or request.path.startswith("/assets/"):
+        return None
+    ok, reason = _check_license_status()
+    if not ok:
+        if request.path.startswith("/api/"):
+            return jsonify({"success": False, "license_suspended": True, "error": reason}), 402
+        return app.response_class(_render_license_suspended_html(reason), status=402, mimetype="text/html")
+    return None
+
+
 @app.after_request
 def add_security_and_cache_headers(response):
     if request.path.startswith("/api/") or request.path in ("/admin",) or request.path.startswith("/seguimiento"):
@@ -614,22 +812,89 @@ def api_login():
 
 @app.route("/api/public/config", methods=["GET"])
 def api_public_config():
-    """Configuracion publica no sensible para la carta (WhatsApp, nombre, aviso, categorias)."""
+    """Configuracion publica no sensible para la carta (WhatsApp, nombre, rubro, aviso, categorias)."""
     maybe_pull_cloud(min_interval=5.0)
     with get_db() as conn:
         s = get_all_settings(conn)
     raw_cats = s.get("custom_categories", [])
     if not isinstance(raw_cats, list):
         raw_cats = []
+    biz = _resolve_business_config(s)
     return jsonify(
         {
-            "restaurant_name": s.get("restaurant_name", "Espadazo Marino"),
+            "restaurant_name": biz["restaurant_name"],
+            "business_logo": biz["business_logo"],
+            "business_profile": biz["business_profile"],
+            "profile_label": biz["profile_label"],
+            "module_labels": biz["module_labels"],
+            "feature_flags": biz["feature_flags"],
+            "onboarding_completed": biz["onboarding_completed"],
             "phone": s.get("phone", "51987654321"),
             "broadcast_msg": s.get("broadcast_msg", ""),
             "public_url": _resolve_base_url(s),
             "custom_categories": raw_cats,
         }
     )
+
+
+@app.route("/api/business/profile", methods=["GET", "POST"])
+@auth_required
+def api_business_profile():
+    """Obtiene o actualiza el perfil de rubro, marca blanca e interruptores de funciones."""
+    if request.method == "GET":
+        maybe_pull_cloud(min_interval=3.0)
+        with get_db() as conn:
+            s = get_all_settings(conn)
+        biz = _resolve_business_config(s)
+        return jsonify({"success": True, "config": biz, "profiles": BUSINESS_PROFILES})
+
+    if not is_admin():
+        return jsonify({"success": False, "error": "Solo el Administrador puede cambiar el perfil del negocio."}), 403
+
+    data = request.get_json(silent=True) or {}
+    raw_profile = str(data.get("business_profile") or "").strip().lower()
+    if raw_profile and raw_profile not in BUSINESS_PROFILES:
+        return jsonify({"success": False, "error": "Rubro de negocio no válido."}), 400
+
+    b_name = normalize_text(data.get("restaurant_name") or "", 80)
+    b_logo = str(data.get("business_logo") or "").strip()[:400]
+    if b_logo and not (b_logo.startswith("/") or b_logo.startswith("assets/") or re.match(r"^https?://", b_logo, re.IGNORECASE)):
+        return jsonify({"success": False, "error": "URL de logo no válida."}), 400
+
+    cloud_rows = []
+    with get_db(write=True) as conn:
+        cur = get_all_settings(conn)
+        chosen_profile = raw_profile or str(cur.get("business_profile") or "gastronomia")
+        if chosen_profile not in BUSINESS_PROFILES:
+            chosen_profile = "gastronomia"
+
+        prof_defaults = BUSINESS_PROFILES[chosen_profile]["default_flags"]
+        raw_flags = data.get("feature_flags")
+        if isinstance(raw_flags, dict):
+            clean_flags = {k: bool(raw_flags.get(k, prof_defaults.get(k, False))) for k in ALL_FEATURE_FLAGS}
+        else:
+            clean_flags = dict(prof_defaults)
+
+        set_setting(conn, "business_profile", chosen_profile)
+        set_setting(conn, "feature_flags", clean_flags)
+        set_setting(conn, "onboarding_completed", True)
+        cloud_rows.append({"key": "business_profile", "value": json.dumps(chosen_profile, ensure_ascii=False)})
+        cloud_rows.append({"key": "feature_flags", "value": json.dumps(clean_flags, ensure_ascii=False)})
+        cloud_rows.append({"key": "onboarding_completed", "value": json.dumps(True)})
+
+        if b_name:
+            set_setting(conn, "restaurant_name", b_name)
+            cloud_rows.append({"key": "restaurant_name", "value": json.dumps(b_name, ensure_ascii=False)})
+        if "business_logo" in data:
+            set_setting(conn, "business_logo", b_logo)
+            cloud_rows.append({"key": "business_logo", "value": json.dumps(b_logo, ensure_ascii=False)})
+
+        updated = get_all_settings(conn)
+
+    if is_cloud_enabled():
+        push_entity_to_cloud("settings", cloud_rows, on_conflict="key")
+
+    return jsonify({"success": True, "config": _resolve_business_config(updated), "profiles": BUSINESS_PROFILES})
 
 
 @app.route("/api/categories", methods=["POST"])

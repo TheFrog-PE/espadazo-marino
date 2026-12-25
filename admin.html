@@ -6745,6 +6745,108 @@
         max-width: none !important;
       }
     }
+    /* ============================================================
+       MODAL MULTI-RUBRO Y MARCA BLANCA (4 ARQUETIPOS + FLAGS)
+       ============================================================ */
+    .biz-profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    @media (max-width: 540px) {
+      .biz-profile-grid { grid-template-columns: 1fr; }
+    }
+    .biz-profile-card {
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+    .biz-profile-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .biz-profile-card.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 6px 18px rgba(201, 83, 50, 0.15);
+    }
+    .biz-profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .biz-profile-title {
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-main);
+    }
+    .biz-profile-card.is-selected .biz-profile-title {
+      color: var(--primary);
+    }
+    .biz-profile-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+    .biz-profile-card.is-selected .biz-profile-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .biz-profile-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .biz-flag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 6px;
+    }
+    @media (max-width: 540px) {
+      .biz-flag-grid { grid-template-columns: 1fr; }
+    }
+    .biz-flag-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .biz-flag-item input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -6880,6 +6982,7 @@
           <button type="button" class="mob-set-save-btn" onclick="saveMobileSettingField('admin_pin', 'mobSetPin', 'PIN actualizado')">Guardar</button>
         </div>
       </div>
+      <button type="button" class="mob-set-adv-link" onclick="closeMobileNavDrawer(); openBusinessProfileModal();" style="margin-bottom:4px;">Rubro y Marca del Negocio →</button>
       <button type="button" class="mob-set-adv-link" onclick="closeMobileNavDrawer(); openSettingsModal();">Abrir configuración avanzada completa →</button>
     </div>
 
@@ -7880,7 +7983,7 @@
   <footer class="admin-footer">
     <div class="footer-inner">
       <span>Sistema creado por <strong>The Frog S.A.C</strong> • Todos los derechos reservados</span>
-      <span>Espadazo Marino • Plataforma Operativa v2.5</span>
+      <span id="adminFooterBrand">Espadazo Marino • Plataforma Operativa v2.6</span>
     </div>
   </footer>
 
@@ -7900,6 +8003,18 @@
         <button class="modal-close" onclick="closeSettingsModal()" title="Cerrar">&times;</button>
       </div>
       <div class="modal-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; border-radius:12px; background:var(--surface-subtle); border:1px solid var(--border); margin-bottom:12px; flex-wrap:wrap;">
+          <div style="min-width:0;">
+            <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Rubro y Marca Blanca</div>
+            <div style="display:flex; align-items:center; gap:7px; margin-top:2px; flex-wrap:wrap;">
+              <strong id="settingsBizNameLabel" style="font-size:0.9rem; color:var(--text-main);">Espadazo Marino</strong>
+              <span id="settingsBizProfileBadge" style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--primary-light); color:var(--primary);">Gastronomía</span>
+            </div>
+          </div>
+          <button type="button" class="btn-action" onclick="closeSettingsModal(); openBusinessProfileModal();" style="font-size:0.75rem; white-space:nowrap;">
+            Cambiar Rubro / Marca
+          </button>
+        </div>
         <div class="modal-info-banner">
           <div class="banner-title">
             <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -7969,6 +8084,95 @@
         <button class="btn-action primary" onclick="saveSettings()">
           <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
           Guardar Ajustes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RUBRO DE NEGOCIO Y MARCA BLANCA (4 ARQUETIPOS) -->
+  <div class="modal-backdrop" id="businessProfileModal" onclick="if(event.target===this) closeBusinessProfileModal()">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <h3 style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800;">Rubro y Marca del Negocio</h3>
+        </div>
+        <button class="modal-close" onclick="closeBusinessProfileModal()" title="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
+        <div class="form-group">
+          <label>Nombre Comercial del Negocio</label>
+          <span class="form-hint">Se mostrará en el panel, tickets, carta/catálogo público y seguimiento de clientes.</span>
+          <input type="text" id="bizNameInput" maxlength="80" placeholder="Ej: Espadazo Marino, Bodega Doña Rosa, Ferretería El Sol">
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label>Elige el Arquetipo de tu Negocio</label>
+          <span class="form-hint">Adapta automáticamente los nombres de los 5 módulos Bento y preconfigura las funciones ideales.</span>
+          <div class="biz-profile-grid" id="bizProfileCardsGrid">
+            <button type="button" class="biz-profile-card" data-profile="gastronomia" onclick="selectBusinessProfileCard('gastronomia')">
+              <div class="biz-profile-head">
+                <span class="biz-profile-title">
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  Gastronomía
+                </span>
+                <span class="biz-profile-check">✓</span>
+              </div>
+              <span class="biz-profile-sub">Restaurantes, cevicherías, cafés, pollerías, bares y dark kitchens.</span>
+            </button>
+            <button type="button" class="biz-profile-card" data-profile="bodega" onclick="selectBusinessProfileCard('bodega')">
+              <div class="biz-profile-head">
+                <span class="biz-profile-title">
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  Bodega &amp; Minimarket
+                </span>
+                <span class="biz-profile-check">✓</span>
+              </div>
+              <span class="biz-profile-sub">Bodegas, minimarkets, licorerías, verdulerías, carnicerías y pet shops.</span>
+            </button>
+            <button type="button" class="biz-profile-card" data-profile="tienda" onclick="selectBusinessProfileCard('tienda')">
+              <div class="biz-profile-head">
+                <span class="biz-profile-title">
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  Tienda &amp; Ferretería
+                </span>
+                <span class="biz-profile-check">✓</span>
+              </div>
+              <span class="biz-profile-sub">Ferreterías, zapaterías, ropa, librerías, bazares y electrónica.</span>
+            </button>
+            <button type="button" class="biz-profile-card" data-profile="farmacia" onclick="selectBusinessProfileCard('farmacia')">
+              <div class="biz-profile-head">
+                <span class="biz-profile-title">
+                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+                  Botica &amp; Farmacia
+                </span>
+                <span class="biz-profile-check">✓</span>
+              </div>
+              <span class="biz-profile-sub">Farmacias, boticas, tiendas naturistas y ópticas.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);">
+          <label>Interruptores de Funciones (Personalizable)</label>
+          <span class="form-hint">Puedes activar o desactivar capacidades puntuales según la realidad de tu negocio.</span>
+          <div class="biz-flag-grid" id="bizFlagsGrid">
+            <label class="biz-flag-item"><input type="checkbox" value="use_tables_qr"><span>Mesas y Códigos QR</span></label>
+            <label class="biz-flag-item"><input type="checkbox" value="use_kitchen_kds"><span>Comandas en Cocina (KDS)</span></label>
+            <label class="biz-flag-item"><input type="checkbox" value="use_stock"><span>Control de Stock / Almacén</span></label>
+            <label class="biz-flag-item"><input type="checkbox" value="use_barcode"><span>Escáner Código de Barras</span></label>
+            <label class="biz-flag-item"><input type="checkbox" value="use_weight_measure"><span>Venta por Peso / Medida</span></label>
+            <label class="biz-flag-item"><input type="checkbox" value="use_credit_ledger"><span>Fiado / Cuenta del Cliente</span></label>
+            <label class="biz-flag-item"><input type="checkbox" value="use_variants"><span>Variantes (Talla / Color)</span></label>
+            <label class="biz-flag-item"><input type="checkbox" value="use_expiry_lots"><span>Lotes y Vencimientos</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-action" onclick="closeBusinessProfileModal()">Cancelar</button>
+        <button type="button" class="btn-action primary" id="btnSaveBizProfile" onclick="saveBusinessProfile()">
+          <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Guardar Perfil de Negocio
         </button>
       </div>
     </div>
@@ -12658,7 +12862,140 @@
     initTheme();
     renderDishPhotoSlots();
 
+    // ========================================================
+    // PERFIL DE NEGOCIO MULTI-RUBRO Y MARCA BLANCA
+    // ========================================================
+    let currentBusinessConfig = null;
+    let businessProfilesCatalog = {};
+    let selectedModalProfileId = 'gastronomia';
+
+    function setModuleHeaderTitle(modId, label) {
+      const titleEl = document.querySelector(`#${modId} .bento-title`);
+      if (titleEl && label) {
+        const svg = titleEl.querySelector('svg');
+        titleEl.innerHTML = '';
+        if (svg) titleEl.appendChild(svg);
+        titleEl.appendChild(document.createTextNode(' ' + label));
+      }
+      document.querySelectorAll(`#expandedModuleSwitcher [data-mod="${modId}"] span, #mobileBentoNav [data-mod="${modId}"] span`).forEach(sp => {
+        sp.textContent = label;
+      });
+    }
+
+    function applyBusinessProfileUI(cfg) {
+      if (!cfg) return;
+      currentBusinessConfig = cfg;
+      const bName = String(cfg.restaurant_name || 'Espadazo Marino').trim();
+      document.title = `${bName} — Panel Operativo`;
+      const footerBrand = document.getElementById('adminFooterBrand');
+      if (footerBrand) footerBrand.textContent = `${bName} • Plataforma Operativa v2.6`;
+      const loginH2 = document.querySelector('#adminLoginOverlay h2');
+      if (loginH2) loginH2.textContent = `Acceso ${bName}`;
+      const setBizName = document.getElementById('settingsBizNameLabel');
+      if (setBizName) setBizName.textContent = bName;
+      const setBizBadge = document.getElementById('settingsBizProfileBadge');
+      if (setBizBadge) setBizBadge.textContent = cfg.profile_label || 'Gastronomía';
+
+      const labels = cfg.module_labels || {};
+      ['mod-1', 'mod-2', 'mod-3', 'mod-4', 'mod-5'].forEach(mid => {
+        if (labels[mid]) setModuleHeaderTitle(mid, labels[mid]);
+      });
+      document.documentElement.setAttribute('data-business-profile', cfg.business_profile || 'gastronomia');
+    }
+
+    async function loadBusinessProfile() {
+      try {
+        const res = await fetch('/api/business/profile', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.success && data.config) {
+          businessProfilesCatalog = data.profiles || {};
+          applyBusinessProfileUI(data.config);
+          if (data.config.onboarding_completed === false && isAdminUser()) {
+            openBusinessProfileModal();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function selectBusinessProfileCard(profileId, skipFlagsReset) {
+      selectedModalProfileId = profileId || 'gastronomia';
+      document.querySelectorAll('#bizProfileCardsGrid .biz-profile-card').forEach(card => {
+        card.classList.toggle('is-selected', card.getAttribute('data-profile') === selectedModalProfileId);
+      });
+      if (!skipFlagsReset && businessProfilesCatalog[selectedModalProfileId]) {
+        const defaults = businessProfilesCatalog[selectedModalProfileId].default_flags || {};
+        document.querySelectorAll('#bizFlagsGrid input[type="checkbox"]').forEach(cb => {
+          cb.checked = !!defaults[cb.value];
+        });
+      }
+    }
+
+    async function openBusinessProfileModal() {
+      if (!isAdminUser()) {
+        showAppToast('Solo el Administrador puede cambiar el rubro del negocio.', 'warn');
+        return;
+      }
+      if (!currentBusinessConfig) await loadBusinessProfile();
+      const cfg = currentBusinessConfig || { restaurant_name: 'Espadazo Marino', business_profile: 'gastronomia', feature_flags: {} };
+      const nameInp = document.getElementById('bizNameInput');
+      if (nameInp) nameInp.value = cfg.restaurant_name || '';
+      selectBusinessProfileCard(cfg.business_profile || 'gastronomia', true);
+      const flags = cfg.feature_flags || {};
+      document.querySelectorAll('#bizFlagsGrid input[type="checkbox"]').forEach(cb => {
+        cb.checked = !!flags[cb.value];
+      });
+      const modal = document.getElementById('businessProfileModal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeBusinessProfileModal() {
+      const modal = document.getElementById('businessProfileModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    async function saveBusinessProfile() {
+      const btn = document.getElementById('btnSaveBizProfile');
+      const nameInp = document.getElementById('bizNameInput');
+      const restaurant_name = (nameInp ? nameInp.value : '').trim();
+      if (restaurant_name.length < 2) {
+        showAppToast('Ingresa el nombre comercial del negocio.', 'warn');
+        if (nameInp) nameInp.focus();
+        return;
+      }
+      const feature_flags = {};
+      document.querySelectorAll('#bizFlagsGrid input[type="checkbox"]').forEach(cb => {
+        feature_flags[cb.value] = !!cb.checked;
+      });
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+      try {
+        const res = await fetch('/api/business/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            restaurant_name,
+            business_profile: selectedModalProfileId,
+            feature_flags
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAppToast(data.error || 'No se pudo guardar el perfil.', 'err');
+          return;
+        }
+        applyBusinessProfileUI(data.config);
+        closeBusinessProfileModal();
+        showAppToast(`Perfil "${data.config.profile_label}" aplicado correctamente.`, 'ok');
+      } catch (e) {
+        showAppToast('Error de conexión al guardar el perfil.', 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+      }
+    }
+
     function startDashboardAfterAuth() {
+      loadBusinessProfile();
       loadStats();
       if (hasPerm('mod1_kitchen') || hasPerm('reports') || hasPerm('mod2_tables') || hasPerm('cashier')) {
         loadOrders();

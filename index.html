@@ -2247,6 +2247,13 @@
         const res = await fetch('/api/public/config?_=' + Date.now(), { cache: 'no-store' });
         if (res.ok) {
           const cfg = await res.json();
+          if (cfg.restaurant_name) {
+            window._businessName = String(cfg.restaurant_name).trim();
+            document.title = `${window._businessName} — Carta & Catálogo Digital`;
+          }
+          if (cfg.business_profile) {
+            document.documentElement.setAttribute('data-business-profile', cfg.business_profile);
+          }
           if (cfg.phone) {
             waPhone = String(cfg.phone).replace(/\D/g, '') || waPhone;
             const fp = document.getElementById('footerPhoneDisplay');
