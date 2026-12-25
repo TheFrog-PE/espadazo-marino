@@ -166,6 +166,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             reference TEXT DEFAULT '',
             doc TEXT DEFAULT '',
             track_token TEXT UNIQUE NOT NULL,
+            courier_url TEXT DEFAULT '',
             created_at REAL DEFAULT 0
         )
         """,
@@ -201,6 +202,10 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     order_cols = {r[1] for r in conn.execute("PRAGMA table_info(orders)").fetchall()}
     if "stage" not in order_cols:
         conn.execute("ALTER TABLE orders ADD COLUMN stage TEXT NOT NULL DEFAULT ''")
+    # Migracion: enlace de seguimiento en vivo de motorizado (Yango / inDrive)
+    contact_cols = {r[1] for r in conn.execute("PRAGMA table_info(order_contacts)").fetchall()}
+    if "courier_url" not in contact_cols:
+        conn.execute("ALTER TABLE order_contacts ADD COLUMN courier_url TEXT DEFAULT ''")
     # Migracion de seguridad: limpiar cualquier PIN en texto plano heredado en staff_users
     staff_cols = {r[1] for r in conn.execute("PRAGMA table_info(staff_users)").fetchall()}
     if "pin_plain" not in staff_cols:
@@ -570,6 +575,10 @@ def upsert_customer(
 
 
 def row_to_contact(row: sqlite3.Row) -> dict:
+    try:
+        courier_url = row["courier_url"] or ""
+    except Exception:
+        courier_url = ""
     return {
         "order_id": row["order_id"],
         "name": row["name"] or "",
@@ -578,6 +587,7 @@ def row_to_contact(row: sqlite3.Row) -> dict:
         "reference": row["reference"] or "",
         "doc": row["doc"] or "",
         "track_token": row["track_token"],
+        "courier_url": courier_url,
         "created_at": float(row["created_at"] or 0),
     }
 

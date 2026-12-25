@@ -1363,6 +1363,43 @@ def api_orders():
     return jsonify(resp)
 
 
+def _sanitize_courier_url(raw_url):
+    """Valida y limpia un enlace de seguimiento externo (Yango, inDrive, etc.). Devuelve (ok, url, error)."""
+    txt = str(raw_url or "").strip()
+    if not txt:
+        return True, "", ""
+    # Si el texto pegado desde WhatsApp/app incluye mensaje + URL, extraer la primera URL http(s)
+    m = re.search(r"https?://[^\s<>\"']+", txt, re.IGNORECASE)
+    if m:
+        txt = m.group(0).rstrip(".,;)")
+    if len(txt) > 600:
+        return False, "", "El enlace es demasiado largo (máx. 600 caracteres)."
+    try:
+        parsed = urlparse(txt)
+        if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc or "." not in parsed.netloc:
+            return False, "", "Ingresa un enlace válido que empiece con https:// (ej. link de compartir viaje de Yango o inDrive)."
+    except Exception:
+        return False, "", "Formato de enlace no válido."
+    return True, txt, ""
+
+
+def _detect_courier_provider(url: str) -> str:
+    low = str(url or "").lower()
+    if not low:
+        return ""
+    if "yango" in low or "yandex" in low:
+        return "Yango"
+    if "indrive" in low or "indriver" in low:
+        return "inDrive"
+    if "uber" in low:
+        return "Uber"
+    if "pedidosya" in low:
+        return "PedidosYa"
+    if "rappi" in low:
+        return "Rappi"
+    return "Motorizado"
+
+
 @app.route("/api/orders/<order_id>", methods=["PATCH", "DELETE"])
 @perm_required("mod1_kitchen", "cashier")
 def api_order_detail(order_id):
@@ -1370,6 +1407,7 @@ def api_order_detail(order_id):
         return jsonify({"success": False, "error": "Solo el Administrador puede eliminar comandas."}), 403
     target = None
     target_row = None
+    updated_contact_row = None
     with get_db(write=True) as conn:
         if request.method == "DELETE":
             conn.execute("DELETE FROM orders WHERE id = ?", (order_id,))
@@ -1381,13 +1419,29 @@ def api_order_detail(order_id):
             target = row_to_order(row)
             data = request.get_json(silent=True) or {}
 
-            if target.get("paid", False) and not data.get("force"):
+            if target.get("paid", False) and not data.get("force") and "courier_url" not in data:
                 return jsonify({"success": False, "error": "La comanda ya fue cobrada y finalizada."}), 409
 
             new_stage = target.get("stage") or ""
             new_status = target["status"]
             new_paid = 1 if target.get("paid") else 0
             new_paid_at = target.get("paid_at") or ""
+
+            if "courier_url" in data:
+                ok_url, clean_courier_url, url_err = _sanitize_courier_url(data.get("courier_url"))
+                if not ok_url:
+                    return jsonify({"success": False, "error": url_err}), 400
+                c_existing = conn.execute("SELECT * FROM order_contacts WHERE order_id = ?", (order_id,)).fetchone()
+                if c_existing:
+                    conn.execute(
+                        "UPDATE order_contacts SET courier_url = ? WHERE order_id = ?",
+                        (clean_courier_url, order_id),
+                    )
+                    c_fresh = conn.execute("SELECT * FROM order_contacts WHERE order_id = ?", (order_id,)).fetchone()
+                    updated_contact_row = dict(c_fresh) if c_fresh else None
+                if clean_courier_url and "stage" not in data and new_stage in ("", "espera", "preparando") and not new_paid:
+                    new_stage = "camino"
+                    new_status = "pedido"
 
             if "stage" in data and data["stage"] in STAGES:
                 new_stage = data["stage"]
@@ -1396,7 +1450,7 @@ def api_order_detail(order_id):
                 new_status = data["status"]
                 if new_stage:
                     new_stage = "entregado" if new_status == "entregado" else ("preparando" if new_stage == "entregado" else new_stage)
-            elif "paid" not in data:
+            elif "paid" not in data and "courier_url" not in data:
                 new_status = "entregado" if target["status"] == "pedido" else "pedido"
                 if new_stage:
                     new_stage = "entregado" if new_status == "entregado" else "preparando"
@@ -1416,14 +1470,21 @@ def api_order_detail(order_id):
             target["stage"] = new_stage
             target["paid"] = bool(new_paid)
             target["paid_at"] = new_paid_at
+            if updated_contact_row:
+                target["contact"] = row_to_contact(updated_contact_row)
             target_row = dict(conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone())
 
     if is_cloud_enabled():
         if request.method == "DELETE":
             delete_entity_from_cloud("orders", "id", order_id)
             delete_entity_from_cloud("order_contacts", "order_id", order_id)
-        elif target_row:
-            push_entity_to_cloud("orders", _order_to_cloud(target_row))
+        else:
+            if target_row:
+                push_entity_to_cloud("orders", _order_to_cloud(target_row))
+            if updated_contact_row:
+                if not push_entity_to_cloud("order_contacts", _contact_to_cloud(updated_contact_row), on_conflict="order_id"):
+                    ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
+                    push_entity_to_cloud("order_contacts", _contact_to_cloud(updated_contact_row), on_conflict="order_id")
 
     if request.method == "DELETE":
         return jsonify({"success": True})
@@ -1457,6 +1518,12 @@ def api_track_order(token):
     parts = [p for p in full_name.split() if p]
     short_name = f"{parts[0]} {parts[1][0]}." if len(parts) >= 2 else (parts[0] if parts else "Cliente")
 
+    courier_url = ""
+    try:
+        courier_url = str(c_row["courier_url"] or "").strip()
+    except Exception:
+        courier_url = ""
+
     return jsonify(
         {
             "success": True,
@@ -1469,6 +1536,8 @@ def api_track_order(token):
             "customer_name": short_name,
             "items": order["items"],
             "total": order["total"],
+            "courier_url": courier_url,
+            "courier_provider": _detect_courier_provider(courier_url),
             "restaurant_name": settings.get("restaurant_name", "Espadazo Marino"),
             "restaurant_phone": settings.get("phone", "51987654321"),
         }

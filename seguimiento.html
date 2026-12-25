@@ -177,6 +177,66 @@
     }
     .stage-hero-desc { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
 
+    .courier-live-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.10));
+      border: 1.5px solid rgba(16, 185, 129, 0.42);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .courier-live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .courier-live-title {
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .courier-provider-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #FFFFFF;
+    }
+    .courier-live-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .btn-courier-live {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-courier-live:hover { transform: translateY(-1px); opacity: 0.95; }
+
     .stepper {
       display: flex;
       flex-direction: column;
@@ -362,6 +422,21 @@
           <div class="stage-hero-desc" id="trHeroDesc">Recibimos tu pedido y pronto pasará a cocina.</div>
         </div>
 
+        <div id="trCourierCard" class="courier-live-card" style="display:none;">
+          <div class="courier-live-head">
+            <div class="courier-live-title">
+              <span class="live-dot"></span>
+              Motorizado en ruta
+            </div>
+            <span class="courier-provider-pill" id="trCourierProvider">Yango</span>
+          </div>
+          <div class="courier-live-desc">Mira la ubicación en tiempo real de tu repartidor desde el mapa oficial:</div>
+          <a id="trCourierLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-courier-live">
+            <svg class="line-ico" width="17" height="17" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            Seguir a mi motorizado en vivo
+          </a>
+        </div>
+
         <div class="stepper" id="trStepper"></div>
       </div>
 
@@ -473,6 +548,21 @@
       if (cur.key === 'entregado') {
         pill.innerHTML = `${SVG_CHECK_SM} Completado`;
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }
+
+      const courierCard = document.getElementById('trCourierCard');
+      const courierLink = document.getElementById('trCourierLink');
+      const courierProv = document.getElementById('trCourierProvider');
+      const rawCourierUrl = String(data.courier_url || '').trim();
+      const validCourierUrl = /^https?:\/\//i.test(rawCourierUrl) ? rawCourierUrl : '';
+      if (courierCard && courierLink) {
+        if (validCourierUrl && cur.key !== 'entregado') {
+          courierLink.href = validCourierUrl;
+          if (courierProv) courierProv.textContent = data.courier_provider || 'En vivo';
+          courierCard.style.display = 'flex';
+        } else {
+          courierCard.style.display = 'none';
+        }
       }
 
       document.getElementById('trStepper').innerHTML = STAGES_META.map((s, idx) => {

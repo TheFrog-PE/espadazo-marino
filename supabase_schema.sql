@@ -84,8 +84,10 @@ CREATE TABLE IF NOT EXISTS public.order_contacts (
     reference TEXT DEFAULT '',
     doc TEXT DEFAULT '',
     track_token TEXT UNIQUE NOT NULL,
+    courier_url TEXT DEFAULT '',
     created_at DOUBLE PRECISION DEFAULT 0
 );
+ALTER TABLE public.order_contacts ADD COLUMN IF NOT EXISTS courier_url TEXT DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS public.customers (
     doc TEXT PRIMARY KEY,

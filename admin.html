@@ -8489,6 +8489,40 @@
             trackRow.style.display = 'none';
           }
         }
+        const courierBox = document.getElementById('modalCourierBox');
+        const courierInp = document.getElementById('modalCourierUrlInput');
+        const courierBadge = document.getElementById('modalCourierStatusBadge');
+        const courierActs = document.getElementById('modalCourierActionsRow');
+        const courierOpen = document.getElementById('modalCourierOpenLink');
+        const isDeliveryOrd = (ord.service_mode || '').toLowerCase() === 'delivery' && !!ord.contact;
+        if (courierBox) {
+          if (isDeliveryOrd) {
+            const cUrl = (ord.contact && ord.contact.courier_url) ? String(ord.contact.courier_url).trim() : '';
+            if (courierInp) courierInp.value = cUrl;
+            if (cUrl) {
+              const prov = detectCourierProvider(cUrl);
+              if (courierBadge) {
+                courierBadge.textContent = `✓ ${prov} en vivo`;
+                courierBadge.style.color = '#059669';
+                courierBadge.style.borderColor = 'rgba(16,185,129,0.45)';
+                courierBadge.style.background = 'rgba(16,185,129,0.12)';
+              }
+              if (courierOpen) courierOpen.href = cUrl;
+              if (courierActs) courierActs.style.display = 'flex';
+            } else {
+              if (courierBadge) {
+                courierBadge.textContent = 'Sin enlace';
+                courierBadge.style.color = 'var(--text-muted)';
+                courierBadge.style.borderColor = 'var(--border)';
+                courierBadge.style.background = 'var(--surface)';
+              }
+              if (courierActs) courierActs.style.display = 'none';
+            }
+            courierBox.style.display = 'block';
+          } else {
+            courierBox.style.display = 'none';
+          }
+        }
       } else if (stageBox) {
         stageBox.style.display = 'none';
       }
@@ -8539,6 +8573,96 @@
       if (document.getElementById('orderDetailModal').classList.contains('active') && currentSelectedOrderId === orderId) {
         openOrderDetailModal(orderId);
       }
+    }
+
+    function detectCourierProvider(url) {
+      const low = String(url || '').toLowerCase();
+      if (!low) return '';
+      if (low.includes('yango') || low.includes('yandex')) return 'Yango';
+      if (low.includes('indrive') || low.includes('indriver')) return 'inDrive';
+      if (low.includes('uber')) return 'Uber';
+      if (low.includes('pedidosya')) return 'PedidosYa';
+      if (low.includes('rappi')) return 'Rappi';
+      return 'Motorizado';
+    }
+
+    async function saveOrderCourierUrl() {
+      const ord = (allOrdersCache || []).find(o => o.id === currentSelectedOrderId);
+      const inp = document.getElementById('modalCourierUrlInput');
+      const btn = document.getElementById('btnSaveCourierUrl');
+      if (!ord || !inp) return;
+      const rawUrl = (inp.value || '').trim();
+      if (!rawUrl) {
+        showAppToast('Pega el enlace de seguimiento de Yango o inDrive.', 'warn');
+        inp.focus();
+        return;
+      }
+      const origTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
+      try {
+        const res = await fetch(`/api/orders/${ord.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ courier_url: rawUrl })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAppToast(data.error || 'No se pudo guardar el enlace.', 'err');
+          return;
+        }
+        showAppToast('Enlace de motorizado guardado y visible para el cliente.', 'ok');
+        await loadOrders();
+        await loadStats();
+        if (document.getElementById('orderDetailModal').classList.contains('active') && currentSelectedOrderId === ord.id) {
+          openOrderDetailModal(ord.id);
+        }
+      } catch (e) {
+        showAppToast('Error de conexión al guardar enlace.', 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt || 'Guardar y En Camino'; }
+      }
+    }
+
+    async function clearOrderCourierUrl() {
+      const ord = (allOrdersCache || []).find(o => o.id === currentSelectedOrderId);
+      if (!ord) return;
+      try {
+        const res = await fetch(`/api/orders/${ord.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ courier_url: '' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAppToast(data.error || 'No se pudo quitar el enlace.', 'err');
+          return;
+        }
+        showAppToast('Enlace de motorizado eliminado.', 'ok');
+        await loadOrders();
+        if (document.getElementById('orderDetailModal').classList.contains('active') && currentSelectedOrderId === ord.id) {
+          openOrderDetailModal(ord.id);
+        }
+      } catch (e) {
+        showAppToast('Error de conexión.', 'err');
+      }
+    }
+
+    function sendOrderCourierWhatsApp() {
+      const ord = (allOrdersCache || []).find(o => o.id === currentSelectedOrderId);
+      if (!ord || !ord.contact) return;
+      const phone = String(ord.contact.phone || '').replace(/\D/g, '');
+      if (!phone || phone.length < 9) {
+        showAppToast('Este pedido no tiene un número de WhatsApp válido.', 'warn');
+        return;
+      }
+      const cUrl = String(ord.contact.courier_url || '').trim();
+      const prov = detectCourierProvider(cUrl) || 'Motorizado';
+      const lines = [
+        `¡Hola ${ord.contact.name || 'Cliente'}! Tu pedido *${ord.id}* de *Espadazo Marino* ya está en camino 🛵`,
+      ];
+      if (cUrl) lines.push(`📍 Sigue al motorizado (${prov}) en vivo aquí:\n${cUrl}`);
+      if (ord.track_url) lines.push(`📋 Estado de tu pedido:\n${ord.track_url}`);
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n\n'))}`, '_blank', 'noopener');
     }
 
     function copyOrderTrackUrl() {
@@ -9298,13 +9422,17 @@
             `;
           }
 
+          const courierBadgeHtml = (ord.contact && ord.contact.courier_url)
+            ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:0.62rem; font-weight:800; color:#059669; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); padding:1px 6px; border-radius:999px; white-space:nowrap;">● ${escHtml(detectCourierProvider(ord.contact.courier_url))}</span>`
+            : '';
+
           return `
             <div class="order-card ${cardStateClass}" onclick="openOrderDetailModal('${ord.id}')" title="Clic para ver resumen detallado de comanda">
               <div>
                 <div class="order-head">
                   <span class="order-table-title">
                     <svg class="line-ico" width="12" height="12" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                    ${escHtml(ord.table_name || 'Mesa')} ${serviceTagHtml} <span class="order-id-label">${ord.id}</span>
+                    ${escHtml(ord.table_name || 'Mesa')} ${serviceTagHtml} ${courierBadgeHtml} <span class="order-id-label">${ord.id}</span>
                   </span>
                   <span class="order-time-text">
                     <svg class="line-ico" width="11" height="11" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
@@ -12631,6 +12759,27 @@
           <div id="modalOrderTrackRow" style="display:none; margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
             <a id="modalOrderTrackOpen" href="#" target="_blank" rel="noopener" class="btn-action" style="text-decoration:none; font-size:0.76rem;">Ver Seguimiento</a>
             <button type="button" class="btn-action" onclick="copyOrderTrackUrl()" style="font-size:0.76rem;">Copiar Enlace</button>
+          </div>
+          <div id="modalCourierBox" style="display:none; margin-top:12px; padding:12px; border-radius:10px; background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.28);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.8rem; color:var(--text-main); display:inline-flex; align-items:center; gap:6px;">
+                <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24" style="color:#059669;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Enlace de Motorizado (Yango / inDrive)
+              </strong>
+              <span id="modalCourierStatusBadge" style="font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--surface); border:1px solid var(--border); color:var(--text-muted);">Sin enlace</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input type="url" id="modalCourierUrlInput" placeholder="Pega aquí el link de compartir viaje (Yango, inDrive...)" style="flex:1; min-width:200px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); font-family:inherit; font-size:0.8rem;">
+              <button type="button" id="btnSaveCourierUrl" class="btn-action primary" onclick="saveOrderCourierUrl()" style="font-size:0.76rem; white-space:nowrap;">Guardar y En Camino</button>
+            </div>
+            <div id="modalCourierActionsRow" style="display:none; margin-top:8px; gap:6px; flex-wrap:wrap; align-items:center;">
+              <a id="modalCourierOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-action" style="text-decoration:none; font-size:0.74rem; color:#059669; border-color:rgba(16,185,129,0.4);">Abrir Mapa</a>
+              <button type="button" class="btn-action" onclick="sendOrderCourierWhatsApp()" style="font-size:0.74rem; background:#25D366; color:#FFFFFF; border-color:#25D366;">Enviar por WhatsApp</button>
+              <button type="button" class="btn-action" onclick="clearOrderCourierUrl()" style="font-size:0.74rem; color:#E11D48; border-color:rgba(225,29,72,0.3);">Quitar</button>
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted); margin-top:6px;">
+              Tip: Puedes pegar el texto completo que copia Yango o inDrive al pulsar "Compartir viaje"; el sistema extrae el enlace automáticamente.
+            </div>
           </div>
         </div>
 

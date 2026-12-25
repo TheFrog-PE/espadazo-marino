@@ -502,6 +502,7 @@ def _contact_to_cloud(c: dict) -> dict:
         "reference": str(c.get("reference") or ""),
         "doc": str(c.get("doc") or ""),
         "track_token": str(c["track_token"]),
+        "courier_url": str(c.get("courier_url") or ""),
         "created_at": float(c.get("created_at") or 0),
     }
 
@@ -661,8 +662,8 @@ def _upsert_local_contact(conn, c: dict) -> None:
     conn.execute(
         """
         INSERT OR REPLACE INTO order_contacts
-        (order_id, name, phone, address, reference, doc, track_token, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        (order_id, name, phone, address, reference, doc, track_token, courier_url, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             str(c["order_id"]),
@@ -672,6 +673,7 @@ def _upsert_local_contact(conn, c: dict) -> None:
             str(c.get("reference") or ""),
             str(c.get("doc") or ""),
             str(c["track_token"]),
+            str(c.get("courier_url") or ""),
             float(c.get("created_at") or 0),
         ),
     )
