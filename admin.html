@@ -7087,6 +7087,10 @@
           </h2>
         </div>
         <div class="header-actions">
+          <button id="btnOpenQuickPos" class="btn-module-cta" onclick="openQuickPosModal()" style="display:none; background:var(--green-status); color:#FFFFFF; border-color:var(--green-status);" title="Abrir Caja Rápida con escáner y peso">
+            <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 5v14M8 5v14M12 5v14M17 5v14M21 5v14"/></svg>
+            Venta Rápida
+          </button>
           <button class="btn-module-cta blue" onclick="openTableModal()">
             <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Crear Mesa
@@ -7292,6 +7296,39 @@
             <div class="form-group">
               <label for="dishBadgeInput">Insignia Destacada</label>
               <input type="text" id="dishBadgeInput" value="RECOMENDADO" placeholder="RECOMENDADO / CLÁSICO DEL PUERTO">
+            </div>
+            <div id="dishInventoryFieldsBox" style="display:none; padding-top:10px; margin-top:4px; border-top:1px dashed var(--border); flex-direction:column; gap:8px;">
+              <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--accent-blue); letter-spacing:0.04em;">Almacén, Código de Barras &amp; Medida</div>
+              <div class="form-group">
+                <label for="dishBarcodeInput">Código de Barras / SKU</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="dishBarcodeInput" maxlength="64" placeholder="Escanea o escribe el código (EAN-13 / SKU)" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault(); lookupDishByBarcodeInForm(this.value);}">
+                  <button type="button" class="btn-action" onclick="openBarcodeScanner('dish_form')" style="white-space:nowrap; font-size:0.72rem; padding:0 10px;" title="Escanear código de barras con cámara">
+                    <svg class="line-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+                    Escanear
+                  </button>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+                <div class="form-group">
+                  <label for="dishUnitInput">Unidad</label>
+                  <select id="dishUnitInput" style="width:100%;">
+                    <option value="unidad">Unidad</option>
+                    <option value="kg">Kilo (kg)</option>
+                    <option value="g">Gramo (g)</option>
+                    <option value="m">Metro (m)</option>
+                    <option value="l">Litro (L)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="dishStockInput">Stock Actual</label>
+                  <input type="number" step="0.01" min="0" id="dishStockInput" placeholder="Vacío = ilim.">
+                </div>
+                <div class="form-group">
+                  <label for="dishMinStockInput">Stock Mín.</label>
+                  <input type="number" step="0.01" min="0" id="dishMinStockInput" placeholder="Ej: 5">
+                </div>
+              </div>
             </div>
           </div>
           <div class="inline-editor-foot">
@@ -8244,6 +8281,112 @@
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-action" onclick="closeCustomerLedgerModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VENTA RAPIDA / POS (BODEGA, TIENDA, FARMACIA) -->
+  <div class="modal-backdrop" id="quickPosModal" onclick="if(event.target===this) closeQuickPosModal()">
+    <div class="modal-card" style="max-width: 680px;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--green-status);"><path d="M3 5v14M8 5v14M12 5v14M17 5v14M21 5v14"/></svg>
+          <h3 style="font-family:var(--font-heading); font-size:1.05rem; font-weight:800;">Venta Rápida / Mostrador (POS)</h3>
+        </div>
+        <button class="modal-close" onclick="closeQuickPosModal()" title="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" style="max-height:78vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <input type="text" id="posSearchInput" placeholder="Escanea código de barras (pistola USB) o busca producto por nombre..." style="flex:1; min-width:200px; padding:9px 12px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); color:var(--text-main); font-size:0.84rem;" oninput="renderPosSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault(); handlePosBarcodeEnter();}">
+          <button type="button" class="btn-action primary" onclick="openBarcodeScanner('pos')" style="white-space:nowrap; font-size:0.78rem;">
+            <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+            Escanear Cámara
+          </button>
+        </div>
+
+        <div id="posWeightCalcBox" style="display:none; padding:12px 14px; border-radius:12px; background:rgba(2,132,199,0.08); border:1.5px solid rgba(2,132,199,0.35);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong id="posWeightDishTitle" style="font-size:0.86rem; color:var(--text-main);">Producto por peso</strong>
+            <button type="button" class="btn-action" onclick="cancelPosWeightCalc()" style="height:24px; padding:0 8px; font-size:0.7rem;">Cancelar</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end;">
+            <div>
+              <label id="posWeightQtyLabel" style="display:block; font-size:0.7rem; font-weight:700; color:var(--text-muted); margin-bottom:3px;">Cantidad (kg)</label>
+              <input type="number" step="0.005" min="0.005" id="posWeightQtyInput" oninput="syncPosWeightFromQty()" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); font-weight:800;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--text-muted); margin-bottom:3px;">O ingresa Monto (S/)</label>
+              <input type="number" step="0.10" min="0.10" id="posWeightMoneyInput" oninput="syncPosWeightFromMoney()" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); font-weight:800;">
+            </div>
+            <button type="button" class="btn-action primary" onclick="confirmPosWeightItem()" style="height:36px; padding:0 14px;">Agregar</button>
+          </div>
+        </div>
+
+        <div id="posSuggestionsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; max-height:150px; overflow-y:auto;"></div>
+
+        <div style="border-top:1px dashed var(--border); padding-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted);">Carrito de Venta</strong>
+            <button type="button" class="btn-action" onclick="clearPosCart()" style="height:24px; padding:0 8px; font-size:0.68rem;">Vaciar</button>
+          </div>
+          <div id="posCartList" style="display:flex; flex-direction:column; gap:6px; max-height:170px; overflow-y:auto;"></div>
+        </div>
+
+        <div style="padding:12px 14px; border-radius:12px; background:var(--surface-subtle); border:1px solid var(--border); display:flex; flex-direction:column; gap:9px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--text-muted); margin-bottom:3px;">Medio de Pago</label>
+              <select id="posPayMethod" onchange="togglePosCreditFields()" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); font-weight:700; font-size:0.8rem;">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="YAPE / PLIN">Yape / Plin</option>
+                <option value="VISA / MASTERCARD">Visa / Mastercard</option>
+                <option value="A CUENTA / FIADO">A Cuenta / Fiado</option>
+              </select>
+            </div>
+            <div style="text-align:right; display:flex; flex-direction:column; justify-content:center;">
+              <span style="font-size:0.7rem; font-weight:700; color:var(--text-muted);">TOTAL A COBRAR</span>
+              <strong id="posTotalDisplay" style="font-family:var(--font-heading); font-size:1.55rem; color:var(--primary);">S/ 0.00</strong>
+            </div>
+          </div>
+          <div id="posCustomerFields" style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px;">
+            <input type="text" id="posCustDoc" placeholder="DNI / RUC (obligatorio si es Fiado)" style="padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); font-size:0.78rem;">
+            <input type="text" id="posCustName" placeholder="Nombre del cliente (opcional)" style="padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); font-size:0.78rem;">
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-action" onclick="closeQuickPosModal()">Cerrar</button>
+        <button type="button" id="btnSubmitQuickPos" class="btn-action primary" onclick="submitQuickPosSale()" style="background:var(--green-status); border-color:var(--green-status);">
+          Cobrar y Descontar Stock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ESCANER DE CODIGOS DE BARRAS (CAMARA TRASERA) -->
+  <div class="modal-backdrop" id="barcodeScannerModal" onclick="if(event.target===this) closeBarcodeScanner()">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+          <h3 style="font-family:var(--font-heading); font-size:1rem; font-weight:800;">Escáner de Código de Barras</h3>
+        </div>
+        <button class="modal-close" onclick="closeBarcodeScanner()" title="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <div style="position:relative; width:100%; border-radius:12px; overflow:hidden; background:#0B111A; min-height:230px; display:flex; align-items:center; justify-content:center;">
+          <video id="barcodeVideoEl" autoplay playsinline muted style="width:100%; max-height:280px; object-fit:cover; display:block;"></video>
+          <div id="barcodeFallbackReader" style="width:100%; display:none;"></div>
+          <div style="position:absolute; left:12%; right:12%; top:50%; height:2px; background:#EF4444; box-shadow:0 0 10px #EF4444; pointer-events:none;"></div>
+        </div>
+        <div id="barcodeScannerStatus" style="font-size:0.78rem; color:var(--text-muted); text-align:center;">Apunta la cámara al código de barras del producto...</div>
+        <div style="display:flex; gap:6px; width:100%;">
+          <input type="text" id="barcodeManualInput" placeholder="O escribe el código manualmente..." style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-subtle); color:var(--text-main); font-size:0.8rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitManualBarcode();}">
+          <button type="button" class="btn-action primary" onclick="submitManualBarcode()" style="font-size:0.76rem;">Usar</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-action" onclick="closeBarcodeScanner()">Cerrar Cámara</button>
       </div>
     </div>
   </div>
@@ -10616,7 +10759,17 @@
             </div>
 
             <div class="dish-card-bottom">
-              <span class="dish-price-text">S/ ${(d.price || 0).toFixed(2)}</span>
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span class="dish-price-text">S/ ${(d.price || 0).toFixed(2)}${d.unit_type && d.unit_type !== 'unidad' ? `<small style="font-size:0.65rem; font-weight:700; color:var(--text-muted);">/${escHtml(d.unit_type)}</small>` : ''}</span>
+                ${d.stock !== null && d.stock !== undefined ? (() => {
+                  const st = Number(d.stock);
+                  const minSt = Number(d.min_stock || 0);
+                  const stColor = st <= 0 ? '#DC2626' : (st <= minSt ? '#D97706' : '#059669');
+                  const stBg = st <= 0 ? 'rgba(220,38,38,0.12)' : (st <= minSt ? 'rgba(217,119,6,0.14)' : 'rgba(16,185,129,0.12)');
+                  const stLbl = st <= 0 ? 'Agotado' : `Stock: ${st}${d.unit_type && d.unit_type !== 'unidad' ? d.unit_type : ''}`;
+                  return `<span style="font-size:0.62rem; font-weight:800; color:${stColor}; background:${stBg}; padding:1px 6px; border-radius:999px; white-space:nowrap;">${stLbl}</span>`;
+                })() : ''}
+              </div>
               <div class="dish-card-actions">
                 <button class="dish-toggle-btn ${d.published ? '' : 'paused'}" onclick="togglePublishDish('${d.id}', ${d.published})" title="${d.published ? 'Publicado (clic para pausar)' : 'Pausado (clic para publicar)'}">
                   <span class="lbl-pc">${d.published ? 'Publicado' : 'Pausado'}</span>
@@ -10921,6 +11074,14 @@
       document.getElementById("dishPriceInput").value = "";
       document.getElementById("dishDescInput").value = "";
       document.getElementById("dishBadgeInput").value = "RECOMENDADO";
+      const bcEl = document.getElementById("dishBarcodeInput");
+      const unEl = document.getElementById("dishUnitInput");
+      const stEl = document.getElementById("dishStockInput");
+      const mnEl = document.getElementById("dishMinStockInput");
+      if (bcEl) bcEl.value = "";
+      if (unEl) unEl.value = "unidad";
+      if (stEl) stEl.value = "";
+      if (mnEl) mnEl.value = "";
       currentDishPhotos = [];
       renderDishPhotoSlots();
       if (allDishesCache && allDishesCache.length > 0) renderDishesGrid();
@@ -10957,6 +11118,14 @@
       document.getElementById("dishPriceInput").value = d.price;
       document.getElementById("dishDescInput").value = d.desc || '';
       document.getElementById("dishBadgeInput").value = d.badge || '';
+      const bcEl = document.getElementById("dishBarcodeInput");
+      const unEl = document.getElementById("dishUnitInput");
+      const stEl = document.getElementById("dishStockInput");
+      const mnEl = document.getElementById("dishMinStockInput");
+      if (bcEl) bcEl.value = d.barcode || '';
+      if (unEl) unEl.value = d.unit_type || 'unidad';
+      if (stEl) stEl.value = (d.stock !== null && d.stock !== undefined) ? d.stock : '';
+      if (mnEl) mnEl.value = d.min_stock || '';
 
       const existingImgs = Array.isArray(d.images) && d.images.length > 0 ? d.images : (d.img ? [d.img] : []);
       currentDishPhotos = existingImgs.slice(0, MAX_DISH_PHOTOS).map(p => ({ path: p, kb: null }));
@@ -10994,12 +11163,19 @@
       const desc = document.getElementById("dishDescInput").value.trim();
       const badge = document.getElementById("dishBadgeInput").value.trim();
 
+      const barcode = (document.getElementById("dishBarcodeInput")?.value || "").trim();
+      const unit_type = document.getElementById("dishUnitInput")?.value || "unidad";
+      const rawStockStr = (document.getElementById("dishStockInput")?.value || "").trim();
+      const stock = rawStockStr === "" ? null : parseFloat(rawStockStr);
+      const min_stock = parseFloat(document.getElementById("dishMinStockInput")?.value || "0") || 0;
+      const allowNoPhoto = !!(currentBusinessConfig && (currentBusinessConfig.business_profile !== 'gastronomia' || (currentBusinessConfig.feature_flags && currentBusinessConfig.feature_flags.use_stock)));
+
       if (!name || price <= 0) {
         alert("Por favor ingresa un nombre válido y precio mayor a 0.");
         document.getElementById("dishNameInput")?.focus();
         return;
       }
-      if (currentDishPhotos.length === 0) {
+      if (currentDishPhotos.length === 0 && !allowNoPhoto) {
         alert("Sube al menos 1 fotografía optimizada para el platillo (máximo 5).");
         return;
       }
@@ -11014,10 +11190,14 @@
           name,
           category,
           price,
-          img: imgsPayload[0],
+          img: imgsPayload[0] || '',
           images: imgsPayload,
           desc,
           badge,
+          barcode,
+          unit_type,
+          stock,
+          min_stock,
           published: prevDish ? !!prevDish.published : true
         })
       });
@@ -13132,6 +13312,12 @@
         if (labels[mid]) setModuleHeaderTitle(mid, labels[mid]);
       });
       document.documentElement.setAttribute('data-business-profile', cfg.business_profile || 'gastronomia');
+      const fl = cfg.feature_flags || {};
+      const showInv = !!(fl.use_stock || fl.use_barcode || fl.use_weight_measure);
+      const invBox = document.getElementById('dishInventoryFieldsBox');
+      if (invBox) invBox.style.display = showInv ? 'flex' : 'none';
+      const posBtn = document.getElementById('btnOpenQuickPos');
+      if (posBtn) posBtn.style.display = showInv ? 'inline-flex' : 'none';
       if (typeof renderCustomersTable === 'function' && Array.isArray(allCustomersCache) && allCustomersCache.length > 0) {
         renderCustomersTable();
       }
@@ -13226,6 +13412,376 @@
       } finally {
         if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
       }
+    }
+
+    // ========================================================
+    // VENTA RAPIDA (POS), CALCULADORA DE PESO Y ESCANER CAMARA
+    // ========================================================
+    let posCart = [];
+    let posWeightPendingDish = null;
+    let barcodeScanMode = 'pos';
+    let barcodeStream = null;
+    let barcodeRafId = null;
+    let html5QrScannerInstance = null;
+
+    function playScanBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 1150;
+        g.gain.value = 0.16;
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.09);
+      } catch (e) {}
+    }
+
+    function openQuickPosModal() {
+      posWeightPendingDish = null;
+      const wBox = document.getElementById('posWeightCalcBox');
+      if (wBox) wBox.style.display = 'none';
+      const sInp = document.getElementById('posSearchInput');
+      if (sInp) sInp.value = '';
+      renderPosSuggestions();
+      renderPosCart();
+      togglePosCreditFields();
+      document.getElementById('quickPosModal').classList.add('active');
+      setTimeout(() => sInp?.focus(), 80);
+    }
+
+    function closeQuickPosModal() {
+      document.getElementById('quickPosModal').classList.remove('active');
+    }
+
+    function togglePosCreditFields() {
+      const pay = document.getElementById('posPayMethod')?.value || 'EFECTIVO';
+      const docEl = document.getElementById('posCustDoc');
+      if (docEl) {
+        docEl.style.borderColor = pay.includes('FIADO') ? '#DC2626' : 'var(--border)';
+      }
+    }
+
+    function renderPosSuggestions() {
+      const q = (document.getElementById('posSearchInput')?.value || '').trim().toLowerCase();
+      const box = document.getElementById('posSuggestionsGrid');
+      if (!box) return;
+      const list = (allDishesCache || []).filter(d =>
+        !q ||
+        (d.name || '').toLowerCase().includes(q) ||
+        (d.barcode || '').toLowerCase().includes(q)
+      ).slice(0, 12);
+      if (!list.length) {
+        box.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:10px; font-size:0.76rem; color:var(--text-muted);">No se encontraron productos.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(d => {
+        const unitTag = d.unit_type && d.unit_type !== 'unidad' ? `/${escHtml(d.unit_type)}` : '';
+        const stkTxt = (d.stock !== null && d.stock !== undefined) ? ` • Stk: ${d.stock}` : '';
+        return `
+          <button type="button" class="btn-action" onclick="addDishToPosCart('${escHtml(d.id)}')" style="flex-direction:column; align-items:flex-start; height:auto; padding:7px 9px; text-align:left; gap:2px;">
+            <strong style="font-size:0.75rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;">${escHtml(d.name)}</strong>
+            <span style="font-size:0.68rem; color:var(--primary); font-weight:800;">S/ ${(d.price || 0).toFixed(2)}${unitTag}<span style="color:var(--text-muted); font-weight:600;">${stkTxt}</span></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function handlePosBarcodeEnter() {
+      const inp = document.getElementById('posSearchInput');
+      const raw = (inp?.value || '').trim();
+      if (!raw) return;
+      await handleScannedBarcode(raw, 'pos');
+      if (inp) inp.value = '';
+      renderPosSuggestions();
+    }
+
+    function addDishToPosCart(dishId, presetWeight) {
+      const d = (allDishesCache || []).find(x => x.id === dishId);
+      if (!d) return;
+      const isWeighted = d.unit_type && d.unit_type !== 'unidad';
+      if (isWeighted && !presetWeight) {
+        posWeightPendingDish = d;
+        document.getElementById('posWeightDishTitle').textContent = `${d.name} (S/ ${Number(d.price).toFixed(2)} / ${d.unit_type})`;
+        document.getElementById('posWeightQtyLabel').textContent = `Cantidad (${d.unit_type})`;
+        document.getElementById('posWeightQtyInput').value = '1';
+        document.getElementById('posWeightMoneyInput').value = Number(d.price).toFixed(2);
+        document.getElementById('posWeightCalcBox').style.display = 'block';
+        setTimeout(() => document.getElementById('posWeightQtyInput')?.focus(), 50);
+        return;
+      }
+      const qtyToAdd = presetWeight ? Number(presetWeight) : 1;
+      const existing = !isWeighted ? posCart.find(x => x.id === d.id) : null;
+      if (existing) {
+        existing.qty = Number((existing.qty + qtyToAdd).toFixed(3));
+      } else {
+        posCart.push({
+          id: d.id,
+          name: d.name,
+          price: Number(d.price || 0),
+          unit_type: d.unit_type || 'unidad',
+          qty: qtyToAdd
+        });
+      }
+      playScanBeep();
+      renderPosCart();
+    }
+
+    function syncPosWeightFromQty() {
+      if (!posWeightPendingDish) return;
+      const q = parseFloat(document.getElementById('posWeightQtyInput')?.value || '0') || 0;
+      document.getElementById('posWeightMoneyInput').value = (q * Number(posWeightPendingDish.price || 0)).toFixed(2);
+    }
+
+    function syncPosWeightFromMoney() {
+      if (!posWeightPendingDish) return;
+      const m = parseFloat(document.getElementById('posWeightMoneyInput')?.value || '0') || 0;
+      const p = Number(posWeightPendingDish.price || 0);
+      document.getElementById('posWeightQtyInput').value = p > 0 ? (m / p).toFixed(3) : '0';
+    }
+
+    function cancelPosWeightCalc() {
+      posWeightPendingDish = null;
+      document.getElementById('posWeightCalcBox').style.display = 'none';
+    }
+
+    function confirmPosWeightItem() {
+      if (!posWeightPendingDish) return;
+      const q = parseFloat(document.getElementById('posWeightQtyInput')?.value || '0');
+      if (!q || q <= 0) {
+        showAppToast('Ingresa una cantidad o monto válido.', 'warn');
+        return;
+      }
+      const d = posWeightPendingDish;
+      cancelPosWeightCalc();
+      addDishToPosCart(d.id, q);
+    }
+
+    function updatePosCartQty(idx, delta) {
+      if (!posCart[idx]) return;
+      posCart[idx].qty = Number((posCart[idx].qty + delta).toFixed(3));
+      if (posCart[idx].qty <= 0) posCart.splice(idx, 1);
+      renderPosCart();
+    }
+
+    function clearPosCart() {
+      posCart = [];
+      renderPosCart();
+    }
+
+    function renderPosCart() {
+      const listEl = document.getElementById('posCartList');
+      const totEl = document.getElementById('posTotalDisplay');
+      const total = posCart.reduce((acc, it) => acc + (it.price * it.qty), 0);
+      if (totEl) totEl.textContent = fmtMoney(total);
+      if (!listEl) return;
+      if (!posCart.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:14px; font-size:0.78rem; color:var(--text-muted); border:1px dashed var(--border); border-radius:10px;">Escanea o elige productos para armar la venta.</div>`;
+        return;
+      }
+      listEl.innerHTML = posCart.map((it, idx) => {
+        const sub = it.price * it.qty;
+        const unitLbl = it.unit_type && it.unit_type !== 'unidad' ? ` ${escHtml(it.unit_type)}` : 'x';
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--surface);">
+            <div style="min-width:0; flex:1;">
+              <strong style="font-size:0.8rem; color:var(--text-main);">${escHtml(it.name)}</strong>
+              <div style="font-size:0.7rem; color:var(--text-muted);">${it.qty}${unitLbl} • S/ ${it.price.toFixed(2)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <button type="button" class="btn-action" style="height:24px; width:24px; padding:0; justify-content:center;" onclick="updatePosCartQty(${idx}, -1)">-</button>
+              <button type="button" class="btn-action" style="height:24px; width:24px; padding:0; justify-content:center;" onclick="updatePosCartQty(${idx}, 1)">+</button>
+              <strong style="min-width:64px; text-align:right; font-size:0.84rem; color:var(--primary);">${fmtMoney(sub)}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitQuickPosSale() {
+      if (!posCart.length) {
+        showAppToast('Agrega al menos un producto al carrito.', 'warn');
+        return;
+      }
+      const payMethod = document.getElementById('posPayMethod')?.value || 'EFECTIVO';
+      const custDoc = (document.getElementById('posCustDoc')?.value || '').trim();
+      const custName = (document.getElementById('posCustName')?.value || '').trim();
+      const btn = document.getElementById('btnSubmitQuickPos');
+      const origTxt = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Cobrando...'; }
+      try {
+        const res = await fetch('/api/pos/quick-sale', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: posCart.map(it => ({ id: it.id, qty: it.qty })),
+            payment_method: payMethod,
+            customer_doc: custDoc,
+            customer_name: custName
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAppToast(data.error || 'No se pudo completar la venta.', 'err');
+          return;
+        }
+        posCart = [];
+        renderPosCart();
+        document.getElementById('posCustDoc').value = '';
+        document.getElementById('posCustName').value = '';
+        showAppToast(`Venta ${data.receipt?.number || ''} registrada (${fmtMoney(data.receipt?.total || 0)}).`, 'ok');
+        await Promise.all([loadDishes(), loadStats(), loadCustomers()]);
+        if (typeof loadReportsData === 'function') loadReportsData();
+      } catch (e) {
+        showAppToast('Error de conexión al cobrar.', 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      }
+    }
+
+    async function lookupDishByBarcodeInForm(code) {
+      const clean = String(code || '').trim();
+      if (!clean) return;
+      try {
+        const res = await fetch(`/api/dishes/barcode/${encodeURIComponent(clean)}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (res.ok && data.found && data.dish) {
+          editDish(data.dish.id);
+          showAppToast(`Producto encontrado: ${data.dish.name}`, 'ok');
+        } else {
+          const bcEl = document.getElementById('dishBarcodeInput');
+          if (bcEl) bcEl.value = clean;
+          showAppToast(`Código ${clean} listo para registrar nuevo producto.`, 'ok');
+        }
+      } catch (e) {}
+    }
+
+    async function handleScannedBarcode(code, mode) {
+      const clean = String(code || '').trim();
+      if (!clean) return;
+      if (mode === 'dish_form') {
+        await lookupDishByBarcodeInForm(clean);
+        return;
+      }
+      try {
+        const res = await fetch(`/api/dishes/barcode/${encodeURIComponent(clean)}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (res.ok && data.found && data.dish) {
+          addDishToPosCart(data.dish.id, data.scanned_weight || null);
+          showAppToast(`Agregado: ${data.dish.name}`, 'ok');
+        } else {
+          const localMatch = (allDishesCache || []).find(d => (d.name || '').toLowerCase().includes(clean.toLowerCase()));
+          if (localMatch) {
+            addDishToPosCart(localMatch.id);
+          } else {
+            showAppToast(`Código "${clean}" no registrado en Almacén.`, 'warn');
+          }
+        }
+      } catch (e) {
+        showAppToast('Error buscando código de barras.', 'err');
+      }
+    }
+
+    async function openBarcodeScanner(mode) {
+      barcodeScanMode = mode || 'pos';
+      document.getElementById('barcodeManualInput').value = '';
+      document.getElementById('barcodeScannerStatus').textContent = 'Activando cámara trasera...';
+      document.getElementById('barcodeScannerModal').classList.add('active');
+      await startBarcodeCamera();
+    }
+
+    async function startBarcodeCamera() {
+      stopBarcodeCamera();
+      const videoEl = document.getElementById('barcodeVideoEl');
+      const fallbackEl = document.getElementById('barcodeFallbackReader');
+      const statusEl = document.getElementById('barcodeScannerStatus');
+      if (videoEl) videoEl.style.display = 'block';
+      if (fallbackEl) { fallbackEl.style.display = 'none'; fallbackEl.innerHTML = ''; }
+
+      if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+          videoEl.srcObject = barcodeStream;
+          await videoEl.play();
+          statusEl.textContent = 'Escaneando en vivo... apunta al código de barras.';
+          const detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'] });
+          const scanLoop = async () => {
+            if (!barcodeStream) return;
+            try {
+              const codes = await detector.detect(videoEl);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                const found = codes[0].rawValue;
+                playScanBeep();
+                closeBarcodeScanner();
+                await handleScannedBarcode(found, barcodeScanMode);
+                return;
+              }
+            } catch (e) {}
+            barcodeRafId = requestAnimationFrame(scanLoop);
+          };
+          barcodeRafId = requestAnimationFrame(scanLoop);
+          return;
+        } catch (err) {
+          statusEl.textContent = 'No se pudo abrir la cámara. Verifica permisos HTTPS o escribe el código abajo.';
+          return;
+        }
+      }
+
+      // Fallback para iOS Safari / navegadores sin BarcodeDetector nativo
+      statusEl.textContent = 'Cargando lector compatible con este navegador...';
+      try {
+        if (!window.Html5Qrcode) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        if (videoEl) videoEl.style.display = 'none';
+        if (fallbackEl) fallbackEl.style.display = 'block';
+        html5QrScannerInstance = new window.Html5Qrcode('barcodeFallbackReader');
+        await html5QrScannerInstance.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 120 } },
+          async (decodedText) => {
+            playScanBeep();
+            closeBarcodeScanner();
+            await handleScannedBarcode(decodedText, barcodeScanMode);
+          },
+          () => {}
+        );
+        statusEl.textContent = 'Escaneando en vivo... apunta al código de barras.';
+      } catch (err) {
+        statusEl.textContent = 'Cámara no disponible en este dispositivo. Ingresa el código manualmente abajo.';
+      }
+    }
+
+    function stopBarcodeCamera() {
+      if (barcodeRafId) { cancelAnimationFrame(barcodeRafId); barcodeRafId = null; }
+      if (barcodeStream) {
+        barcodeStream.getTracks().forEach(t => t.stop());
+        barcodeStream = null;
+      }
+      if (html5QrScannerInstance) {
+        try { html5QrScannerInstance.stop().catch(() => {}); } catch (e) {}
+        html5QrScannerInstance = null;
+      }
+    }
+
+    function closeBarcodeScanner() {
+      stopBarcodeCamera();
+      document.getElementById('barcodeScannerModal').classList.remove('active');
+    }
+
+    async function submitManualBarcode() {
+      const code = (document.getElementById('barcodeManualInput')?.value || '').trim();
+      if (!code) return;
+      closeBarcodeScanner();
+      await handleScannedBarcode(code, barcodeScanMode);
     }
 
     function startDashboardAfterAuth() {

@@ -72,6 +72,11 @@ CREATE TABLE IF NOT EXISTS public.receipts (
     total NUMERIC NOT NULL DEFAULT 0
 );
 
+ALTER TABLE public.dishes ADD COLUMN IF NOT EXISTS barcode TEXT DEFAULT '';
+ALTER TABLE public.dishes ADD COLUMN IF NOT EXISTS stock NUMERIC DEFAULT NULL;
+ALTER TABLE public.dishes ADD COLUMN IF NOT EXISTS min_stock NUMERIC DEFAULT 0;
+ALTER TABLE public.dishes ADD COLUMN IF NOT EXISTS unit_type TEXT DEFAULT 'unidad';
+
 -- Seguimiento de pedidos (delivery / para llevar): etapa no sensible, visible para Realtime
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS stage TEXT NOT NULL DEFAULT '';
 

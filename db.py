@@ -104,7 +104,11 @@ def _create_schema(conn: sqlite3.Connection) -> None:
             desc TEXT DEFAULT '',
             options TEXT NOT NULL DEFAULT '[]',
             published INTEGER NOT NULL DEFAULT 1,
-            sort_order INTEGER NOT NULL DEFAULT 0
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            barcode TEXT DEFAULT '',
+            stock REAL DEFAULT NULL,
+            min_stock REAL DEFAULT 0,
+            unit_type TEXT DEFAULT 'unidad'
         )
         """,
         """
@@ -216,6 +220,16 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     order_cols = {r[1] for r in conn.execute("PRAGMA table_info(orders)").fetchall()}
     if "stage" not in order_cols:
         conn.execute("ALTER TABLE orders ADD COLUMN stage TEXT NOT NULL DEFAULT ''")
+    # Migracion: inventario, codigo de barras y unidad de medida en dishes
+    dish_cols = {r[1] for r in conn.execute("PRAGMA table_info(dishes)").fetchall()}
+    if "barcode" not in dish_cols:
+        conn.execute("ALTER TABLE dishes ADD COLUMN barcode TEXT DEFAULT ''")
+    if "stock" not in dish_cols:
+        conn.execute("ALTER TABLE dishes ADD COLUMN stock REAL DEFAULT NULL")
+    if "min_stock" not in dish_cols:
+        conn.execute("ALTER TABLE dishes ADD COLUMN min_stock REAL DEFAULT 0")
+    if "unit_type" not in dish_cols:
+        conn.execute("ALTER TABLE dishes ADD COLUMN unit_type TEXT DEFAULT 'unidad'")
     # Migracion: enlace de seguimiento en vivo de motorizado (Yango / inDrive)
     contact_cols = {r[1] for r in conn.execute("PRAGMA table_info(order_contacts)").fetchall()}
     if "courier_url" not in contact_cols:
@@ -442,6 +456,9 @@ def set_setting(conn: sqlite3.Connection, key: str, value) -> None:
 
 
 def row_to_dish(row: sqlite3.Row) -> dict:
+    keys = row.keys() if hasattr(row, "keys") else []
+    raw_stock = row["stock"] if "stock" in keys else None
+    stock_val = None if raw_stock is None or str(raw_stock).strip() == "" else round(float(raw_stock), 3)
     return {
         "id": row["id"],
         "name": row["name"],
@@ -453,6 +470,10 @@ def row_to_dish(row: sqlite3.Row) -> dict:
         "desc": row["desc"] or "",
         "options": json.loads(row["options"] or "[]"),
         "published": bool(row["published"]),
+        "barcode": (row["barcode"] or "") if "barcode" in keys else "",
+        "stock": stock_val,
+        "min_stock": round(float((row["min_stock"] or 0) if "min_stock" in keys else 0), 3),
+        "unit_type": (row["unit_type"] or "unidad") if "unit_type" in keys else "unidad",
     }
 
 

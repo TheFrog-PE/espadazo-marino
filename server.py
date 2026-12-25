@@ -1096,8 +1096,12 @@ def api_dishes():
         else:
             clean_imgs = []
 
+        biz_cfg = _resolve_business_config(get_all_settings(conn))
         if not clean_imgs:
-            return jsonify({"success": False, "error": "Debes subir al menos 1 fotografía (máx. 5)."}), 400
+            if biz_cfg["business_profile"] != "gastronomia" or biz_cfg["feature_flags"].get("use_stock"):
+                clean_imgs = ["assets/logo.svg"]
+            else:
+                return jsonify({"success": False, "error": "Debes subir al menos 1 fotografía (máx. 5)."}), 400
 
         options = data.get("options") or (existing.get("options") if existing else ["Ají Suave", "Ají Medio", "Ají Bravo"])
         sort_order = (
@@ -1105,6 +1109,24 @@ def api_dishes():
             if existing_row is not None
             else int(conn.execute("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM dishes").fetchone()[0])
         )
+        raw_barcode = re.sub(r"\s+", "", str(data.get("barcode") if "barcode" in data else (existing.get("barcode") if existing else "")))[:64]
+        raw_unit = str(data.get("unit_type") if "unit_type" in data else (existing.get("unit_type") if existing else "unidad")).strip().lower()
+        if raw_unit not in ("unidad", "kg", "g", "m", "l"):
+            raw_unit = "unidad"
+        raw_stock_in = data.get("stock") if "stock" in data else (existing.get("stock") if existing else None)
+        if raw_stock_in is None or str(raw_stock_in).strip() == "":
+            stock_val = None
+        else:
+            try:
+                stock_val = round(max(0.0, float(raw_stock_in)), 3)
+            except (TypeError, ValueError):
+                stock_val = None
+        raw_min_in = data.get("min_stock") if "min_stock" in data else (existing.get("min_stock") if existing else 0)
+        try:
+            min_stock_val = round(max(0.0, float(raw_min_in or 0)), 3)
+        except (TypeError, ValueError):
+            min_stock_val = 0.0
+
         new_dish = {
             "id": dish_id,
             "name": data.get("name", "Nuevo Platillo"),
@@ -1116,11 +1138,16 @@ def api_dishes():
             "desc": data.get("desc", ""),
             "options": options,
             "published": bool(data.get("published", True)),
+            "barcode": raw_barcode,
+            "stock": stock_val,
+            "min_stock": min_stock_val,
+            "unit_type": raw_unit,
         }
         conn.execute(
             """
-            INSERT OR REPLACE INTO dishes (id, name, category, price, img, images, badge, desc, options, published, sort_order)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT OR REPLACE INTO dishes
+            (id, name, category, price, img, images, badge, desc, options, published, sort_order, barcode, stock, min_stock, unit_type)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 new_dish["id"],
@@ -1134,13 +1161,212 @@ def api_dishes():
                 json.dumps(new_dish["options"], ensure_ascii=False),
                 1 if new_dish["published"] else 0,
                 sort_order,
+                new_dish["barcode"],
+                new_dish["stock"],
+                new_dish["min_stock"],
+                new_dish["unit_type"],
             ),
         )
 
     if is_cloud_enabled():
-        push_entity_to_cloud("dishes", _dish_to_cloud(new_dish, sort_order))
+        if not push_entity_to_cloud("dishes", _dish_to_cloud(new_dish, sort_order)):
+            ensure_postgres_schema(get_cloud_config().get("postgres_url", ""))
+            push_entity_to_cloud("dishes", _dish_to_cloud(new_dish, sort_order))
 
     return jsonify({"success": True, "dish": new_dish})
+
+
+@app.route("/api/dishes/barcode/<code>", methods=["GET"])
+@perm_required("mod3_catalog", "mod2_tables", "cashier")
+def api_dish_by_barcode(code):
+    """Busca un producto por codigo de barras exacto o etiqueta de balanza EAN-13 (prefijo 20-29)."""
+    clean_code = re.sub(r"\s+", "", str(code or "")).strip()
+    if not clean_code:
+        return jsonify({"success": False, "found": False, "error": "Código vacío."}), 400
+    maybe_pull_cloud(min_interval=2.0)
+    scanned_weight = None
+    with get_db() as conn:
+        row = conn.execute("SELECT * FROM dishes WHERE barcode = ? LIMIT 1", (clean_code,)).fetchone()
+        if not row and len(clean_code) == 13 and clean_code.isdigit() and clean_code[:2] in ("20", "21", "22", "23", "24", "25", "26", "27", "28", "29"):
+            # Etiqueta de balanza EAN-13: 2 digitos prefijo + 5 digitos PLU + 5 digitos peso en gramos + 1 digito verificador
+            plu = clean_code[2:7]
+            grams = int(clean_code[7:12])
+            row = conn.execute(
+                "SELECT * FROM dishes WHERE barcode = ? OR barcode = ? LIMIT 1",
+                (plu, clean_code[:7]),
+            ).fetchone()
+            if row and grams > 0:
+                scanned_weight = round(grams / 1000.0, 3)
+    if not row:
+        return jsonify({"success": True, "found": False, "barcode": clean_code})
+    dish = _normalize_dish_images(row_to_dish(row))
+    return jsonify({"success": True, "found": True, "dish": dish, "scanned_weight": scanned_weight})
+
+
+@app.route("/api/pos/quick-sale", methods=["POST"])
+@perm_required("cashier", "mod2_tables")
+def api_pos_quick_sale():
+    """Venta rapida de mostrador (Bodega / Tienda / Farmacia): recalcula precios, descuenta stock, emite comprobante y soporta Fiado."""
+    payload = request.get_json(silent=True) or {}
+    raw_items = payload.get("items") or []
+    if not isinstance(raw_items, list) or len(raw_items) == 0:
+        return jsonify({"success": False, "error": "Agrega al menos un producto para cobrar."}), 400
+    if len(raw_items) > 120:
+        return jsonify({"success": False, "error": "Demasiados productos en una sola venta."}), 400
+
+    ok_doc, doc_type, clean_doc, doc_err = validate_doc(payload.get("customer_doc") or "")
+    if not ok_doc:
+        return jsonify({"success": False, "error": doc_err}), 400
+
+    pay_method = normalize_text(payload.get("payment_method") or "EFECTIVO", 40).upper()
+    is_credit_sale = "FIADO" in pay_method or "A CUENTA" in pay_method
+    if is_credit_sale and (not doc_type or clean_doc == GENERIC_DOC):
+        return jsonify({"success": False, "error": "Para vender A Cuenta / Fiado debes ingresar el DNI o RUC del cliente."}), 400
+
+    cust_name_in = normalize_name(payload.get("customer_name") or "")
+    cust_phone = normalize_phone(payload.get("customer_phone") or "") or ""
+
+    updated_dishes_cloud = []
+    saved_customer = None
+    created_ledger_entry = None
+    with get_db(write=True) as conn:
+        dish_rows = conn.execute("SELECT * FROM dishes").fetchall()
+        dishes_by_id = {str(r["id"]): row_to_dish(r) for r in dish_rows}
+        dish_sort_map = {str(r["id"]): int(r["sort_order"] or 0) for r in dish_rows}
+
+        validated_items = []
+        total = 0.0
+        stock_deductions = {}
+        for it in raw_items:
+            if not isinstance(it, dict):
+                return jsonify({"success": False, "error": "Formato de ítem inválido."}), 400
+            did = str(it.get("id") or "").strip()
+            d = dishes_by_id.get(did)
+            if not d:
+                return jsonify({"success": False, "error": f"Producto no encontrado ({did})."}), 400
+            try:
+                qty = round(float(it.get("qty", 1)), 3)
+            except (TypeError, ValueError):
+                return jsonify({"success": False, "error": "Cantidad inválida."}), 400
+            if qty <= 0 or qty > 9999:
+                return jsonify({"success": False, "error": "La cantidad debe ser mayor a 0."}), 400
+
+            unit_price = round(max(0.0, float(d["price"])), 2)
+            subtotal = round(unit_price * qty, 2)
+            unit_lbl = d.get("unit_type") or "unidad"
+            opt_txt = normalize_text(it.get("option") or (f"{qty:g} {unit_lbl}" if unit_lbl != "unidad" else ""), 120)
+            validated_items.append({
+                "id": d["id"],
+                "name": d["name"],
+                "price": unit_price,
+                "qty": qty,
+                "unit_type": unit_lbl,
+                "option": opt_txt,
+                "subtotal": subtotal,
+            })
+            total = round(total + subtotal, 2)
+            if d.get("stock") is not None:
+                stock_deductions[d["id"]] = stock_deductions.get(d["id"], 0.0) + qty
+
+        # Descontar stock en almacén
+        for did, dec_qty in stock_deductions.items():
+            cur_d = dishes_by_id[did]
+            new_stk = round(max(0.0, float(cur_d["stock"]) - dec_qty), 3)
+            conn.execute("UPDATE dishes SET stock = ? WHERE id = ?", (new_stk, did))
+            fresh_row = conn.execute("SELECT * FROM dishes WHERE id = ?", (did,)).fetchone()
+            if fresh_row:
+                updated_dishes_cloud.append((row_to_dish(fresh_row), dish_sort_map.get(did, 0)))
+
+        # Resolver cliente
+        cust_name = cust_name_in or GENERIC_NAME
+        if doc_type:
+            existing_c = get_customer(conn, clean_doc)
+            if existing_c:
+                cust_name = existing_c["name"]
+                if not cust_phone:
+                    cust_phone = existing_c.get("phone") or ""
+            elif is_credit_sale and len(cust_name_in) < 2:
+                return jsonify({"success": False, "error": "Ingresa el nombre del cliente para abrir su cuenta de fiado."}), 400
+
+        settings = get_all_settings(conn)
+        try:
+            tax_rate = float(settings.get("tax_rate", 18.0))
+        except Exception:
+            tax_rate = 18.0
+        divisor = 1.0 + (tax_rate / 100.0) if tax_rate > 0 else 1.0
+        op_gravada = round(total / divisor, 2) if (total > 0 and tax_rate > 0) else total
+        igv = round(total - op_gravada, 2) if tax_rate > 0 else 0.0
+        seq = next_sequence(conn, "receipt", initial=4812)
+        rec_id = f"RCP-{seq}"
+        series_num = f"T001 - {seq:08d}"
+        rec = {
+            "id": rec_id,
+            "number": series_num,
+            "issued_at": time.strftime("%d/%m/%Y %H:%M:%S"),
+            "table_id": "pos",
+            "table_name": "Venta Rápida",
+            "mode": "MOSTRADOR (POS)",
+            "customer_name": cust_name,
+            "customer_doc": clean_doc,
+            "customer_phone": cust_phone,
+            "payment_method": pay_method,
+            "op_number": f"#OP-{secrets.randbelow(900000) + 100000}",
+            "hash": secrets.token_hex(5),
+            "items": validated_items,
+            "op_gravada": op_gravada,
+            "igv": igv,
+            "total": total,
+        }
+        conn.execute(
+            """
+            INSERT INTO receipts
+            (id, seq, number, issued_at, table_id, table_name, mode, customer_name, customer_doc,
+             customer_phone, payment_method, op_number, hash, items, op_gravada, igv, total)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                rec["id"], seq, rec["number"], rec["issued_at"], rec["table_id"], rec["table_name"],
+                rec["mode"], rec["customer_name"], rec["customer_doc"], rec["customer_phone"],
+                rec["payment_method"], rec["op_number"], rec["hash"], json.dumps(rec["items"], ensure_ascii=False),
+                rec["op_gravada"], rec["igv"], rec["total"],
+            ),
+        )
+        if doc_type and cust_name and cust_name != GENERIC_NAME:
+            saved_customer = upsert_customer(conn, clean_doc, doc_type, cust_name, phone=cust_phone, add_visits=1, add_amount=total)
+            rec["customer_name"] = saved_customer["name"]
+            conn.execute("UPDATE receipts SET customer_name = ? WHERE id = ?", (rec["customer_name"], rec["id"]))
+
+        if is_credit_sale and total > 0 and doc_type:
+            lg_id = f"ldg_{int(time.time())}_{uuid.uuid4().hex[:6]}"
+            lg_note = normalize_text(f"Venta POS {rec['number']} ({len(validated_items)} prod.)", 200)
+            conn.execute(
+                """
+                INSERT INTO customer_ledger
+                (id, customer_doc, entry_type, amount, payment_method, note, receipt_id, created_at, timestamp)
+                VALUES (?, ?, 'charge', ?, 'A CUENTA / FIADO', ?, ?, ?, ?)
+                """,
+                (lg_id, clean_doc, total, lg_note, rec["id"], time.strftime("%d/%m/%Y %H:%M"), time.time()),
+            )
+            created_ledger_entry = row_to_ledger(conn.execute("SELECT * FROM customer_ledger WHERE id = ?", (lg_id,)).fetchone())
+
+    if is_cloud_enabled():
+        push_entity_to_cloud("receipts", _receipt_to_cloud({**rec, "seq": seq}))
+        push_entity_to_cloud("sequences", {"name": "receipt", "val": seq}, on_conflict="name")
+        for ud, usort in updated_dishes_cloud:
+            push_entity_to_cloud("dishes", _dish_to_cloud(ud, usort))
+        if saved_customer:
+            push_entity_to_cloud("customers", _customer_to_cloud(saved_customer), on_conflict="doc")
+        if created_ledger_entry:
+            push_entity_to_cloud("customer_ledger", _ledger_to_cloud(created_ledger_entry), on_conflict="id")
+
+    sig = sign_receipt(rec["id"])
+    return jsonify({
+        "success": True,
+        "receipt": rec,
+        "customer": saved_customer,
+        "stock_updated": len(updated_dishes_cloud),
+        "pdf_url": f"/api/receipts/{rec['id']}/pdf?sig={sig}",
+    })
 
 
 @app.route("/api/dishes/<dish_id>", methods=["DELETE", "PATCH"])
@@ -1156,6 +1382,18 @@ def api_dish_detail(dish_id):
                 conn.execute("UPDATE dishes SET published = ? WHERE id = ?", (1 if data["published"] else 0, dish_id))
             if "price" in data:
                 conn.execute("UPDATE dishes SET price = ? WHERE id = ?", (float(data["price"]), dish_id))
+            if "stock" in data:
+                raw_s = data.get("stock")
+                s_val = None if raw_s is None or str(raw_s).strip() == "" else round(max(0.0, float(raw_s)), 3)
+                conn.execute("UPDATE dishes SET stock = ? WHERE id = ?", (s_val, dish_id))
+            if "stock_delta" in data:
+                cur_r = conn.execute("SELECT stock FROM dishes WHERE id = ?", (dish_id,)).fetchone()
+                if cur_r:
+                    cur_s = float(cur_r["stock"] or 0.0)
+                    new_s = round(max(0.0, cur_s + float(data["stock_delta"])), 3)
+                    conn.execute("UPDATE dishes SET stock = ? WHERE id = ?", (new_s, dish_id))
+            if "barcode" in data:
+                conn.execute("UPDATE dishes SET barcode = ? WHERE id = ?", (re.sub(r"\s+", "", str(data["barcode"] or ""))[:64], dish_id))
             row = conn.execute("SELECT * FROM dishes WHERE id = ?", (dish_id,)).fetchone()
             if row:
                 updated_dish = dict(row)

@@ -439,6 +439,8 @@ def _dish_to_cloud(row_dict: dict, sort_order: int = 0) -> dict:
             opts = json.loads(opts)
         except Exception:
             opts = []
+    raw_stock = row_dict.get("stock")
+    stock_val = None if raw_stock is None or str(raw_stock).strip() == "" else float(raw_stock)
     return {
         "id": str(row_dict["id"]),
         "name": str(row_dict.get("name") or ""),
@@ -451,6 +453,10 @@ def _dish_to_cloud(row_dict: dict, sort_order: int = 0) -> dict:
         "options": opts if isinstance(opts, list) else [],
         "published": bool(row_dict.get("published", True)),
         "sort_order": int(row_dict.get("sort_order", sort_order)),
+        "barcode": str(row_dict.get("barcode") or ""),
+        "stock": stock_val,
+        "min_stock": float(row_dict.get("min_stock") or 0),
+        "unit_type": str(row_dict.get("unit_type") or "unidad"),
     }
 
 
@@ -603,11 +609,13 @@ def delete_entity_from_cloud(table: str, col: str, val: str, conn=None) -> bool:
 def _upsert_local_dish(conn, d: dict) -> None:
     imgs = d.get("images") if isinstance(d.get("images"), list) else []
     opts = d.get("options") if isinstance(d.get("options"), list) else []
+    raw_stock = d.get("stock")
+    stock_val = None if raw_stock is None or str(raw_stock).strip() == "" else float(raw_stock)
     conn.execute(
         """
         INSERT OR REPLACE INTO dishes
-        (id, name, category, price, img, images, badge, desc, options, published, sort_order)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (id, name, category, price, img, images, badge, desc, options, published, sort_order, barcode, stock, min_stock, unit_type)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             str(d["id"]),
@@ -621,6 +629,10 @@ def _upsert_local_dish(conn, d: dict) -> None:
             json.dumps(opts, ensure_ascii=False),
             1 if d.get("published", True) else 0,
             int(d.get("sort_order") or 0),
+            str(d.get("barcode") or ""),
+            stock_val,
+            float(d.get("min_stock") or 0),
+            str(d.get("unit_type") or "unidad"),
         ),
     )
 
