@@ -6746,39 +6746,63 @@
       }
     }
     /* ============================================================
-       MODAL MULTI-RUBRO Y MARCA BLANCA (4 ARQUETIPOS + FLAGS)
+       MODAL MULTI-RUBRO Y MARCA BLANCA (4 ARQUETIPOS + TAGS VIVOS)
        ============================================================ */
+    #businessProfileModal .modal-card {
+      max-width: 640px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .biz-modal-head-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .biz-profile-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
-    @media (max-width: 540px) {
+    @media (max-width: 560px) {
       .biz-profile-grid { grid-template-columns: 1fr; }
     }
     .biz-profile-card {
+      --arch-accent: var(--primary);
+      --arch-bg: var(--primary-light);
       text-align: left;
-      padding: 12px 13px;
-      border-radius: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text-main);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      transition: all 0.16s ease;
+      gap: 7px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
       font-family: inherit;
+      position: relative;
     }
+    .biz-profile-card[data-profile="gastronomia"] { --arch-accent: #C95332; --arch-bg: rgba(201, 83, 50, 0.12); }
+    .biz-profile-card[data-profile="bodega"]      { --arch-accent: #059669; --arch-bg: rgba(5, 150, 105, 0.12); }
+    .biz-profile-card[data-profile="tienda"]      { --arch-accent: #2563EB; --arch-bg: rgba(37, 99, 235, 0.12); }
+    .biz-profile-card[data-profile="farmacia"]    { --arch-accent: #0891B2; --arch-bg: rgba(8, 145, 178, 0.12); }
     .biz-profile-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-1px);
+      border-color: var(--arch-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
     }
     .biz-profile-card.is-selected {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      box-shadow: 0 6px 18px rgba(201, 83, 50, 0.15);
+      border-color: var(--arch-accent);
+      background: linear-gradient(145deg, var(--arch-bg), var(--surface) 78%);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--arch-accent);
     }
     .biz-profile-head {
       display: flex;
@@ -6788,64 +6812,228 @@
     }
     .biz-profile-title {
       font-family: var(--font-heading);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 9px;
       color: var(--text-main);
     }
+    .biz-arch-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--arch-bg);
+      color: var(--arch-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .biz-profile-card.is-selected .biz-arch-ico {
+      background: var(--arch-accent);
+      color: #FFFFFF;
+      transform: scale(1.04);
+    }
     .biz-profile-card.is-selected .biz-profile-title {
-      color: var(--primary);
+      color: var(--arch-accent);
     }
     .biz-profile-check {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: 1.5px solid var(--border);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 0.7rem;
+      color: transparent;
       flex-shrink: 0;
+      transition: all 0.18s ease;
     }
     .biz-profile-card.is-selected .biz-profile-check {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--arch-accent);
+      border-color: var(--arch-accent);
       color: #FFFFFF;
+      transform: scale(1.05);
     }
     .biz-profile-sub {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
-      line-height: 1.35;
+      line-height: 1.38;
     }
-    .biz-flag-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    /* Live Preview de los 5 Módulos Bento */
+    .biz-preview-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
       gap: 7px;
-      margin-top: 6px;
     }
-    @media (max-width: 540px) {
-      .biz-flag-grid { grid-template-columns: 1fr; }
-    }
-    .biz-flag-item {
+    .biz-preview-label {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
+      justify-content: space-between;
+    }
+    .biz-preview-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .biz-preview-mod {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-main);
-      cursor: pointer;
+      animation: bizTagPop 0.22s ease both;
     }
-    .biz-flag-item input[type="checkbox"] {
-      accent-color: var(--primary);
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
+    .biz-preview-mod b {
+      font-size: 0.64rem;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    /* Tags interactivos de funciones (aparecen/desaparecen por rubro) */
+    .biz-tags-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .biz-tags-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .biz-tags-count {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .biz-tags-reset {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .biz-tags-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 36px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      align-items: center;
+    }
+    .biz-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      animation: bizTagPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      line-height: 1.1;
+    }
+    .biz-tag-pill.is-active {
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1.5px solid var(--primary);
+      box-shadow: 0 3px 10px rgba(201, 83, 50, 0.12);
+    }
+    .biz-tag-pill.is-active .biz-tag-ico {
+      color: var(--primary);
+    }
+    .biz-tag-pill.is-active:hover {
+      transform: translateY(-1px);
+      background: var(--primary-light);
+    }
+    .biz-tag-remove {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(201, 83, 50, 0.14);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      margin-left: 2px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .biz-tag-pill.is-active:hover .biz-tag-remove {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .biz-avail-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .biz-avail-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .biz-avail-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .biz-tag-pill.is-available {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .biz-tag-pill.is-available:hover {
+      border-style: solid;
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+    @keyframes bizTagPop {
+      from { opacity: 0; transform: scale(0.88) translateY(4px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
     }
   </style>
 </head>
@@ -8126,31 +8314,38 @@
     </div>
   </div>
 
-  <!-- MODAL: RUBRO DE NEGOCIO Y MARCA BLANCA (4 ARQUETIPOS) -->
+  <!-- MODAL: RUBRO DE NEGOCIO Y MARCA BLANCA (4 ARQUETIPOS + TAGS VIVOS) -->
   <div class="modal-backdrop" id="businessProfileModal" onclick="if(event.target===this) closeBusinessProfileModal()">
-    <div class="modal-card" style="max-width: 600px;">
+    <div class="modal-card">
       <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <h3 style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800;">Rubro y Marca del Negocio</h3>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="biz-modal-head-ico">
+            <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.06rem; font-weight: 800; line-height:1.15;">Rubro y Marca del Negocio</h3>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">Personaliza la identidad y capacidades operativas de tu plataforma</div>
+          </div>
         </div>
         <button class="modal-close" onclick="closeBusinessProfileModal()" title="Cerrar">&times;</button>
       </div>
-      <div class="modal-body" style="max-height: 74vh; overflow-y: auto;">
+      <div class="modal-body" style="max-height: 76vh; overflow-y: auto;">
         <div class="form-group">
           <label>Nombre Comercial del Negocio</label>
           <span class="form-hint">Se mostrará en el panel, tickets, carta/catálogo público y seguimiento de clientes.</span>
           <input type="text" id="bizNameInput" maxlength="80" placeholder="Ej: Espadazo Marino, Bodega Doña Rosa, Ferretería El Sol">
         </div>
 
-        <div class="form-group" style="margin-top: 10px;">
-          <label>Elige el Arquetipo de tu Negocio</label>
-          <span class="form-hint">Adapta automáticamente los nombres de los 5 módulos Bento y preconfigura las funciones ideales.</span>
+        <div class="form-group" style="margin-top: 12px;">
+          <label>Elige el Tipo de Negocio</label>
+          <span class="form-hint">Al seleccionar un rubro, los módulos y funciones activas se adaptan al instante.</span>
           <div class="biz-profile-grid" id="bizProfileCardsGrid">
             <button type="button" class="biz-profile-card" data-profile="gastronomia" onclick="selectBusinessProfileCard('gastronomia')">
               <div class="biz-profile-head">
                 <span class="biz-profile-title">
-                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  <span class="biz-arch-ico">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  </span>
                   Gastronomía
                 </span>
                 <span class="biz-profile-check">✓</span>
@@ -8160,7 +8355,9 @@
             <button type="button" class="biz-profile-card" data-profile="bodega" onclick="selectBusinessProfileCard('bodega')">
               <div class="biz-profile-head">
                 <span class="biz-profile-title">
-                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <span class="biz-arch-ico">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  </span>
                   Bodega &amp; Minimarket
                 </span>
                 <span class="biz-profile-check">✓</span>
@@ -8170,7 +8367,9 @@
             <button type="button" class="biz-profile-card" data-profile="tienda" onclick="selectBusinessProfileCard('tienda')">
               <div class="biz-profile-head">
                 <span class="biz-profile-title">
-                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  <span class="biz-arch-ico">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  </span>
                   Tienda &amp; Ferretería
                 </span>
                 <span class="biz-profile-check">✓</span>
@@ -8180,7 +8379,9 @@
             <button type="button" class="biz-profile-card" data-profile="farmacia" onclick="selectBusinessProfileCard('farmacia')">
               <div class="biz-profile-head">
                 <span class="biz-profile-title">
-                  <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+                  <span class="biz-arch-ico">
+                    <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+                  </span>
                   Botica &amp; Farmacia
                 </span>
                 <span class="biz-profile-check">✓</span>
@@ -8190,18 +8391,25 @@
           </div>
         </div>
 
-        <div class="form-group" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);">
-          <label>Interruptores de Funciones (Personalizable)</label>
-          <span class="form-hint">Puedes activar o desactivar capacidades puntuales según la realidad de tu negocio.</span>
-          <div class="biz-flag-grid" id="bizFlagsGrid">
-            <label class="biz-flag-item"><input type="checkbox" value="use_tables_qr"><span>Mesas y Códigos QR</span></label>
-            <label class="biz-flag-item"><input type="checkbox" value="use_kitchen_kds"><span>Comandas en Cocina (KDS)</span></label>
-            <label class="biz-flag-item"><input type="checkbox" value="use_stock"><span>Control de Stock / Almacén</span></label>
-            <label class="biz-flag-item"><input type="checkbox" value="use_barcode"><span>Escáner Código de Barras</span></label>
-            <label class="biz-flag-item"><input type="checkbox" value="use_weight_measure"><span>Venta por Peso / Medida</span></label>
-            <label class="biz-flag-item"><input type="checkbox" value="use_credit_ledger"><span>Fiado / Cuenta del Cliente</span></label>
-            <label class="biz-flag-item"><input type="checkbox" value="use_variants"><span>Variantes (Talla / Color)</span></label>
-            <label class="biz-flag-item"><input type="checkbox" value="use_expiry_lots"><span>Lotes y Vencimientos</span></label>
+        <div class="biz-preview-strip">
+          <div class="biz-preview-label">
+            <span>Vista previa de tus 5 Módulos Bento</span>
+          </div>
+          <div class="biz-preview-pills" id="bizPreviewModulesPills"></div>
+        </div>
+
+        <div class="biz-tags-section">
+          <div class="biz-tags-header">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <label style="margin:0; font-size:0.78rem; font-weight:800; color:var(--text-main);">Funciones Activas</label>
+              <span class="biz-tags-count" id="bizActiveTagsCount">0 activas</span>
+            </div>
+            <button type="button" class="biz-tags-reset" id="btnBizResetTags" onclick="resetBizFlagsToPreset()" style="display:none;">Restaurar recomendadas</button>
+          </div>
+          <div class="biz-tags-stage" id="bizActiveTagsWrap"></div>
+          <div class="biz-avail-wrap" id="bizAvailableTagsSection">
+            <span class="biz-avail-label">+ Agregar funciones adicionales (opcional):</span>
+            <div class="biz-avail-list" id="bizAvailableTagsWrap"></div>
           </div>
         </div>
       </div>
@@ -13338,6 +13546,81 @@
       } catch (e) {}
     }
 
+    const BIZ_FEATURES_META = [
+      { key: 'use_tables_qr',      label: 'Mesas y QR',          icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>' },
+      { key: 'use_kitchen_kds',    label: 'Comandas Cocina',     icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/></svg>' },
+      { key: 'use_stock',          label: 'Stock / Almacén',     icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>' },
+      { key: 'use_barcode',        label: 'Escáner de Barras',   icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M3 5v14M8 5v14M12 5v14M17 5v14M21 5v14"/></svg>' },
+      { key: 'use_weight_measure', label: 'Venta por Peso',      icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6z"/></svg>' },
+      { key: 'use_credit_ledger',  label: 'Fiado / Cuenta',      icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>' },
+      { key: 'use_variants',       label: 'Tallas y Colores',    icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' },
+      { key: 'use_expiry_lots',    label: 'Lotes y Vencimientos',icon: '<svg class="line-ico biz-tag-ico" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' }
+    ];
+    let modalFeatureFlags = {};
+
+    function renderBizPreviewModules(profileId) {
+      const box = document.getElementById('bizPreviewModulesPills');
+      if (!box) return;
+      const prof = businessProfilesCatalog[profileId] || {};
+      const labels = prof.module_labels || {
+        'mod-1': 'Comandas', 'mod-2': 'Salón', 'mod-3': 'Carta', 'mod-4': 'Directorio', 'mod-5': 'Caja'
+      };
+      box.innerHTML = ['mod-1', 'mod-2', 'mod-3', 'mod-4', 'mod-5'].map((k, idx) => `
+        <span class="biz-preview-mod" style="animation-delay:${idx * 35}ms;"><b>${idx + 1}</b> ${escHtml(labels[k] || k)}</span>
+      `).join('');
+    }
+
+    function renderBizFeatureTags() {
+      const activeWrap = document.getElementById('bizActiveTagsWrap');
+      const availWrap = document.getElementById('bizAvailableTagsWrap');
+      const availSec = document.getElementById('bizAvailableTagsSection');
+      const countEl = document.getElementById('bizActiveTagsCount');
+      const resetBtn = document.getElementById('btnBizResetTags');
+      if (!activeWrap || !availWrap) return;
+
+      const activeList = BIZ_FEATURES_META.filter(f => !!modalFeatureFlags[f.key]);
+      const availList = BIZ_FEATURES_META.filter(f => !modalFeatureFlags[f.key]);
+
+      if (countEl) countEl.textContent = `${activeList.length} ${activeList.length === 1 ? 'activa' : 'activas'}`;
+
+      if (activeList.length === 0) {
+        activeWrap.innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted); padding:2px 4px;">Ninguna función especial activa. Pulsa un tag abajo para agregar.</span>`;
+      } else {
+        activeWrap.innerHTML = activeList.map((f, idx) => `
+          <button type="button" class="biz-tag-pill is-active" style="animation-delay:${idx * 35}ms;" onclick="toggleBizFeatureFlag('${f.key}')" title="Clic para desactivar ${escHtml(f.label)}">
+            ${f.icon}
+            <span>${escHtml(f.label)}</span>
+            <span class="biz-tag-remove" aria-hidden="true">×</span>
+          </button>
+        `).join('');
+      }
+
+      if (availSec) availSec.style.display = availList.length > 0 ? 'flex' : 'none';
+      availWrap.innerHTML = availList.map(f => `
+        <button type="button" class="biz-tag-pill is-available" onclick="toggleBizFeatureFlag('${f.key}')" title="Clic para activar ${escHtml(f.label)}">
+          <span>+ ${escHtml(f.label)}</span>
+        </button>
+      `).join('');
+
+      if (resetBtn) {
+        const defaults = (businessProfilesCatalog[selectedModalProfileId] || {}).default_flags || {};
+        const isCustomized = BIZ_FEATURES_META.some(f => !!modalFeatureFlags[f.key] !== !!defaults[f.key]);
+        resetBtn.style.display = isCustomized ? 'inline-block' : 'none';
+      }
+    }
+
+    function toggleBizFeatureFlag(flagKey) {
+      modalFeatureFlags[flagKey] = !modalFeatureFlags[flagKey];
+      renderBizFeatureTags();
+    }
+
+    function resetBizFlagsToPreset() {
+      const defaults = (businessProfilesCatalog[selectedModalProfileId] || {}).default_flags || {};
+      modalFeatureFlags = {};
+      BIZ_FEATURES_META.forEach(f => { modalFeatureFlags[f.key] = !!defaults[f.key]; });
+      renderBizFeatureTags();
+    }
+
     function selectBusinessProfileCard(profileId, skipFlagsReset) {
       selectedModalProfileId = profileId || 'gastronomia';
       document.querySelectorAll('#bizProfileCardsGrid .biz-profile-card').forEach(card => {
@@ -13345,10 +13628,11 @@
       });
       if (!skipFlagsReset && businessProfilesCatalog[selectedModalProfileId]) {
         const defaults = businessProfilesCatalog[selectedModalProfileId].default_flags || {};
-        document.querySelectorAll('#bizFlagsGrid input[type="checkbox"]').forEach(cb => {
-          cb.checked = !!defaults[cb.value];
-        });
+        modalFeatureFlags = {};
+        BIZ_FEATURES_META.forEach(f => { modalFeatureFlags[f.key] = !!defaults[f.key]; });
       }
+      renderBizPreviewModules(selectedModalProfileId);
+      renderBizFeatureTags();
     }
 
     async function openBusinessProfileModal() {
@@ -13360,11 +13644,10 @@
       const cfg = currentBusinessConfig || { restaurant_name: 'Espadazo Marino', business_profile: 'gastronomia', feature_flags: {} };
       const nameInp = document.getElementById('bizNameInput');
       if (nameInp) nameInp.value = cfg.restaurant_name || '';
-      selectBusinessProfileCard(cfg.business_profile || 'gastronomia', true);
       const flags = cfg.feature_flags || {};
-      document.querySelectorAll('#bizFlagsGrid input[type="checkbox"]').forEach(cb => {
-        cb.checked = !!flags[cb.value];
-      });
+      modalFeatureFlags = {};
+      BIZ_FEATURES_META.forEach(f => { modalFeatureFlags[f.key] = !!flags[f.key]; });
+      selectBusinessProfileCard(cfg.business_profile || 'gastronomia', true);
       const modal = document.getElementById('businessProfileModal');
       if (modal) modal.classList.add('active');
     }
@@ -13384,9 +13667,7 @@
         return;
       }
       const feature_flags = {};
-      document.querySelectorAll('#bizFlagsGrid input[type="checkbox"]').forEach(cb => {
-        feature_flags[cb.value] = !!cb.checked;
-      });
+      BIZ_FEATURES_META.forEach(f => { feature_flags[f.key] = !!modalFeatureFlags[f.key]; });
       const origHtml = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
       try {
