@@ -8217,22 +8217,24 @@
     <div class="quick-editor-dialog" id="quickEditorDialog"></div>
   </div>
 
-  <!-- MODAL: AJUSTES & CONEXION A INTERNET -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-card" style="max-width: 530px;">
+  <!-- MODAL: AJUSTES DEL NEGOCIO -->
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-card" style="max-width: 500px; border-radius: 18px;">
       <div class="modal-head">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <svg class="line-ico" width="18" height="18" viewBox="0 0 24 24" style="color:var(--accent-blue);"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <h3 style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800;">Configuración de Red &amp; Seguridad</h3>
+        <div style="display:flex; align-items:center; gap:9px;">
+          <span class="biz-modal-head-ico" style="width:32px; height:32px; border-radius:9px;">
+            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <h3 style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800;">Ajustes del Negocio</h3>
         </div>
         <button class="modal-close" onclick="closeSettingsModal()" title="Cerrar">&times;</button>
       </div>
-      <div class="modal-body">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; border-radius:12px; background:var(--surface-subtle); border:1px solid var(--border); margin-bottom:12px; flex-wrap:wrap;">
+      <div class="modal-body" style="max-height: 76vh; overflow-y: auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:12px; background:var(--surface-subtle); border:1px solid var(--border); margin-bottom:12px; flex-wrap:wrap;">
           <div style="min-width:0;">
-            <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Rubro y Marca Blanca</div>
-            <div style="display:flex; align-items:center; gap:7px; margin-top:2px; flex-wrap:wrap;">
-              <strong id="settingsBizNameLabel" style="font-size:0.9rem; color:var(--text-main);">Espadazo Marino</strong>
+            <div style="font-size:0.68rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.04em;">Rubro y Marca del Negocio</div>
+            <div style="display:flex; align-items:center; gap:7px; margin-top:3px; flex-wrap:wrap;">
+              <strong id="settingsBizNameLabel" style="font-size:0.92rem; color:var(--text-main);">Espadazo Marino</strong>
               <span id="settingsBizProfileBadge" style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:var(--primary-light); color:var(--primary);">Gastronomía</span>
             </div>
           </div>
@@ -8240,69 +8242,69 @@
             Cambiar Rubro / Marca
           </button>
         </div>
-        <div class="modal-info-banner">
-          <div class="banner-title">
-            <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <span>Conectividad de Carta Digital (Internet 4G/5G &amp; Red Local)</span>
-          </div>
-          <p class="banner-desc">
-            Al colocar aquí tu URL pública de Cloudflare o dominio propio, <strong>todos los códigos QR de cada mesa se actualizarán automáticamente</strong> para que tus clientes puedan pedir desde sus datos móviles.
-          </p>
-        </div>
-        <div class="form-group">
-          <label>URL Pública de Internet (Cloudflare / Dominio)</label>
-          <span class="form-hint">Enlace seguro que permite a los clientes abrir la carta sin estar conectados al Wi-Fi del local.</span>
-          <input type="text" id="settingsPublicUrl" placeholder="https://espadazo-marino.trycloudflare.com">
-        </div>
-        <div class="form-group">
-          <label>IP Local Detectada en Wi-Fi del Local</label>
-          <span class="form-hint">Dirección interna para mozos, comandas de barra y tablets conectadas a la red local.</span>
-          <input type="text" id="settingsDetectedIp" readonly style="cursor: default;">
-        </div>
-        <div class="form-group">
-          <label>Nuevo PIN de Acceso Administrador (Opcional)</label>
-          <span class="form-hint">Clave numérica de seguridad para entrar al panel Bento Admin (dejar vacío para mantener el actual).</span>
-          <input type="password" id="settingsPinInput" placeholder="Dejar vacío para conservar el actual">
-        </div>
+
         <div class="form-group">
           <label>WhatsApp de Contacto (con código de país)</label>
-          <span class="form-hint">Número oficial donde tus clientes enviarán las capturas de pago con Yape o Plin.</span>
+          <span class="form-hint">Número donde tus clientes enviarán pedidos, consultas y capturas de Yape o Plin.</span>
           <input type="text" id="settingsPhoneInput" placeholder="51987654321">
         </div>
 
-        <div style="margin-top: 6px; padding-top: 14px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 10px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <div style="display:flex; align-items:center; gap:6px; font-family:var(--font-heading); font-size:0.88rem; font-weight:800; color:var(--accent-blue);">
-              <svg class="line-ico" width="16" height="16" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-              Base de Datos Híbrida (Supabase Cloud)
-            </div>
-            <span id="settingsCloudPill" class="box-card-badge">Opcional • Respaldo 24/7</span>
-          </div>
-          <span class="form-hint" style="margin-top:-4px;">Conecta Supabase para respaldar comandas, platillos y fotos en la nube en tiempo real entre tu PC local y Vercel.</span>
-          <div class="form-group">
-            <label>Supabase Project URL</label>
-            <input type="text" id="settingsSupabaseUrl" placeholder="https://xxxx.supabase.co">
-          </div>
-          <div class="form-group">
-            <label>Supabase API Key (Anon o Service Role)</label>
-            <input type="password" id="settingsSupabaseKey" placeholder="eyJhbGci... o sb_secret_... (dejar vacío si ya está configurada)">
-          </div>
-          <div class="form-group">
-            <label>PostgreSQL Connection URI (Para Auto-Crear Tablas)</label>
-            <input type="password" id="settingsPostgresUrl" placeholder="postgresql://postgres:[PASSWORD]@db.xxxx.supabase.co:5432/postgres">
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-box-cta blue" style="flex:1; justify-content:center;" id="btnSyncSupabase" onclick="syncWithSupabase()">
-              <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9.5 13.5 2 2 4-4"/></svg>
-              Conectar &amp; Sincronizar Ahora
-            </button>
-            <button type="button" class="btn-action" onclick="copySupabaseSql()">
-              <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-              Copiar SQL de Tablas
-            </button>
-          </div>
-          <div id="cloudSyncResultMsg" style="display:none; font-size:0.73rem; padding:8px 10px; border-radius:8px; line-height:1.4;"></div>
+        <div class="form-group">
+          <label>Aviso / Banner Público (Opcional)</label>
+          <span class="form-hint">Mensaje destacado que verán tus clientes al abrir tu carta o catálogo (ej. promociones u horario).</span>
+          <input type="text" id="settingsBroadcastInput" maxlength="160" placeholder="Ej: Hoy 2x1 • Atendemos de 9:00 AM a 10:00 PM">
         </div>
+
+        <div class="form-group">
+          <label>Cambiar PIN de Administrador (Opcional)</label>
+          <span class="form-hint">Clave numérica de 4 a 8 dígitos para acceder al panel. Dejar vacío para conservar el actual.</span>
+          <input type="password" inputmode="numeric" id="settingsPinInput" placeholder="Dejar vacío para conservar el actual">
+        </div>
+
+        <div id="settingsCloudStatusRow" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:10px; background:var(--surface-subtle); border:1px solid var(--border); margin-top:4px;">
+          <div style="display:flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:700; color:var(--text-main);">
+            <svg class="line-ico" width="15" height="15" viewBox="0 0 24 24" style="color:var(--green-status);"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span>Respaldo en la nube</span>
+          </div>
+          <span id="settingsCloudPill" class="box-card-badge green">● Activo 24/7</span>
+        </div>
+
+        <!-- SECCION TECNICA: OCULTA EN VERCEL (SOLO VISIBLE Y COLAPSADA EN PC LOCAL .EXE) -->
+        <details id="settingsTechSupportBox" style="display:none; margin-top:12px; padding:10px 12px; border-radius:10px; border:1px dashed var(--border); background:var(--surface-subtle);">
+          <summary style="cursor:pointer; font-size:0.76rem; font-weight:800; color:var(--text-muted); user-select:none;">Opciones técnicas avanzadas (Solo PC Local / Soporte)</summary>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+            <div class="form-group">
+              <label>URL Pública de Internet (Cloudflare / Dominio)</label>
+              <input type="text" id="settingsPublicUrl" placeholder="https://espadazo-marino.trycloudflare.com">
+            </div>
+            <div class="form-group">
+              <label>IP Local Detectada en Wi-Fi</label>
+              <input type="text" id="settingsDetectedIp" readonly style="cursor: default;">
+            </div>
+            <div class="form-group">
+              <label>Supabase Project URL</label>
+              <input type="text" id="settingsSupabaseUrl" placeholder="https://xxxx.supabase.co">
+            </div>
+            <div class="form-group">
+              <label>Supabase API Key</label>
+              <input type="password" id="settingsSupabaseKey" placeholder="Dejar vacío si ya está configurada">
+            </div>
+            <div class="form-group">
+              <label>PostgreSQL Connection URI</label>
+              <input type="password" id="settingsPostgresUrl" placeholder="postgresql://postgres:...">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-box-cta blue" style="flex:1; justify-content:center;" id="btnSyncSupabase" onclick="syncWithSupabase()">
+                <svg class="line-ico" width="14" height="14" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9.5 13.5 2 2 4-4"/></svg>
+                Conectar &amp; Sincronizar
+              </button>
+              <button type="button" class="btn-action" onclick="copySupabaseSql()">
+                Copiar SQL
+              </button>
+            </div>
+            <div id="cloudSyncResultMsg" style="display:none; font-size:0.73rem; padding:8px 10px; border-radius:8px; line-height:1.4;"></div>
+          </div>
+        </details>
       </div>
       <div class="modal-foot">
         <button class="btn-action" onclick="closeSettingsModal()">Cancelar</button>
@@ -11570,30 +11572,43 @@
       document.getElementById("qrModal").classList.remove("active");
     }
 
-    // AJUSTES & CONEXION A INTERNET + SUPABASE HIBRIDO
+    // AJUSTES DEL NEGOCIO (MODO LIMPIO EN NUBE + OPCIONES TECNICAS SOLO EN PC LOCAL)
+    let settingsIsServerless = false;
     async function openSettingsModal() {
       const res = await fetch('/api/settings', { cache: 'no-store' });
       const data = await res.json();
-      document.getElementById("settingsPublicUrl").value = data.public_url || "";
-      document.getElementById("settingsDetectedIp").value = `http://${data.detected_local_ip || '192.168.0.100'}:8080`;
-      document.getElementById("settingsPinInput").value = "";
-      document.getElementById("settingsPhoneInput").value = data.phone || "51987654321";
+      settingsIsServerless = !!data.is_serverless;
 
-      document.getElementById("settingsSupabaseUrl").value = data.supabase_url || "";
-      const keyInp = document.getElementById("settingsSupabaseKey");
-      keyInp.value = "";
-      keyInp.placeholder = data.supabase_key_configured
-        ? "•••••••• Configurada (dejar vacío para conservarla)"
-        : "eyJhbGci... o sb_secret_...";
-      const pgInp = document.getElementById("settingsPostgresUrl");
-      pgInp.value = "";
-      pgInp.placeholder = data.postgres_url_configured
-        ? "•••••••• URI configurada (dejar vacío para conservarla)"
-        : "postgresql://postgres:[PASSWORD]@db.xxxx.supabase.co:5432/postgres";
+      document.getElementById("settingsPhoneInput").value = data.phone || "51987654321";
+      const bcInp = document.getElementById("settingsBroadcastInput");
+      if (bcInp) bcInp.value = data.broadcast_msg || "";
+      document.getElementById("settingsPinInput").value = "";
+
+      const techBox = document.getElementById("settingsTechSupportBox");
+      if (techBox) {
+        techBox.style.display = settingsIsServerless ? "none" : "block";
+        techBox.open = false;
+      }
+
+      if (!settingsIsServerless) {
+        document.getElementById("settingsPublicUrl").value = data.public_url || "";
+        document.getElementById("settingsDetectedIp").value = `http://${data.detected_local_ip || '192.168.0.100'}:8080`;
+        document.getElementById("settingsSupabaseUrl").value = data.supabase_url || "";
+        const keyInp = document.getElementById("settingsSupabaseKey");
+        keyInp.value = "";
+        keyInp.placeholder = data.supabase_key_configured
+          ? "•••••••• Configurada (dejar vacío para conservarla)"
+          : "eyJhbGci... o sb_secret_...";
+        const pgInp = document.getElementById("settingsPostgresUrl");
+        pgInp.value = "";
+        pgInp.placeholder = data.postgres_url_configured
+          ? "•••••••• URI configurada (dejar vacío para conservarla)"
+          : "postgresql://postgres:[PASSWORD]@db.xxxx.supabase.co:5432/postgres";
+      }
 
       const pill = document.getElementById("settingsCloudPill");
       if (pill) {
-        pill.textContent = data.cloud_enabled ? "● Conectada" : "Opcional • Respaldo 24/7";
+        pill.textContent = data.cloud_enabled ? "● Activo 24/7" : "Solo modo local";
         pill.className = data.cloud_enabled ? "box-card-badge green" : "box-card-badge";
       }
       const msgBox = document.getElementById("cloudSyncResultMsg");
@@ -11605,16 +11620,22 @@
       document.getElementById("settingsModal").classList.remove("active");
     }
     async function saveSettings() {
-      const public_url = document.getElementById("settingsPublicUrl").value.trim();
       const admin_pin = document.getElementById("settingsPinInput").value.trim();
       const phone = document.getElementById("settingsPhoneInput").value.trim();
-      const supabase_url = document.getElementById("settingsSupabaseUrl").value.trim();
-      const supabase_key = document.getElementById("settingsSupabaseKey").value.trim();
-      const postgres_url = document.getElementById("settingsPostgresUrl").value.trim();
-      const payload = { public_url, phone, supabase_url };
+      const broadcast_msg = (document.getElementById("settingsBroadcastInput")?.value || "").trim();
+      const payload = { phone, broadcast_msg };
       if (admin_pin) payload.admin_pin = admin_pin;
-      if (supabase_key) payload.supabase_key = supabase_key;
-      if (postgres_url) payload.postgres_url = postgres_url;
+
+      if (!settingsIsServerless) {
+        const public_url = (document.getElementById("settingsPublicUrl")?.value || "").trim();
+        const supabase_url = (document.getElementById("settingsSupabaseUrl")?.value || "").trim();
+        const supabase_key = (document.getElementById("settingsSupabaseKey")?.value || "").trim();
+        const postgres_url = (document.getElementById("settingsPostgresUrl")?.value || "").trim();
+        payload.public_url = public_url;
+        payload.supabase_url = supabase_url;
+        if (supabase_key) payload.supabase_key = supabase_key;
+        if (postgres_url) payload.postgres_url = postgres_url;
+      }
 
       const res = await fetch('/api/settings', {
         method: 'POST',
@@ -11627,7 +11648,7 @@
       } catch (e) {}
       closeSettingsModal();
       loadStats();
-      alert("Ajustes guardados correctamente. Si ingresaste un dominio de Internet, los códigos QR se han actualizado con esa URL.");
+      showAppToast("Ajustes del negocio guardados correctamente.", "ok");
     }
 
     async function syncWithSupabase() {

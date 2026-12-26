@@ -2590,11 +2590,15 @@ def api_settings():
         s.pop("postgres_url", None)
         s.pop("session_secret", None)
         s["admin_pin_configured"] = True
-        s["detected_local_ip"] = get_local_ip()
+        s["is_serverless"] = IS_SERVERLESS
         s["cloud_enabled"] = cloud_on
-        s["supabase_url"] = cfg.get("supabase_url", "")
-        s["supabase_key_configured"] = bool(cfg.get("supabase_key"))
-        s["postgres_url_configured"] = bool(cfg.get("postgres_url"))
+        if not IS_SERVERLESS:
+            s["detected_local_ip"] = get_local_ip()
+            s["supabase_url"] = cfg.get("supabase_url", "")
+            s["supabase_key_configured"] = bool(cfg.get("supabase_key"))
+            s["postgres_url_configured"] = bool(cfg.get("postgres_url"))
+        else:
+            s.pop("supabase_url", None)
         return jsonify(s)
 
     data = request.get_json(silent=True) or {}
